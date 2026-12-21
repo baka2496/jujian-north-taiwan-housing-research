@@ -1,8 +1,54 @@
-# JuJian — Northern Taiwan Housing Project Explorer
+# 居鑑 JuJian — 北台灣新建案地圖研究與比較平台
 
-JuJian is a housing research platform for new residential projects in Northern Taiwan. The first regional catalogue covers Taoyuan, Hsinchu County, Hsinchu City, Taipei and New Taipei, with dedicated Linkou and Airport MRT A7 subregions, combining official project records, registered transaction prices, regional housing supply, nearby amenities, quality evidence, and estimated owner-occupier holding costs.
+![Next.js](https://img.shields.io/badge/Next.js-React_%2B_TypeScript-000000?logo=nextdotjs&logoColor=white)
+![MapLibre](https://img.shields.io/badge/Map-MapLibre_%2B_OpenStreetMap-396CB2)
+![Cloudflare Workers](https://img.shields.io/badge/Deploy-Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)
+![Projects](https://img.shields.io/badge/收錄建案-北北桃竹_2%2C304_案-10B981)
 
-**Live site:** [jujian-north-taiwan.baka0406.chatgpt.site](https://jujian-north-taiwan.baka0406.chatgpt.site)
+> **看房前先做功課：把內政部實價登錄、預售屋備查、區域餘屋供給、可追溯品質查核證據、周邊生活機能評分與自住持有稅費試算放在同一張互動地圖上跨區比較；查不到的資料一律標「資訊不足」，絕不把缺漏當作沒問題。**
+
+🌐 **線上公開體驗站**：[jujian-north-taiwan.baka9881.workers.dev](https://jujian-north-taiwan.baka9881.workers.dev)（備用站：[jujian-north-taiwan.baka0406.chatgpt.site](https://jujian-north-taiwan.baka0406.chatgpt.site) 需 ChatGPT 登入）
+
+![居鑑北台灣建案履歷視覺圖](public/og.png)
+
+## 線上實機畫面預覽
+
+| 依預算與條件找房（即時估算總價＋路口定位標示） | 北台灣互動地圖與行政區／生活圈總覽 |
+| :---: | :---: |
+| ![居鑑條件篩選畫面](docs/preview-home.png) | ![居鑑地圖總覽畫面](docs/preview-map.png) |
+
+## 這個平台解決什麼看房痛點？
+
+| 核心功能 | 實際怎麼幫助買房決策 |
+| --- | --- |
+| **北北桃竹 2,304 案跨區比較** | 涵蓋台北、新北、桃園、新竹市、新竹縣，並獨立拆分林口與機捷 A7 生活圈，最多可將 3 個建案跨頁並列比較。 |
+| **官方實價登錄與區域供給** | 整合內政部實價登錄成交樣本與待售新成屋統計；明確區分樣本期間，並將區域餘屋與個案銷售率分開判讀。 |
+| **可追溯品質證據，不誤導評分** | 漏水瑕疵與定型化契約查核分開記錄並附原始來源連結；**沒查到資料一律標「資訊不足」**，不硬壓成單一虛幻總分。 |
+| **路線時間生活機能＋持有成本試算** | 依實際路網評估周邊 10 類設施便利度，並估算自住常態支出（管理費、房屋稅與地價稅）。 |
+| **安全增量更新與歧義保護** | 每次更新自動核對官方 CSV，遇到改名、欄位錯位或身分衝突會停下交給人工審核，絕不盲目覆寫既有查核證據。 |
+
+## 資料更新與驗證管線
+
+```mermaid
+flowchart LR
+    SRC["官方來源
+內政部預售備查 / 實價登錄 / 餘屋 / NLSC 路口 / OSM"] --> PIPE["安全增量更新管線
+scripts/update-all.mjs"]
+    MANUAL["人工審核資料
+品質查核證據 / 門牌座標覆寫"] --> PIPE
+    PIPE --> CHECK["跨檔一致性驗證
+npm run data:check + test"]
+    CHECK -->|"全數通過"| WEB["Next.js 互動清單與地圖
+(Cloudflare Workers)"]
+    CHECK -->|"任一步驟失敗"| ROLLBACK["整批還原 processed 資料
+避免發布損壞版本"]
+```
+
+---
+
+### English Overview
+
+JuJian is a housing research platform for new residential projects in Northern Taiwan (Taipei, New Taipei, Taoyuan, Hsinchu County & Hsinchu City, with dedicated Linkou and Airport MRT A7 subregions), combining official project records, registered transaction prices, regional housing supply, nearby amenities, traceable quality evidence, and estimated owner-occupier holding costs.
 
 ## What the Project Does
 
