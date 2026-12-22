@@ -8,6 +8,8 @@ export default function RootLayout({
   return (
     <html lang="zh-Hant-TW">
       <head>
+        <link rel="icon" href="/icon.png" type="image/png" sizes="96x96" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://tile.openstreetmap.org" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
