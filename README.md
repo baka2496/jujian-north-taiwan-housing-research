@@ -3,7 +3,7 @@
 ![Next.js](https://img.shields.io/badge/Next.js-React_%2B_TypeScript-000000?logo=nextdotjs&logoColor=white)
 ![MapLibre](https://img.shields.io/badge/Map-MapLibre_%2B_OpenStreetMap-396CB2)
 ![Cloudflare Workers](https://img.shields.io/badge/Deploy-Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)
-![Projects](https://img.shields.io/badge/收錄建案-北北桃竹_2%2C304_案-10B981)
+![Projects](https://img.shields.io/badge/收錄建案-北北桃竹_2%2C391_案-10B981)
 
 > **看房前先做功課：把內政部實價登錄、預售屋備查、區域餘屋供給、可追溯品質查核證據、周邊生活機能評分與自住持有稅費試算放在同一張互動地圖上跨區比較；查不到的資料一律標「資訊不足」，絕不把缺漏當作沒問題。**
 
@@ -21,7 +21,7 @@
 
 | 核心功能 | 實際怎麼幫助買房決策 |
 | --- | --- |
-| **北北桃竹 2,304 案跨區比較** | 涵蓋台北、新北、桃園、新竹市、新竹縣，並獨立拆分林口與機捷 A7 生活圈，最多可將 3 個建案跨頁並列比較。 |
+| **北北桃竹 2,391 案跨區比較** | 涵蓋台北、新北、桃園、新竹市、新竹縣，並獨立拆分林口與機捷 A7 生活圈，最多可將 3 個建案跨頁並列比較。 |
 | **官方實價登錄與區域供給** | 整合內政部實價登錄成交樣本與待售新成屋統計；明確區分樣本期間，並將區域餘屋與個案銷售率分開判讀。 |
 | **可追溯品質證據，不誤導評分** | 漏水瑕疵與定型化契約查核分開記錄並附原始來源連結；**沒查到資料一律標「資訊不足」**，不硬壓成單一虛幻總分。 |
 | **路線時間生活機能＋持有成本試算** | 依實際路網評估周邊 10 類設施便利度，並估算自住常態支出（管理費、房屋稅與地價稅）。 |
@@ -155,6 +155,8 @@ npm test
 | `npm run build` | Create a production build |
 | `npm run data:update` | Run the complete safe data-update pipeline |
 | `npm run data:supply` | Rebuild regional housing-supply data |
+| `npm run data:commute` | Recompute car travel times to the commute destinations (resumable) |
+| `npm run data:client` | Split the processed data into the light browser files (runs automatically before dev, build and typecheck) |
 | `npm run data:check` | Validate processed datasets and cross-file consistency |
 | `npm run lint` | Run ESLint |
 | `npm test` | Build and run the automated test suite |
@@ -172,7 +174,7 @@ tests/               Rendered-output and data-integrity tests
 
 ## Current Scope and Limitations
 
-- The catalogue contains 2,299 identifiable residential projects from the available official snapshot in 7 regions and 5 cities/counties; it is not a complete Northern Taiwan database.
+- The catalogue contains 2,391 identifiable residential projects from the available official snapshot in 7 regions and 5 cities/counties; it is not a complete Northern Taiwan database.
 - Some locations are approximate when an exact parcel or official address cannot be safely matched.
 - Amenity scores depend on available OpenStreetMap data and stored route results.
 - Quality evidence is limited to records that can be traced and responsibly attributed.
@@ -252,6 +254,21 @@ npm test
 
 已加入 Wrangler 官方產生的 Worker runtime 型別與可選 D1 binding 宣告，可執行 `npm run typecheck`。更新 Cloudflare runtime／相容日期後執行 `npm run types:generate` 重新產生型別。未執行瀏覽器點擊／截圖自動化。
 
+
+## 條件篩選怎麼算（2026-12）
+
+| 條件 | 資料與算法 | 查不到時 |
+| --- | --- | --- |
+| 5 年內成屋 | 官方首次登記日期；沒有登記就當作尚未完工，不列入成屋 | 收起，原因寫「尚無完工登記」 |
+| 總預算（含車位） | 住宅成交單價中位數 ×（室內坪數 ÷ (1 − 公設比)）＋車位成交行情。車位依序採用本案（至少 3 筆）、同行政區、全縣市（各至少 30 筆），畫面會寫明用哪一種 | 標示「無法估算」 |
+| 透天 | 改用整棟成交總價，不套大樓公設比 | 同上 |
+| 電梯 | 官方成交的「建物型態」 | 標示「電梯未確認」，不當作有 |
+| 通勤 | `data/manual/commute-hubs.json` 的 15 個地點，Valhalla 開車時間，**不含塞車** | 標示「車程未確認」 |
+
+- 店面、辦公室、廠辦等非住宅成交不列入住宅單價；親友、員工等特殊交易也排除。
+- 首頁只載入清單需要的資料；每個建案的品質、機能等細節放在 `public/data/detail/`，點開才下載。`app/` 內不可直接匯入 `data/processed`，測試會擋下。
+- 每個建案都有自己的網址 `/?project=<id>`，可以分享；上一頁會關閉詳細頁並回到原本的位置。
+- 資料更新加上 `--amenities` 會一併重算通勤車程。
 
 ## 參考官方資源後的改善（2026-09-10）
 

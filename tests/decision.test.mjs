@@ -30,7 +30,7 @@ test('empty or invalid requirements do not create a false pass or exclusion', ()
 
 // 使用者回報：底線（預算、坪數、屋齡）完全不會影響候選，704 個看起來都一樣。以下確保預判真的生效。
 import { prescreenCandidate, compareByPrescreen } from '../app/decision.ts';
-const facts = (median, low, count = 20, firstRegistrationDate = null) => ({ price: { median, low, count }, firstRegistrationDate });
+const facts = (median, low, count = 20, firstRegistrationDate = '2025-03-01') => ({ price: { median, low, count }, firstRegistrationDate });
 test('budget and indoor size pre-screen candidates using historical prices without passing them', () => {
   // 20 坪室內 ÷ (1 − 33%) ≈ 29.85 坪權狀
   assert.equal(prescreenCandidate(needs, facts(60, 50), '2026-11-17').level, 'within'); // 中位 ≈ 1,791 萬
@@ -50,7 +50,7 @@ test('budget and indoor size pre-screen candidates using historical prices witho
 });
 test('too few sales or missing inputs leave the estimate unknown instead of guessing', () => {
   assert.equal(prescreenCandidate(needs, facts(40, 30, 2), '2026-11-17').level, 'unknown');
-  assert.equal(prescreenCandidate(needs, { price: null }, '2026-11-17').level, 'unknown');
+  assert.equal(prescreenCandidate(needs, { price: null, firstRegistrationDate: '2025-03-01' }, '2026-11-17').level, 'unknown');
   assert.equal(prescreenCandidate({ ...needs, budget: 0 }, facts(40, 30), '2026-11-17').level, 'unknown');
 });
 test('first registration older than the age limit marks a candidate as over, newer stays unknown', () => {
@@ -61,7 +61,58 @@ test('first registration older than the age limit marks a candidate as over, new
   assert.equal(prescreenCandidate({ ...needs, maxAge: 0 }, facts(40, 30, 20, '2015-01-01'), '2026-11-17').age, null);
 });
 test('candidates sort by fit first, then by most recent sale', () => {
-  const make = (name, median, low, latestDate) => { const project = { name, price: { median, low, count: 10, latestDate } }; return { project, prescreen: prescreenCandidate(needs, project, '2026-11-17') }; };
+  const make = (name, median, low, latestDate) => { const project = { name, price: { median, low, count: 10, latestDate }, firstRegistrationDate: '2025-03-01' }; return { project, prescreen: prescreenCandidate(needs, project, '2026-11-17') }; };
   const order = [make('超出', 90, 80, '2026-10-01'), make('無資料', 0, 0, null), make('接近', 70.1, 60, '2026-01-01'), make('預算內舊', 50, 45, '2024-01-01'), make('預算內新', 55, 50, '2026-09-01')].sort(compareByPrescreen).map(x => x.project.name);
   assert.deepEqual(order, ['預算內新', '預算內舊', '接近', '無資料', '超出']);
+});
+
+// 2026-12 實測：選「只考慮 5 年內成屋」，前 20 名全是還沒有首次登記的建案；選或不選幾乎沒差。
+test('a project without first registration is not treated as a completed home', () => {
+  const pending = prescreenCandidate(needs, facts(40, 30, 20, null), '2026-12-22');
+  assert.equal(pending.level, 'over');
+  assert.deepEqual(pending.overReasons, ['age']);
+  assert.equal(pending.badge, '尚無完工登記');
+  assert.doesNotMatch(pending.age.detail, /預售屋/); // 沒有登記不等於一定是預售屋，不能亂寫
+  assert.equal(prescreenCandidate({ ...needs, maxAge: 0 }, facts(40, 30, 20, null), '2026-12-22').level, 'within');
+});
+// 2026-12 實測：預算寫「含車位」，估價卻不含車位，超過預算的建案被標成「估計在預算內」。
+test('the estimate includes parking whenever the budget does', () => {
+  const project = { ...facts(60, 50), parking: { median: 220, low: 180, count: 35, basis: 'project' } }; // 不含車位 ≈ 1,791 萬
+  const withParking = prescreenCandidate(needs, project, '2026-12-22');
+  assert.equal(withParking.level, 'tight');
+  assert.equal(withParking.budget.total, '約 1,670–2,010 萬');
+  assert.equal(withParking.budget.note, '含車位');
+  assert.match(withParking.budget.detail, /已含車位約 220 萬（本案 35 筆成交）/);
+  const without = prescreenCandidate({ ...needs, parking: false }, project, '2026-12-22');
+  assert.equal(without.level, 'within');
+  assert.equal(without.budget.note, '不含車位');
+  assert.match(prescreenCandidate(needs, { ...project, parking: { ...project.parking, basis: 'district' } }, '2026-12-22').budget.detail, /同區 35 筆/);
+});
+test('townhouses use whole-house prices instead of the apartment public-area formula', () => {
+  const house = { ...facts(26.7, 25), building: { kind: 'townhouse', elevator: null }, housePrice: { median: 1425, low: 1398, count: 4 } };
+  const result = prescreenCandidate({ ...needs, elevator: false }, house, '2026-12-22');
+  assert.equal(result.level, 'within');
+  assert.equal(result.budget.total, '約 1,430 萬');
+  assert.equal(result.budget.note, '透天整棟');
+  assert.equal(prescreenCandidate(needs, { ...house, housePrice: { median: 1425, low: 1398, count: 2 } }, '2026-12-22').budget.level, 'unknown');
+});
+// 2026-12 實測：「一定要有電梯」開或關，結果一個都沒變。
+test('the elevator requirement changes results using the official building type', () => {
+  const type = elevator => prescreenCandidate(needs, { ...facts(40, 30), building: { kind: 'apartment', elevator } }, '2026-12-22');
+  assert.equal(type('yes').level, 'within');
+  assert.deepEqual([type('no').level, type('no').badge], ['over', '沒有電梯']);
+  assert.deepEqual([type(null).level, type(null).badge], ['unknown', '電梯未確認']);
+  assert.equal(prescreenCandidate({ ...needs, elevator: false }, { ...facts(40, 30), building: { kind: 'apartment', elevator: 'no' } }, '2026-12-22').level, 'within');
+});
+// 2026-12 實測：加上通勤條件，結果一個都沒變。
+test('the commute limit changes results for listed destinations and never invents a time', () => {
+  const hubs = ['台北車站', '新竹科學園區'];
+  const at = (commute, extra = {}) => prescreenCandidate({ ...needs, ...extra }, { ...facts(40, 30), commute }, '2026-12-22', hubs);
+  assert.equal(at([25, 70]).level, 'within');
+  assert.deepEqual([at([55, 70]).level, at([55, 70]).badge], ['over', '車程太遠']);
+  assert.match(at([55, 70]).short, /開車到台北車站約 55 分/);
+  assert.equal(at([25, 70], { destinationB: '新竹科學園區' }).level, 'over');
+  assert.deepEqual([at(null).level, at(null).badge], ['unknown', '車程未確認']);
+  assert.equal(at([55, 70], { destinationA: '我家附近的公司' }).level, 'within'); // 沒有車程資料的地點只記錄
+  assert.equal(at([25, 70]).overReasons.length, 0);
 });

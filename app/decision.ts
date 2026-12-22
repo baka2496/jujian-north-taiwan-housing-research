@@ -1,9 +1,26 @@
-export type Needs = { budget: number; indoor: number; maxAge: number; elevator: boolean; destinationA: string; destinationB: string; commute: number };
+export type Needs = { budget: number; indoor: number; maxAge: number; elevator: boolean; parking?: boolean; destinationA: string; destinationB: string; commute: number };
 export type Visit = { unit?: string; asking?: string; indoor?: string; completed?: string; elevator?: string; minutesA?: string; minutesB?: string; destinationA?: string; destinationB?: string; availability?: string; source?: string; date?: string; notes?: string; checked?: string[]; decision?: string };
 export type Check = { key: string; label: string; state: 'pass' | 'fail' | 'unknown'; detail: string };
-export type ProjectFacts = { price?: { median: number; low: number; count: number } | null; firstRegistrationDate?: string | null };
+type Amount = { median: number; low: number; count: number };
+export type ProjectFacts = {
+  price?: { median: number; low: number; count: number } | null;
+  firstRegistrationDate?: string | null;
+  parking?: (Amount & { basis: 'project' | 'district' | 'city' }) | null;
+  building?: { kind: 'apartment' | 'townhouse' | 'mixed'; elevator: 'yes' | 'no' | null } | null;
+  housePrice?: Amount | null;
+  /** 到各個常見上班地點的開車分鐘數，順序同 hubNames；位置未確認的建案沒有這個值 */
+  commute?: (number | null)[] | null;
+};
 export type EstimateLevel = 'within' | 'tight' | 'over' | 'unknown';
-export type Prescreen = { level: EstimateLevel; rank: number; budget: { level: EstimateLevel; detail: string; short: string; total?: string }; age: { level: 'over' | 'unknown'; detail: string; short: string } | null; headline: string; short: string };
+export type OverReason = 'age' | 'budget' | 'elevator' | 'commute';
+export type Prescreen = {
+  level: EstimateLevel; rank: number;
+  budget: { level: EstimateLevel; detail: string; short: string; total?: string; note?: string };
+  age: { level: 'over' | 'unknown'; detail: string; short: string } | null;
+  /** 哪些條件明確不符；空的代表沒有 */
+  overReasons: OverReason[];
+  badge: string; headline: string; short: string;
+};
 
 // 預估公設比：用來把「室內坪」換算成成交單價所用的「權狀坪」。新成屋多在 30–36%，取 33% 並寫在說明裡。
 export const ASSUMED_PUBLIC_RATIO = 0.33;
@@ -16,43 +33,97 @@ function wan(value: number) {
   return new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 0 }).format(Math.round(value / 10) * 10);
 }
 
-/**
- * 看屋前的預判：只用政府歷史成交與登記日期估算，不會讓候選「通過」任何條件，
- * 只會把「明顯超出底線」的候選往後排或先收起來。
- */
-export function prescreenCandidate(needs: Needs, project: ProjectFacts, today: string): Prescreen {
-  let budget: Prescreen['budget'] = { level: 'unknown', detail: '', short: '' };
+const parkingBasis = { project: '本案', district: '同區', city: '同縣市' } as const;
+
+/** 估算總價：大樓用「每坪單價 × 權狀坪數 ＋ 車位」，透天用整棟成交價（透天沒有大樓的公設比）。 */
+function estimateTotal(needs: Needs, project: ProjectFacts) {
+  if (project.building?.kind === 'townhouse') {
+    const house = project.housePrice;
+    if (!house || house.count < MIN_PRICE_SAMPLES) return null;
+    return { low: house.low, median: house.median, note: '透天整棟', basis: `這是透天厝，用 ${house.count} 筆整棟成交總價估算；每戶坪數不同，需另外確認` };
+  }
   const price = project.price;
-  if (!(needs.budget > 0 && needs.budget <= 100000 && needs.indoor > 0 && needs.indoor <= 1000)) {
-    budget = { level: 'unknown', detail: '先填預算與室內坪數，才能用成交價估算總價', short: '' };
-  } else if (!price || !(price.count >= MIN_PRICE_SAMPLES) || !(price.median > 0) || !(price.low > 0)) {
-    budget = { level: 'unknown', detail: '成交樣本不足，無法估算總價', short: '' };
-  } else {
-    const registeredArea = needs.indoor / (1 - ASSUMED_PUBLIC_RATIO);
-    const lowTotal = price.low * registeredArea;
-    const medianTotal = price.median * registeredArea;
-    const basis = `室內 ${needs.indoor} 坪約等於權狀 ${Math.round(registeredArea * 10) / 10} 坪（假設公設比 ${Math.round(ASSUMED_PUBLIC_RATIO * 100)}%），未含車位`;
-    if (lowTotal > needs.budget) budget = { level: 'over', detail: `用歷史最低成交單價估算約 ${wan(lowTotal)} 萬起，已超過你的 ${exact(needs.budget)} 萬上限。${basis}`, short: `估算 ${wan(lowTotal)} 萬起，超過上限`, total: `${wan(lowTotal)} 萬起` };
-    else if (medianTotal > needs.budget) budget = { level: 'tight', detail: `用歷史成交估算約 ${wan(lowTotal)}–${wan(medianTotal)} 萬，接近你的 ${exact(needs.budget)} 萬上限，可能只剩低樓層或小戶。${basis}`, short: `估算約 ${wan(lowTotal)}–${wan(medianTotal)} 萬，接近上限`, total: `約 ${wan(lowTotal)}–${wan(medianTotal)} 萬` };
-    else budget = { level: 'within', detail: `用歷史成交中位數估算約 ${wan(medianTotal)} 萬，在你的 ${exact(needs.budget)} 萬上限內，車位要另外加。${basis}`, short: `估算約 ${wan(medianTotal)} 萬（不含車位）`, total: `約 ${wan(medianTotal)} 萬` };
-  }
-  let age: Prescreen['age'] = null;
-  const registered = project.firstRegistrationDate;
-  if (needs.maxAge > 0 && registered && /^\d{4}-\d{2}-\d{2}$/.test(registered) && /^\d{4}-\d{2}-\d{2}$/.test(today)) {
-    const cutoff = new Date(today); cutoff.setUTCFullYear(cutoff.getUTCFullYear() - needs.maxAge);
-    // 首次登記一定晚於完工，所以首次登記已超過年限，完工只會更早。
-    age = Date.parse(registered) < cutoff.getTime()
-      ? { level: 'over', detail: `首次登記在 ${registered}，完工只會更早，已超過 ${needs.maxAge} 年`, short: `${registered.slice(0, 4)} 年已登記，超過 ${needs.maxAge} 年` }
-      : { level: 'unknown', detail: `首次登記在 ${registered}；完工日期仍需確認`, short: '' };
-  }
-  const level: EstimateLevel = budget.level === 'over' || age?.level === 'over' ? 'over' : budget.level;
-  const rank = { within: 0, tight: 1, unknown: 2, over: 3 }[level];
-  const headline = age?.level === 'over' ? age.detail : budget.detail;
-  const short = age?.level === 'over' ? age.short : budget.short;
-  return { level, rank, budget, age, headline, short };
+  if (!price || !(price.count >= MIN_PRICE_SAMPLES) || !(price.median > 0) || !(price.low > 0)) return null;
+  const registeredArea = needs.indoor / (1 - ASSUMED_PUBLIC_RATIO);
+  const area = `室內 ${needs.indoor} 坪約等於權狀 ${Math.round(registeredArea * 10) / 10} 坪（假設公設比 ${Math.round(ASSUMED_PUBLIC_RATIO * 100)}%）`;
+  const parking = needs.parking === false ? null : project.parking;
+  if (!parking) return { low: price.low * registeredArea, median: price.median * registeredArea, note: '不含車位', basis: `${area}，未含車位` };
+  return {
+    low: price.low * registeredArea + parking.low,
+    median: price.median * registeredArea + parking.median,
+    note: '含車位',
+    basis: `${area}，已含車位約 ${exact(Math.round(parking.median))} 萬（${parkingBasis[parking.basis]} ${exact(parking.count)} 筆成交）`,
+  };
 }
 
-export const estimateLabels: Record<EstimateLevel, string> = { within: '估計在預算內', tight: '估計接近上限', over: '估計超出底線', unknown: '先補證據' };
+/**
+ * 看屋前的預判：只用政府歷史成交、登記日期與道路網估算，不會讓候選「通過」任何條件，
+ * 只會把「明確不符」的候選往後排或先收起來；查不到的寫「未確認」，不當成符合。
+ */
+export function prescreenCandidate(needs: Needs, project: ProjectFacts, today: string, hubNames: readonly string[] = []): Prescreen {
+  let budget: Prescreen['budget'] = { level: 'unknown', detail: '', short: '' };
+  if (!(needs.budget > 0 && needs.budget <= 100000 && needs.indoor > 0 && needs.indoor <= 1000)) {
+    budget = { level: 'unknown', detail: '先填預算與室內坪數，才能用成交價估算總價', short: '' };
+  } else {
+    const estimate = estimateTotal(needs, project);
+    if (!estimate) budget = { level: 'unknown', detail: '成交樣本不足，無法估算總價', short: '' };
+    else {
+      const { low, median, note, basis } = estimate;
+      const limit = `你的 ${exact(needs.budget)} 萬上限`;
+      if (low > needs.budget) budget = { level: 'over', note, detail: `用歷史低價成交估算約 ${wan(low)} 萬起，已超過${limit}。${basis}`, short: `估算 ${wan(low)} 萬起，超過預算`, total: `${wan(low)} 萬起` };
+      else if (median > needs.budget) budget = { level: 'tight', note, detail: `用歷史成交估算約 ${wan(low)}–${wan(median)} 萬，接近${limit}，可能只剩低樓層或小戶。${basis}`, short: `估算約 ${wan(low)}–${wan(median)} 萬，接近上限`, total: `約 ${wan(low)}–${wan(median)} 萬` };
+      else budget = { level: 'within', note, detail: `用歷史成交中位數估算約 ${wan(median)} 萬，在${limit}內。${basis}`, short: `估算約 ${wan(median)} 萬（${note}）`, total: `約 ${wan(median)} 萬` };
+    }
+  }
+
+  const over: { reason: OverReason; badge: string; detail: string; short: string }[] = [];
+  const gaps: string[] = [];
+
+  let age: Prescreen['age'] = null;
+  const registered = project.firstRegistrationDate;
+  if (needs.maxAge > 0) {
+    if (!registered) {
+      // 2026-12：原本沒有登記日期就直接放行，選「5 年內成屋」前 20 名全是還沒登記的建案。
+      age = { level: 'over', detail: '官方還沒有首次登記紀錄，不能算成屋；可能還在蓋，也可能是資料尚未更新', short: '尚無完工登記，不算成屋' };
+      over.push({ reason: 'age', badge: '尚無完工登記', ...age });
+    } else if (/^\d{4}-\d{2}-\d{2}$/.test(registered) && /^\d{4}-\d{2}-\d{2}$/.test(today)) {
+      const cutoff = new Date(today); cutoff.setUTCFullYear(cutoff.getUTCFullYear() - needs.maxAge);
+      // 首次登記一定晚於完工，所以首次登記已超過年限，完工只會更早。
+      if (Date.parse(registered) < cutoff.getTime()) {
+        age = { level: 'over', detail: `首次登記在 ${registered}，完工只會更早，已超過 ${needs.maxAge} 年`, short: `${registered.slice(0, 4)} 年已登記，超過 ${needs.maxAge} 年` };
+        over.push({ reason: 'age', badge: `超過 ${needs.maxAge} 年`, ...age });
+      } else age = { level: 'unknown', detail: `首次登記在 ${registered}；完工日期仍需確認`, short: '' };
+    }
+  }
+
+  if (needs.elevator && project.building) {
+    if (project.building.elevator === 'no') over.push({ reason: 'elevator', badge: '沒有電梯', detail: '官方成交紀錄的建物型態是「無電梯」', short: '官方紀錄為無電梯' });
+    else if (project.building.elevator === null) gaps.push('電梯未確認');
+  }
+
+  const commute = commuteEstimates(needs, project, hubNames);
+  for (const trip of commute) {
+    if (trip.minutes === null) { if (!gaps.includes('車程未確認')) gaps.push('車程未確認'); }
+    else if (needs.commute > 0 && trip.minutes > needs.commute) over.push({ reason: 'commute', badge: '車程太遠', detail: `不塞車開車到${trip.destination}約 ${trip.minutes} 分，已超過 ${needs.commute} 分`, short: `開車到${trip.destination}約 ${trip.minutes} 分` });
+  }
+
+  if (budget.level === 'over') over.push({ reason: 'budget', badge: '估計超出預算', detail: budget.detail, short: budget.short });
+
+  const level: EstimateLevel = over.length ? 'over' : budget.level === 'unknown' || gaps.length ? 'unknown' : budget.level;
+  const rank = { within: 0, tight: 1, unknown: 2, over: 3 }[level];
+  const badge = over[0]?.badge ?? (budget.level === 'unknown' ? estimateLabels.unknown : gaps[0] ?? estimateLabels[level]);
+  return { level, rank, budget, age, overReasons: [...new Set(over.map(item => item.reason))], badge, headline: over[0]?.detail ?? budget.detail, short: over[0]?.short ?? budget.short };
+}
+
+/** 選單裡的目的地才有車程；自己輸入的地點只記錄，不會假裝有篩選。 */
+export function commuteEstimates(needs: Needs, project: ProjectFacts, hubNames: readonly string[]) {
+  return [needs.destinationA, needs.destinationB].flatMap(value => {
+    const destination = value.trim(); const index = hubNames.indexOf(destination);
+    return destination && index >= 0 ? [{ destination, minutes: project.commute?.[index] ?? null }] : [];
+  });
+}
+
+export const estimateLabels: Record<EstimateLevel, string> = { within: '估計在預算內', tight: '估計接近上限', over: '估計超出預算', unknown: '先補證據' };
 
 /** 依預判排序：預算內 → 接近上限 → 無法估算 → 超出底線；同一層級最近有成交的排前面。 */
 export function compareByPrescreen<T extends ProjectFacts & { name: string; price?: (ProjectFacts['price'] & { latestDate?: string | null }) | null }>(a: { project: T; prescreen: Prescreen }, b: { project: T; prescreen: Prescreen }) {
@@ -61,7 +132,7 @@ export function compareByPrescreen<T extends ProjectFacts & { name: string; pric
     || a.project.name.localeCompare(b.project.name, 'zh-TW');
 }
 
-export function assessCandidate(needs: Needs, visit: Visit, today: string, project?: ProjectFacts) {
+export function assessCandidate(needs: Needs, visit: Visit, today: string, project?: ProjectFacts, hubNames: readonly string[] = []) {
   const checks: Check[] = [
     { key: 'availability', label: '目前在售', state: 'unknown', detail: '尚未取得當前可售戶的確認紀錄' },
     { key: 'budget', label: '總價', state: 'unknown', detail: '缺少含車位開價；歷史單價不能當成物件總價' },
@@ -97,11 +168,17 @@ export function assessCandidate(needs: Needs, visit: Visit, today: string, proje
   }
   if (project) {
     // 還沒有親自確認的紀錄時，把預估寫進缺口說明，但狀態維持「待確認」，不會因估算而通過或淘汰。
-    const estimate = prescreenCandidate(needs, project, today);
+    const estimate = prescreenCandidate(needs, project, today, hubNames);
     const budgetCheck = checks.find(c => c.key === 'budget');
     if (budgetCheck?.state === 'unknown' && estimate.budget.level !== 'unknown') budgetCheck.detail = `${estimate.budget.detail}。仍需含車位開價確認。`;
     const ageCheck = checks.find(c => c.key === 'age');
     if (ageCheck?.state === 'unknown' && estimate.age) ageCheck.detail = estimate.age.detail;
+    const elevatorCheck = checks.find(c => c.key === 'elevator');
+    if (elevatorCheck?.state === 'unknown' && project.building?.elevator) elevatorCheck.detail = project.building.elevator === 'yes' ? '官方成交紀錄的建物型態是「有電梯」；仍需確認這一戶可使用' : '官方成交紀錄的建物型態是「無電梯」';
+    for (const trip of commuteEstimates(needs, project, hubNames)) {
+      const check = checks.find(c => c.label === `通勤・${trip.destination}`);
+      if (check?.state === 'unknown') check.detail = trip.minutes === null ? '建案位置未確認，無法估算車程' : `不塞車開車約 ${trip.minutes} 分；尖峰與大眾運輸時間需實際走一次`;
+    }
   }
   return { checks, status: checks.some(c => c.state === 'fail') ? 'fail' as const : checks.every(c => c.state === 'pass') ? 'pass' as const : 'unknown' as const };
 }

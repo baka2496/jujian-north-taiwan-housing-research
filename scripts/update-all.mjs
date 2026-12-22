@@ -12,12 +12,12 @@ const scripts = [
   ...(!snapshot ? [["refresh-project-prices.mjs", "--download"]] : process.argv.includes("--legacy-cache") ? [["refresh-project-prices.mjs"]] : []),
   ["refresh-regional-prices.mjs", sourceFlag],
   ["sync-regional-amenities.mjs"],
-  ...(process.argv.includes("--amenities") ? [["enrich-amenities.mjs"], ["enrich-route-times.mjs"]] : []),
+  ...(process.argv.includes("--amenities") ? [["enrich-amenities.mjs"], ["enrich-route-times.mjs"], ["enrich-commute.mjs"]] : []),
   ["build-quality-evidence.mjs"],
   ["build-regional-supply.mjs"],
 ];
 // Preserve the last coherent release if a source, generator or validation fails.
-const backupNames = ["projects.json", "amenities.json", "quality-evidence.json", "regional-supply.json", "update-report.json"];
+const backupNames = ["projects.json", "amenities.json", "quality-evidence.json", "regional-supply.json", "update-report.json", "commute.json"];
 const backups = new Map(await Promise.all(backupNames.map(async (name) => [name, await readFile(path.join(root, "data/processed", name))])));
 
 for (const [script, ...arguments_] of scripts) {

@@ -91,6 +91,8 @@ export function stableHash(value, length = 10) {
 }
 
 export function todayTaipei() {
+  // 用已下載的舊檔重算時，查核日期要維持當初下載那天，不能寫成今天
+  if (/^\d{4}-\d{2}-\d{2}$/u.test(process.env.JUJIAN_DATA_DATE || "")) return process.env.JUJIAN_DATA_DATE;
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date());
 }
 
