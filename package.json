@@ -6,6 +6,10 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "data:client": "node scripts/build-client-data.mjs",
+    "predev": "npm run data:client",
+    "prebuild": "npm run data:client",
+    "pretypecheck": "npm run data:client",
     "dev": "vinext dev",
     "build": "vinext build",
     "start": "vinext start",
@@ -13,6 +17,7 @@
     "test": "npm run build && node --experimental-strip-types --test tests/*.test.mjs",
     "lint": "eslint app scripts tests --ignore-pattern dist --ignore-pattern .next",
     "data:update": "node scripts/update-all.mjs",
+    "data:commute": "node scripts/enrich-commute.mjs",
     "data:supply": "node scripts/build-regional-supply.mjs",
     "data:check": "node scripts/validate-data.mjs",
     "db:generate": "drizzle-kit generate",

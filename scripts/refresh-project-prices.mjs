@@ -1,4 +1,4 @@
-import { isMarketSale, latestTransactions } from "./transaction-records.mjs";
+import { isMarketSale, isResidentialSale, latestTransactions, saleFacts } from "./transaction-records.mjs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +13,7 @@ const officialPage = `${officialBase}/DownloadOpenData`;
 const linkouDatasetPage = "https://data.ntpc.gov.tw/datasets/D46D75A6-9888-44FF-BBF6-451D5279671A";
 const linkouCsvUrl = "https://data.ntpc.gov.tw/api/datasets/D46D75A6-9888-44FF-BBF6-451D5279671A/csv/file";
 const firstSeason = "112S1";
+const linkouFields = { type: "rps11", deal: "rps08", total: "rps21_amountsunitdollars", parkingTotal: "rps25_amountsunitdollars" };
 
 function median(numbers) {
   const middle = Math.floor(numbers.length / 2);
@@ -78,7 +79,7 @@ async function a7Transactions() {
   }
   const grouped = new Map();
   for (const row of latestTransactions([...unique.values()])) {
-    if (!isMarketSale(row)) continue;
+    if (!isMarketSale(row) || !isResidentialSale(row)) continue;
     const key = normalizeName(row.建案名稱);
     const unitPrice = Number(row.單價元平方公尺);
     if (!key || !Number.isFinite(unitPrice) || unitPrice <= 0) continue;
@@ -99,6 +100,7 @@ async function linkouTransactions() {
   }
   const grouped = new Map();
   for (const row of latestTransactions([...unique.values()], { serial: "rps27", cancellation: "rps30", price: "rps22_amountsunitdollars" })) {
+    if (!isMarketSale(row, "rps26") || !isResidentialSale(row, "rps11")) continue;
     const key = normalizeName(row.rps28);
     const unitPrice = Number(row.rps22_amountsunitdollars);
     if (!key || !Number.isFinite(unitPrice) || unitPrice <= 0) continue;
@@ -147,6 +149,7 @@ async function refreshPrices() {
     const ambiguousName = payload.projects.filter((item) => item.city === project.city && item.district === project.district && normalizeName(item.name) === normalizeName(project.name)).length > 1;
     const rows = ambiguousName ? [] : source.grouped.get(normalizeName(project.name)) || [];
     const sourceUrl = project.region === "A7" ? officialPage : linkouDatasetPage;
+    Object.assign(project, saleFacts(rows, project.region === "A7" ? undefined : linkouFields));
     if (rows.length) {
       project.price = summarize(
         rows,
@@ -176,6 +179,7 @@ async function refreshPrices() {
 
   payload.generatedAt = checkedAt;
   payload.priceCoverage = {
+    ...payload.priceCoverage,
     pricedProjects: payload.projects.filter((project) => project.price).length,
     totalProjects: payload.projects.length,
     linkouMatchedProjects: regionStats.林口.matched,

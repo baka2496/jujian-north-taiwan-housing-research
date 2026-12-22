@@ -5,13 +5,13 @@ import test from "node:test";
 const catalogue = JSON.parse(await readFile(new URL("../data/processed/projects.json", import.meta.url), "utf8"));
 const catalogueSize = catalogue.projects.length;
 
-async function render() {
+async function render(path = "/") {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request("http://localhost/", { headers: { accept: "text/html" } }),
+    new Request(`http://localhost${path}`, { headers: { accept: "text/html" } }),
     { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
     { waitUntil() {}, passThroughOnException() {} },
   );
@@ -34,7 +34,8 @@ test("opens with buyer requirements, evidence gaps, and historical research", as
   // 預設底線（2,000 萬、室內 20 坪）要真的影響首屏：依預估排序並標示估計結果，且說明超出的已先收起
   assert.match(html, /依你的底線預估排序/);
   assert.match(html, /估計在預算內|估計接近上限/);
-  assert.match(html, /已先收起 [\d,]+ 個估計超出底線的候選/);
+  assert.match(html, /已收起 [\d,]+ 個不符條件的建案/);
+  assert.match(html, /尚無完工登記或屋齡太久 \d+/);
   // 2026-11 使用者：「整個 UI 很亂」「大道至簡」。首屏不放裝飾性標語、步驟列與編號，卡片直接給估計總價。
   assert.doesNotMatch(html, /不知道，就留白|decision-steps|decision-principle|01 \/ 我的底線|02 \/ 看懂取捨|decision-disclosure/);
   // 2026-11「太擠、想要圖片」：卡片上方是真實位置小地圖（OpenStreetMap 圖磚），不是示意照片；位置未確認就寫出來
@@ -42,7 +43,7 @@ test("opens with buyer requirements, evidence gaps, and historical research", as
   assert.match(html, /tile\.openstreetmap\.org\/15\/\d+\/\d+\.png|位置未確認/);
   assert.match(html, /© OpenStreetMap/);
   assert.doesNotMatch(html, /unsplash|pexels|stock-photo|placeholder\.com/i);
-  assert.match(html, /約 [\d,]+(?:–[\d,]+)? 萬/);
+  assert.match(html, /約 [\d,]+(?:–[\d,]+)? 萬<em>含車位<\/em>/);
   assert.doesNotMatch(html, /class="project-grid-card"/);
   assert.doesNotMatch(html, /data-map-engine="leaflet"/);
   assert.doesNotMatch(html, /class="map-project-card"/);
@@ -209,7 +210,7 @@ test("map uses stable project coordinates and progressive zoom layers", async ()
 });
 
 test("detail interface separates defect evidence and supports route-based custom amenity weights", async () => {
-  const source = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const source = await readFile(new URL("../app/Home.tsx", import.meta.url), "utf8");
 
   // 2026-11「大道至簡」：總覽不再放標題說明與重複的速覽列；價差用金額，不用百分比
   assert.doesNotMatch(source, /快速結論|先看答案，需要時再查看資料來源|className="drawer-glance"|summary-caution/);
@@ -232,7 +233,7 @@ test("detail interface separates defect evidence and supports route-based custom
 });
 
 test("the product keeps map mode focused and reveals information progressively", async () => {
-  const source = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const source = await readFile(new URL("../app/Home.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 
   assert.match(source, /type BudgetFilter/);
@@ -277,7 +278,7 @@ test("the product keeps map mode focused and reveals information progressively",
 });
 
 test("registration status is not misrepresented as a current presale ratio", async () => {
-  const pageSource = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const pageSource = await readFile(new URL("../app/Home.tsx", import.meta.url), "utf8");
   const mapSource = await readFile(new URL("../app/InteractiveMap.tsx", import.meta.url), "utf8");
 
   assert.match(pageSource, /首次登記狀態/);
@@ -288,7 +289,7 @@ test("registration status is not misrepresented as a current presale ratio", asy
 });
 
 test("project details include traceable nearby street imagery without pretending it is an official facade photo", async () => {
-  const source = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const source = await readFile(new URL("../app/Home.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 
   assert.match(source, /function streetViewEmbedUrl/);
@@ -303,7 +304,7 @@ test("project details include traceable nearby street imagery without pretending
 });
 
 test("official contract checks are explained in plain Traditional Chinese before the original wording", async () => {
-  const source = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const source = await readFile(new URL("../app/Home.tsx", import.meta.url), "utf8");
 
   assert.match(source, /官方有沒有查到合約問題？/);
   assert.match(source, /官方抽查合約，沒有發現不合格項目/);
@@ -315,7 +316,7 @@ test("official contract checks are explained in plain Traditional Chinese before
 });
 
 test("project details provide a self-use-only holding cost calculator without treating market price as taxable value", async () => {
-  const source = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const source = await readFile(new URL("../app/Home.tsx", import.meta.url), "utf8");
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
 
   assert.match(source, /只算自住/);
@@ -391,7 +392,7 @@ test("map area labels size to their text and merged labels stay short", async ()
 
 // 2026-11 使用者：「滑動地圖，縮放地圖很卡」——移動地圖不可觸發整頁重畫；圖磚在拖曳中就載入
 test("moving the map does not re-render the whole page", async () => {
-  const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
+  const page = await readFile(new URL("../app/Home.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(page, /setMapCameraMemory/);
   assert.match(page, /onCameraChange=\{\(camera\) => \{ mapCameraMemory\.set\(mapScopeKey, camera\); \}\}/);
   const map = await readFile(new URL("../app/InteractiveMap.tsx", import.meta.url), "utf8");

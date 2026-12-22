@@ -1,0 +1,110 @@
+{
+  "note": "通勤目的地選單。座標取自 OpenStreetMap（Nominatim 查詢或本站既有車站資料），2026-12-22 逐筆核對名稱與位置。",
+  "hubs": [
+    {
+      "id": "taipei-main",
+      "name": "台北車站",
+      "latitude": 25.04772,
+      "longitude": 121.51712,
+      "osm": "way/23641610"
+    },
+    {
+      "id": "xinyi",
+      "name": "信義區（市政府站）",
+      "latitude": 25.04112,
+      "longitude": 121.56621,
+      "osm": "way/810557339"
+    },
+    {
+      "id": "neihu-tech",
+      "name": "內湖科技園區（西湖站）",
+      "latitude": 25.08207,
+      "longitude": 121.56787,
+      "osm": "way/243749789"
+    },
+    {
+      "id": "nangang-software",
+      "name": "南港軟體園區",
+      "latitude": 25.05995,
+      "longitude": 121.6159,
+      "osm": "node/3501186379"
+    },
+    {
+      "id": "banqiao",
+      "name": "板橋車站",
+      "latitude": 25.01427,
+      "longitude": 121.464,
+      "osm": "way/1576463681"
+    },
+    {
+      "id": "xinzhuang-new",
+      "name": "新莊副都心",
+      "latitude": 25.05921,
+      "longitude": 121.44579,
+      "osm": "node/4653351597"
+    },
+    {
+      "id": "linkou-cgmh",
+      "name": "林口長庚醫院",
+      "latitude": 25.06047,
+      "longitude": 121.3708,
+      "osm": "node/4653352241"
+    },
+    {
+      "id": "taoyuan",
+      "name": "桃園車站",
+      "latitude": 24.98934,
+      "longitude": 121.31357,
+      "osm": "node/4589038761"
+    },
+    {
+      "id": "taoyuan-hsr",
+      "name": "高鐵桃園站",
+      "latitude": 25.01302,
+      "longitude": 121.21487,
+      "osm": "way/23547222"
+    },
+    {
+      "id": "zhongli",
+      "name": "中壢車站",
+      "latitude": 24.95332,
+      "longitude": 121.22616,
+      "osm": "node/247059970"
+    },
+    {
+      "id": "airport",
+      "name": "桃園機場（第一航廈）",
+      "latitude": 25.0805,
+      "longitude": 121.2384,
+      "osm": "node/4653352238"
+    },
+    {
+      "id": "hsinchu",
+      "name": "新竹車站",
+      "latitude": 24.8014,
+      "longitude": 120.97168,
+      "osm": "node/3372916575"
+    },
+    {
+      "id": "zhubei",
+      "name": "竹北車站",
+      "latitude": 24.83913,
+      "longitude": 121.00923,
+      "osm": "node/279154134"
+    },
+    {
+      "id": "hsinchu-hsr",
+      "name": "高鐵新竹站",
+      "latitude": 24.8081,
+      "longitude": 121.04019,
+      "osm": "way/321663134"
+    },
+    {
+      "id": "hsinchu-science",
+      "name": "新竹科學園區",
+      "latitude": 24.78169,
+      "longitude": 121.00585,
+      "osm": "way/217686001"
+    }
+  ]
+}

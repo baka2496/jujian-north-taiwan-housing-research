@@ -11,6 +11,7 @@ const amenities = await readJson("amenities.json");
 const quality = await readJson("quality-evidence.json");
 const report = await readJson("update-report.json");
 const regionalSupply = await readJson("regional-supply.json");
+const commute = await readJson("commute.json");
 const qualityAudits = await readManualJson("quality-audits.json");
 const regionalSupplySource = await readManualJson("regional-supply-source.json");
 const errors = [];
@@ -68,7 +69,18 @@ for (const [region, mapping] of Object.entries(regionalSupplySource.regionMappin
   fail(regionalSupply.regions?.[region]?.sourceLevel === (district ? "district" : "county"), `${region} 的區域供給層級標示錯誤`);
 }
 
+const validAmount = (value) => value.median > 0 && value.low > 0 && value.low <= value.median && value.count > 0;
+const parkingMedians = projects.projects.flatMap((project) => project.parking ? [project.parking.median] : []).sort((a, b) => a - b);
+const parkingMiddle = parkingMedians[Math.floor(parkingMedians.length / 2)];
+fail(!parkingMedians.length || (parkingMiddle >= 100 && parkingMiddle <= 350), `全部建案的車位中位數 ${parkingMiddle} 萬不合理`);
+fail(commute.hubs.length >= 10 && commute.hubs.every((hub) => hub.name && Number.isFinite(hub.latitude) && Number.isFinite(hub.longitude)), "通勤目的地資料不完整");
+fail(Object.entries(commute.minutes).every(([id, minutes]) => ids.includes(id) && minutes.length === commute.hubs.length && minutes.every((value) => value === null || value > 0)), "通勤車程資料與建案或目的地不同步");
+
 for (const project of projects.projects) {
+  // 車位（萬／格）：只抓單位或格數算錯。下限不能太高，官方真的有申報 10 萬的機械車位（青山博舍 3 筆）
+  fail(!project.parking || (validAmount(project.parking) && project.parking.median >= 5 && project.parking.median <= 800 && ["project", "district", "city"].includes(project.parking.basis)), `${project.name} 的車位行情異常`);
+  fail(!project.housePrice || (validAmount(project.housePrice) && project.building?.kind === "townhouse"), `${project.name} 的透天整棟價格異常`);
+  fail(!project.building || ["yes", "no", null].includes(project.building.elevator), `${project.name} 的電梯資料格式無效`);
   fail(regionFor(project)?.city === project.city, `${project.name} 分區與縣市不一致`);
   fail(Boolean(project.priceEvidence?.status), `${project.name} 缺少價格查核狀態`);
   fail(project.firstRegistrationDate === null || /^\d{4}-\d{2}-\d{2}$/u.test(project.firstRegistrationDate), `${project.name} 的首次登記日期格式無效`);
