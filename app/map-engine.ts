@@ -1,0 +1,52 @@
+import type { LatLng } from "./map-geo";
+
+/** 地圖上的一個標籤（建案、地區或設施）；兩種地圖用同一份 HTML 與樣式。 */
+export type MapPin = {
+  point: LatLng; html: string; className: string; width: number; height: number;
+  /** bottom：標籤底部對準位置；center：中心對準位置 */
+  anchor: "bottom" | "center";
+  label: string; selected?: boolean; onClick?: () => void;
+};
+
+/** InteractiveMap 只透過這個介面操作地圖，所以 Google 與 OpenStreetMap 的行為一致。 */
+export type MapEngine = {
+  kind: "google" | "leaflet";
+  getZoom(): number;
+  getCenter(): LatLng;
+  /** 位置換成容器內像素 */
+  project(point: LatLng): { x: number; y: number };
+  contains(point: LatLng, pad?: number): boolean;
+  setView(center: LatLng, zoom: number): void;
+  fit(points: LatLng[], padding: [number, number], maxZoom: number): void;
+  setPins(pins: MapPin[]): void;
+  setPois(pins: MapPin[]): void;
+  /** 移動或縮放結束 */
+  onSettled(callback: () => void): () => void;
+  resize(): void;
+  destroy(): void;
+};
+
+export type MapEngineOptions = { center: LatLng; zoom: number; compact: boolean; onUserNavigate: () => void };
+export const MIN_ZOOM = 8;
+export const MAX_ZOOM = 19;
+
+/**
+ * 只在「使用者自己」移動地圖時通知。程式移動鏡頭（例如點群組放大）不能算，
+ * 否則剛打開的群組清單會馬上被清掉。
+ */
+export function listenForUserNavigation(element: HTMLElement, navigate: () => void) {
+  const keyboard = (event: KeyboardEvent) => {
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "+", "-", "=", "_"].includes(event.key)) navigate();
+  };
+  const touch = (event: TouchEvent) => { if (event.touches.length > 1) navigate(); };
+  element.addEventListener("wheel", navigate, { passive: true });
+  element.addEventListener("dblclick", navigate);
+  element.addEventListener("keydown", keyboard);
+  element.addEventListener("touchstart", touch, { passive: true });
+  return () => {
+    element.removeEventListener("wheel", navigate);
+    element.removeEventListener("dblclick", navigate);
+    element.removeEventListener("keydown", keyboard);
+    element.removeEventListener("touchstart", touch);
+  };
+}

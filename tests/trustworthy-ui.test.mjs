@@ -3,7 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
 import { prescreenCandidate } from "../app/decision.ts";
-import { miniMapTiles } from "../app/mini-map-tiles.ts";
+import { miniMapTiles } from "../app/map-geo.ts";
 import { isResidentialSale, parkingAmounts, saleFacts, summarizeAmounts } from "../scripts/transaction-records.mjs";
 
 // 2026-12 使用者問「整個 UI 和 UX 能不能做到世界第一」，實測後發現的問題，每一項都在這裡防止再犯。
