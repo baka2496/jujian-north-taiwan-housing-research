@@ -303,7 +303,7 @@ npm test
 - `app/map-engine.ts` 定義兩種地圖共用的操作，`map-engine-google.ts`、`map-engine-leaflet.ts` 各自實作；標籤分組與外觀只寫一份在 `InteractiveMap.tsx`。
 - 金鑰存在 Cloudflare 的加密欄位 `GOOGLE_MAPS_BROWSER_KEY`，**不可寫進程式或設定檔**（測試會擋）。設定：`npx wrangler secret put GOOGLE_MAPS_BROWSER_KEY --name jujian-north-taiwan`，提示出現後貼上。改回 OpenStreetMap：`npx wrangler secret delete GOOGLE_MAPS_BROWSER_KEY --name jujian-north-taiwan`。
 - 瀏覽器金鑰會出現在網頁原始碼，所以一定要在 Google 主控台限制：網站只允許 `https://jujian-north-taiwan.baka9881.workers.dev/*`；API 只允許 Maps JavaScript API 與 Maps Static API。
-- 控制費用：兩個 API 每月各有 10,000 次免費，超過後每 1,000 次約 US$7（主地圖）與 US$2（小地圖）。把每日上限各設為 300 次，一個月最多 9,300 次，就不會超過免費額度。
+- 控制費用：兩個 API 每月各有 10,000 次免費，超過後每 1,000 次約 US$7（主地圖）與 US$2（小地圖）。每日上限已各設為 300 次（主地圖的 `Map loads per day`，小地圖的 `Requests with a signature per day` 與 `Unsigned requests … per day`），一個月最多 9,300 次，就不會超過免費額度。上限由整個 Google 專案共用，同專案的其他網站也會算在內。
 - Google 標誌與版權文字不可遮住或裁掉；街景小人另外計費，所以關閉。
 
 ### 定位服務設定
