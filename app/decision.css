@@ -119,3 +119,6 @@
 }
 @media(min-width:641px) and (max-width:1000px){.decision-cards{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}}
 .decision-checks>div>span,.decision-comparison .unknown{color:#6f5526}
+/* 2026-12：Google 圖片版小地圖；位置說明往上移，不遮住左下角 Google 標誌 */
+.mini-map-image{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}.mini-map-image img{display:block;max-width:none}
+.mini-map-google .mini-map-label{bottom:28px}

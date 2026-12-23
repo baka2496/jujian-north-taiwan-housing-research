@@ -45,7 +45,7 @@ test("opens with buyer requirements, evidence gaps, and historical research", as
   assert.doesNotMatch(html, /unsplash|pexels|stock-photo|placeholder\.com/i);
   assert.match(html, /約 [\d,]+(?:–[\d,]+)? 萬<em>含車位<\/em>/);
   assert.doesNotMatch(html, /class="project-grid-card"/);
-  assert.doesNotMatch(html, /data-map-engine="leaflet"/);
+  assert.doesNotMatch(html, /data-map-engine=/);
   assert.doesNotMatch(html, /class="map-project-card"/);
   assert.match(html, /lang="zh-Hant-TW"/);
   assert.doesNotMatch(html, /滾輪縮放 · 拖曳移動/);
@@ -199,9 +199,10 @@ test("map uses stable project coordinates and progressive zoom layers", async ()
 
   assert.doesNotMatch(source, /containerPointToLatLng|marker-offset-line|areaMarkerOffsets/);
   assert.match(source, /groupMapLabels/);
-  assert.match(source, /leaflet\.marker\(point,/);
-  assert.match(source, /map\.getZoom\(\) >= 14/);
-  assert.match(source, /leaflet\.control\.zoom/);
+  assert.match(source, /engine\.setPins\(pins\)/);
+  assert.match(source, /engine\.getZoom\(\) >= 14/);
+  assert.match(await readFile(new URL("../app/map-engine-leaflet.ts", import.meta.url), "utf8"), /leaflet\.control\.zoom/);
+  assert.match(await readFile(new URL("../app/map-engine-google.ts", import.meta.url), "utf8"), /map-zoom-control/);
   assert.match(source, /method !== "catalogue-fallback"/);
   assert.match(source, /onClusterSelect\?\.\(group.ids\)/);
   assert.match(source, /onViewportChange\?\./);
@@ -395,13 +396,13 @@ test("moving the map does not re-render the whole page", async () => {
   const page = await readFile(new URL("../app/Home.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(page, /setMapCameraMemory/);
   assert.match(page, /onCameraChange=\{\(camera\) => \{ mapCameraMemory\.set\(mapScopeKey, camera\); \}\}/);
-  const map = await readFile(new URL("../app/InteractiveMap.tsx", import.meta.url), "utf8");
+  const map = await readFile(new URL("../app/map-engine-leaflet.ts", import.meta.url), "utf8");
   assert.match(map, /updateWhenIdle: false/);
 });
 
 // 2026-11 使用者：「每次縮放畫面都會閃一下」——縮放要有動畫，舊圖磚頂著直到新圖磚載入，不准再關掉
 test("map zoom keeps old tiles on screen instead of flashing blank", async () => {
-  const map = await readFile(new URL("../app/InteractiveMap.tsx", import.meta.url), "utf8");
+  const map = await readFile(new URL("../app/map-engine-leaflet.ts", import.meta.url), "utf8");
   assert.match(map, /zoomAnimation: true, fadeAnimation: true, markerZoomAnimation: true/);
   assert.doesNotMatch(map, /zoomAnimation: false/);
 });

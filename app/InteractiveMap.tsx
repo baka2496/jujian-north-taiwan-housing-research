@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useGoogleMaps } from "./GoogleMapsProvider";
+import type { MapEngine, MapPin } from "./map-engine";
 import { estimateLabelWidth, groupMapLabels } from "./map-layout";
 
 type MapProject = {
@@ -57,16 +59,15 @@ export default function InteractiveMap({
   compact = false, pois = emptyPois, visibleAmenityCategories = emptyCategories,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const leafletRef = useRef<typeof import("leaflet") | null>(null);
-  const mapRef = useRef<import("leaflet").Map | null>(null);
-  const markerLayerRef = useRef<import("leaflet").LayerGroup | null>(null);
-  const poiLayerRef = useRef<import("leaflet").LayerGroup | null>(null);
   const callbacksRef = useRef({ onSelect, onClusterSelect, onViewportChange, onUserNavigate, onCitySelect, onDistrictSelect });
   const initialRef = useRef({ initialCamera, scopeKey });
   const fittedScopeRef = useRef<string | null>(null);
   const resetRef = useRef(resetSequence);
   const renderRef = useRef<(() => void) | null>(null);
-  const [ready, setReady] = useState(false);
+  const { mapKey, failMap } = useGoogleMaps();
+  // Google 中途失敗換成 OpenStreetMap 時，停在同一個位置，不跳回全景
+  const cameraRef = useRef(initialCamera);
+  const [engine, setEngine] = useState<MapEngine | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -74,103 +75,66 @@ export default function InteractiveMap({
   }, [onSelect, onClusterSelect, onViewportChange, onUserNavigate, onCitySelect, onDistrictSelect]);
 
   useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
     let cancelled = false;
-    let resizeObserver: ResizeObserver | undefined;
-    let removeNavigationListeners: (() => void) | undefined;
-    void import("leaflet").then((leaflet) => {
-      if (cancelled || !containerRef.current) return;
-      const map = leaflet.map(containerRef.current, {
-        zoomControl: false, attributionControl: false, scrollWheelZoom: true,
-        // 2026-11 使用者：「每次縮放畫面都會閃一下」——開啟縮放動畫：舊圖磚放大／縮小頂著，新圖磚載入後淡入，不再出現灰底空白
-        inertia: false, zoomAnimation: true, fadeAnimation: true, markerZoomAnimation: true,
-        minZoom: 8, maxZoom: 19, wheelPxPerZoomLevel: 120,
+    let created: MapEngine | undefined;
+    const options = {
+      center: cameraRef.current?.center || overviewCenter, zoom: cameraRef.current?.zoom ?? 10, compact,
+      onUserNavigate: () => callbacksRef.current.onUserNavigate?.(),
+    };
+    // 看得見才建立：Google 每建立一張地圖就算一次用量，詳細頁的地圖收在摺疊區裡，不打開就不該花額度
+    const create = () => mapKey
+      ? import("./map-engine-google").then(({ createGoogleEngine }) => createGoogleEngine(container, { ...options, apiKey: mapKey, onFailure: failMap }))
+      : import("./map-engine-leaflet").then(({ createLeafletEngine }) => createLeafletEngine(container, options));
+    const resizeObserver = new ResizeObserver(() => { created?.resize(); renderRef.current?.(); });
+    const visible = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      visible.disconnect();
+      create().then((next) => {
+        if (cancelled) { next.destroy(); return; }
+        created = next;
+        resizeObserver.observe(container);
+        setEngine(next);
+      }).catch(() => {
+        if (cancelled) return;
+        if (mapKey) failMap(); // 換成 OpenStreetMap 再試
+        else setFailed(true);
       });
-      const camera = initialRef.current.initialCamera;
-      map.setView(camera?.center || overviewCenter, camera?.zoom ?? 10);
-      leaflet.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19, updateWhenIdle: false, updateInterval: 120, keepBuffer: 4, attribution: "© OpenStreetMap contributors",
-      }).addTo(map);
-      if (!compact) leaflet.control.zoom({ position: "bottomright" }).addTo(map);
-      leaflet.control.attribution({ position: "bottomright", prefix: false }).addTo(map);
-      // Leaflet also emits move/zoom events for programmatic camera changes.
-      // Listen to the user's gestures instead so clicking a group can zoom and
-      // keep its results open until the user moves the map themselves.
-      const element = containerRef.current;
-      const navigate = () => callbacksRef.current.onUserNavigate?.();
-      const zoomControlClick = (event: MouseEvent) => {
-        if (event.target instanceof Element && event.target.closest(".leaflet-control-zoom")) navigate();
-      };
-      const keyboardNavigation = (event: KeyboardEvent) => {
-        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "+", "-", "=", "_"].includes(event.key)) navigate();
-      };
-      const touchNavigation = (event: TouchEvent) => { if (event.touches.length > 1) navigate(); };
-      map.on("dragstart", navigate);
-      element.addEventListener("wheel", navigate, { passive: true });
-      element.addEventListener("dblclick", navigate);
-      element.addEventListener("click", zoomControlClick, true);
-      element.addEventListener("keydown", keyboardNavigation);
-      element.addEventListener("touchstart", touchNavigation, { passive: true });
-      removeNavigationListeners = () => {
-        map.off("dragstart", navigate);
-        element.removeEventListener("wheel", navigate);
-        element.removeEventListener("dblclick", navigate);
-        element.removeEventListener("click", zoomControlClick, true);
-        element.removeEventListener("keydown", keyboardNavigation);
-        element.removeEventListener("touchstart", touchNavigation);
-      };
-      leafletRef.current = leaflet;
-      mapRef.current = map;
-      markerLayerRef.current = leaflet.layerGroup().addTo(map);
-      poiLayerRef.current = leaflet.layerGroup().addTo(map);
-      resizeObserver = new ResizeObserver(() => {
-        map.invalidateSize({ animate: false, pan: true });
-        renderRef.current?.();
-      });
-      resizeObserver.observe(containerRef.current);
-      setReady(true);
-    }).catch(() => { if (!cancelled) setFailed(true); });
+    });
+    visible.observe(container);
     return () => {
       cancelled = true;
-      resizeObserver?.disconnect();
-      removeNavigationListeners?.();
-      mapRef.current?.remove();
-      mapRef.current = null;
-      leafletRef.current = null;
+      visible.disconnect();
+      resizeObserver.disconnect();
+      created?.destroy();
+      setEngine(null);
     };
-  }, [compact]);
+  }, [compact, failMap, mapKey]);
 
   useEffect(() => {
-    const leaflet = leafletRef.current, map = mapRef.current, layer = markerLayerRef.current;
-    if (!ready || !leaflet || !map || !layer) return;
+    if (!engine) return;
     const located = projects.filter(hasIndividualLocation);
     const oneDistrict = projects.length > 0 && new Set(projects.map(districtKey)).size === 1;
     const oneCity = projects.length > 0 && new Set(projects.map((p) => p.city)).size === 1;
 
     const render = () => {
-      layer.clearLayers();
-      const tier: MapTier = compact || oneDistrict || map.getZoom() >= 14 ? "project" : oneCity || map.getZoom() >= 11 ? "district" : "area";
+      const pins: MapPin[] = [];
+      const tier: MapTier = compact || oneDistrict || engine.getZoom() >= 14 ? "project" : oneCity || engine.getZoom() >= 11 ? "district" : "area";
       containerRef.current?.setAttribute("data-tier", tier);
-      const viewBounds = map.getBounds();
-      const visibleIds = located.filter((project) => viewBounds.contains(projectPoint(project, districtCenters))).map((p) => p.id);
-      if (!compact) {
-        const center = map.getCenter();
-        callbacksRef.current.onViewportChange?.({ ids: visibleIds, camera: { center: [center.lat, center.lng], zoom: map.getZoom() }, tier });
-      }
+      const visibleIds = located.filter((project) => engine.contains(projectPoint(project, districtCenters))).map((p) => p.id);
+      const camera = { center: engine.getCenter(), zoom: engine.getZoom() };
+      cameraRef.current = camera;
+      if (!compact) callbacksRef.current.onViewportChange?.({ ids: visibleIds, camera, tier });
       const addMarker = (point: [number, number], html: string, className: string, width: number, label: string, click: () => void, selected = false) => {
-        const marker = leaflet.marker(point, {
-          icon: leaflet.divIcon({ className, html, iconSize: [width, 36], iconAnchor: [width / 2, 36] }),
-          keyboard: true, riseOnHover: true, zIndexOffset: selected ? 1000 : 0,
-        }).addTo(layer);
-        marker.on("click", click);
-        marker.getElement()?.setAttribute("aria-label", label);
-        marker.getElement()?.setAttribute("title", label);
+        pins.push({ point, html, className, width, height: 36, anchor: "bottom", label, onClick: click, selected });
       };
       if (tier === "project") {
         // Only actual reference coordinates become project pins. Missing locations
         // stay available in the results panel, never as a pretend project pin.
         const byId = new Map(located.map((p) => [p.id, p]));
-        const points = located.filter((p) => viewBounds.pad(.12).contains(projectPoint(p, districtCenters))).map((p) => {
-          const point = map.latLngToContainerPoint(projectPoint(p, districtCenters));
+        const points = located.filter((p) => engine.contains(projectPoint(p, districtCenters), .12)).map((p) => {
+          const point = engine.project(projectPoint(p, districtCenters));
           return { id: p.id, x: point.x, y: point.y };
         });
         const captionOf = (project: MapProject) => project.price ? `${project.price.median} 萬／坪` : project.name;
@@ -191,7 +155,7 @@ export default function InteractiveMap({
               items.reduce((sum, p) => sum + p.longitude!, 0) / items.length,
             ];
             addMarker(center, `<span class="map-pin map-group-pin ${selected ? "is-selected" : ""}"><b>${items.length}</b> 案 <span aria-hidden="true">＋</span></span>`, "map-pin-host map-group-host", pinWidth(group.ids), `查看附近 ${items.length} 個建案`, () => {
-              map.setView(center, Math.min(map.getZoom() + 2, 19), { animate: false });
+              engine.setView(center, Math.min(engine.getZoom() + 2, 19));
               callbacksRef.current.onClusterSelect?.(group.ids);
             }, selected);
           }
@@ -207,7 +171,7 @@ export default function InteractiveMap({
             ? [fallback[0], fallback[1]]
             : [points.reduce((sum, p) => sum + p[0], 0) / points.length, points.reduce((sum, p) => sum + p[1], 0) / points.length];
           const name = tier === "area" ? first.city : first.district;
-          const screen = map.latLngToContainerPoint(point);
+          const screen = engine.project(point);
           return { id, items, first, point, name, x: screen.x, y: screen.y };
         });
         const byId = new Map(summaries.map((summary) => [summary.id, summary]));
@@ -225,22 +189,22 @@ export default function InteractiveMap({
             ? `<span class="map-region-pin"><b>${escapeHtml(first.name)}</b><small>${countText}</small></span>`
             : `<span class="map-region-pin is-group"><b>${countText}</b><small aria-hidden="true">＋</small></span>`;
           addMarker(point, html, "map-pin-host map-region-host", regionWidth(group.ids), `${members.length === 1 ? "選擇" : "放大查看"} ${members.map((m) => m.first.city + (tier === "district" ? m.first.district : "")).join("、")}，${count} 個建案`, () => {
-            if (members.length > 1) map.setView(point, Math.min(map.getZoom() + 1, 19), { animate: false });
+            if (members.length > 1) engine.setView(point, Math.min(engine.getZoom() + 1, 19));
             else if (tier === "area") callbacksRef.current.onCitySelect?.(first.first.city);
             else callbacksRef.current.onDistrictSelect?.(first.first.city, first.first.district);
           });
         });
       }
+      engine.setPins(pins);
     };
     renderRef.current = render;
     render();
-    map.on("moveend zoomend", render);
-    return () => { map.off("moveend zoomend", render); renderRef.current = null; };
-  }, [activeId, compact, districtCenters, projects, ready]);
+    const stop = engine.onSettled(render);
+    return () => { stop(); renderRef.current = null; };
+  }, [activeId, compact, districtCenters, engine, projects]);
 
   useEffect(() => {
-    const map = mapRef.current, leaflet = leafletRef.current;
-    if (!ready || !map || !leaflet) return;
+    if (!engine) return;
     if (fittedScopeRef.current === scopeKey && resetRef.current === resetSequence) return;
     const restore = fittedScopeRef.current === null && initialRef.current.initialCamera && initialRef.current.scopeKey === scopeKey;
     fittedScopeRef.current = scopeKey;
@@ -250,34 +214,26 @@ export default function InteractiveMap({
     const oneDistrict = new Set(projects.map(districtKey)).size === 1;
     const located = projects.filter(hasIndividualLocation);
     const fitProjects = oneDistrict && located.length ? located : projects;
-    const bounds = leaflet.latLngBounds(fitProjects.map((p) => projectPoint(p, districtCenters)));
-    map.fitBounds(bounds, { padding: compact ? [32, 32] : [70, 64], maxZoom: compact ? 15 : oneDistrict ? 16 : 12, animate: false });
+    engine.fit(fitProjects.map((p) => projectPoint(p, districtCenters)), compact ? [32, 32] : [70, 64], compact ? 15 : oneDistrict ? 16 : 12);
     renderRef.current?.();
-  }, [projects, ready, compact, districtCenters, scopeKey, resetSequence]);
+  }, [projects, engine, compact, districtCenters, scopeKey, resetSequence]);
 
   useEffect(() => {
-    const map = mapRef.current;
-    if (!ready || !map || !focusRequest) return;
+    if (!engine || !focusRequest) return;
     const project = projects.find((p) => p.id === focusRequest.id);
-    if (project && hasIndividualLocation(project)) map.setView(projectPoint(project, districtCenters), focusRequest.zoomIn ? Math.max(16, map.getZoom()) : map.getZoom(), { animate: false });
-  }, [ready, focusRequest, projects, districtCenters]);
+    if (project && hasIndividualLocation(project)) engine.setView(projectPoint(project, districtCenters), focusRequest.zoomIn ? Math.max(16, engine.getZoom()) : engine.getZoom());
+  }, [engine, focusRequest, projects, districtCenters]);
 
   useEffect(() => {
-    const leaflet = leafletRef.current, layer = poiLayerRef.current;
-    if (!ready || !leaflet || !layer) return;
-    layer.clearLayers();
-    pois.filter((poi) => visibleAmenityCategories.includes(poi.category)).forEach((poi) => {
-      const marker = leaflet.marker([poi.latitude, poi.longitude], {
-        icon: leaflet.divIcon({ className: "amenity-poi-host", html: `<span class="amenity-poi-marker poi-${poi.category}">${amenitySymbols[poi.category]}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] }),
-        keyboard: false, zIndexOffset: -200,
-      }).addTo(layer);
-      marker.bindTooltip(escapeHtml(poi.name), { direction: "top" });
-    });
-  }, [pois, ready, visibleAmenityCategories]);
+    engine?.setPois(pois.filter((poi) => visibleAmenityCategories.includes(poi.category)).map((poi) => ({
+      point: [poi.latitude, poi.longitude], className: "amenity-poi-host", width: 30, height: 30, anchor: "center", label: poi.name,
+      html: `<span class="amenity-poi-marker poi-${poi.category}">${amenitySymbols[poi.category]}</span>`,
+    })));
+  }, [engine, pois, visibleAmenityCategories]);
 
   return (
-    <div className={`interactive-map ${compact ? "compact" : ""}`} data-map-engine="leaflet" lang="zh-Hant-TW">
-      <div className="interactive-map-canvas" ref={containerRef} role="application" aria-label="建案地圖，可拖曳移動、使用加減按鈕縮放" />
+    <div className={`interactive-map ${compact ? "compact" : ""}`} data-map-engine={engine?.kind ?? "loading"} lang="zh-Hant-TW">
+      <div key={mapKey ? "google" : "leaflet"} className="interactive-map-canvas" ref={containerRef} role="application" aria-label="建案地圖，可拖曳移動、使用加減按鈕縮放" />
       {failed && <p className="map-load-message" role="alert">地圖暫時無法載入，仍可從建案清單查看資料。</p>}
     </div>
   );

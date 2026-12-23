@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import GoogleMapsProvider from './GoogleMapsProvider';
 import Home from './Home';
 import names from './generated/names';
 import { shareMetadata, SITE_TITLE } from './site-metadata';
@@ -15,6 +16,12 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   return shareMetadata(`${name}｜${city}${district}｜居鑑`, `${name}的歷史成交價、估計總價、生活機能與官方資料查核。`);
 }
 
+/** 金鑰只存在 Cloudflare 的加密欄位（wrangler secret），不進程式庫；沒有設定時用 OpenStreetMap。 */
+function googleMapsKey() {
+  const key = process.env.GOOGLE_MAPS_BROWSER_KEY?.trim();
+  return key && /^[\w.-]{20,}$/.test(key) ? key : null;
+}
+
 export default function Page() {
-  return <Home />;
+  return <GoogleMapsProvider apiKey={googleMapsKey()}><Home /></GoogleMapsProvider>;
 }

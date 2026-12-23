@@ -1313,3 +1313,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 }
 .compare-modal th small { color:var(--ui-accent-ink); }
 .method-modal article > span { color:var(--ui-accent-ink); }
+
+/* 2026-12：Google 地圖。標籤疊在 Google 地圖上，外觀和原本相同 */
+.map-overlay-layer { position:absolute; left:0; top:0; }
+.map-overlay-pin { position:absolute; font-family:var(--ui-font); line-height:normal; cursor:pointer; }
+.map-overlay-pin:hover,.map-overlay-pin:focus-visible { z-index:2000!important; }
+.map-zoom-control { display:flex; flex-direction:column; margin:0 10px 12px; overflow:hidden; border-radius:12px; background:#fff; box-shadow:var(--ui-shadow-md); }
+.map-zoom-control button { width:44px; height:44px; padding:0; border:0; background:#fff; color:var(--ui-text); font:600 22px/1 var(--ui-font); cursor:pointer; }
+.map-zoom-control button + button { border-top:1px solid var(--ui-border); }
+.map-zoom-control button:hover { background:#f1f5f9; }
+/* Google 標誌在左下角，規定不能遮住，說明文字往上移 */
+.map-stage:has([data-map-engine="google"]) .map-scale-note { bottom:32px; }
