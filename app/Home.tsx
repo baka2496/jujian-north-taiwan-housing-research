@@ -859,6 +859,7 @@ export default function Home() {
                       loading="lazy"
                       allowFullScreen
                       referrerPolicy="no-referrer-when-downgrade"
+                      onLoad={(event) => { event.currentTarget.dataset.ready = "true"; }}
                     />
                     <span className="visual-source">附近實景 · Google Street View</span>
                     {!streetViewInteractive && <button type="button" className="visual-activate" onClick={() => setStreetViewInteractive(true)}><strong>查看建案附近實景</strong><small>點擊後可轉動與沿街查看</small></button>}

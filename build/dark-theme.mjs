@@ -80,7 +80,7 @@ export function darken(role, text) {
     return paint(1 - .42 * L, C < .05 ? C * .5 : Math.min(C, .13));
   }
   if (role === "bd") {
-    if (L > .8 && alpha < .4) return hex(rgb, alpha);
+    if (L > .8 && alpha < 1) return hex(rgb, alpha); // 蓋在照片或深色上的白框
     if (alpha < .6) return C < .05 ? hex([255, 255, 255], Math.min(alpha * 1.5, .3)) : paint(.72, C, Math.min(alpha * 1.6, .8));
     if (L >= .8) return paint(.255 + Math.min(.165, 1 - L), Math.min(C * 1.2, .06));
     return C < .05 ? paint(.75, C * .6) : paint(clamp(L, .6, .72), C);
