@@ -128,6 +128,7 @@ test("prices also keep clear of project tags, buttons and the legend", async () 
   const map = await read("app/InteractiveMap.tsx");
   assert.ok(map.indexOf("groupMapLabels(points") < map.indexOf("placeAreaLabels(labels, blocked)"), "要先放建案標籤，房價才知道要避開哪裡");
   assert.match(map, /\.concat\(pins\.map\(/);
+  for (const part of [".map-price-legend", ".map-tools-control > summary", ".leaflet-control-attribution", ".gm-style-cc"]) assert.ok(map.includes(part), part);
   assert.match(await read("app/globals.css"), /\.map-explorer-body\.results-expanded \.map-price-legend \{ display:none; \}/);
 });
 

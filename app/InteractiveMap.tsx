@@ -225,7 +225,7 @@ export default function InteractiveMap({
         }
       });
 
-      // 房價標籤要避開圖例、按鈕和剛才放的建案標籤
+      // 房價標籤要避開圖例、按鈕、版權文字和剛才放的建案標籤
       if (areas && level !== "project") {
         const size = { width: containerRef.current!.clientWidth, height: containerRef.current!.clientHeight };
         const center = worldPixel(camera.center[0], camera.center[1], zoom);
@@ -239,7 +239,7 @@ export default function InteractiveMap({
           return spot ? [{ key: area.key, ...spot, weight: matches.get(area.key)!.length, nameWidth: estimateLabelWidth(nameOf(area), undefined, 4), priceWidth: estimateLabelWidth(priceOf(area), undefined, 8) }] : [];
         });
         const frame = containerRef.current!.getBoundingClientRect();
-        const blocked = [...(containerRef.current!.closest(".map-stage")?.querySelectorAll(".map-price-legend, .map-tools-control > summary, .map-zoom-control, .leaflet-control-zoom") ?? [])].map((element) => {
+        const blocked = [...(containerRef.current!.closest(".map-stage")?.querySelectorAll(".map-price-legend, .map-tools-control > summary, .map-zoom-control, .leaflet-control-zoom, .leaflet-control-attribution, .gm-style-cc") ?? [])].map((element) => {
           const rect = element.getBoundingClientRect();
           return { x: rect.left - frame.left + rect.width / 2, y: rect.top - frame.top + rect.height / 2, width: rect.width, height: rect.height };
         }).concat(pins.map((pin) => { const at = engine.project(pin.point); return { x: at.x, y: at.y - pin.height / 2, width: pin.width, height: pin.height }; }));
