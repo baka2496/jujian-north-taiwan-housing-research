@@ -80,6 +80,13 @@ test("cards stand out from the page and buttons stand out from cards in dark mod
   assert.ok(contrast(button, "#ffffff") > 4.5);
 });
 
+test("the street view cover stays readable before the picture loads, in both themes", async () => {
+  const cover = (await read("app/globals.css")).match(/\.project-visual \{[^}]*linear-gradient\(145deg,(#\w+),(#\w+)\)/);
+  for (const color of cover.slice(1)) for (const background of [color, darken("bg", color)]) assert.ok(contrast("#ffffff", background) >= 4.5, background);
+  // 360° 圓圈的白框蓋在街景照片上，深色模式也要是白的
+  assert.equal(darken("bd", "rgba(255,255,255,.9)"), "#ffffffe6");
+});
+
 // 使用者 2026-11：「黑白的看得很不清楚」——深色模式也不准動地圖底圖的顏色
 test("the map keeps its original colours in dark mode", async () => {
   assert.match(DAYLIGHT, /\.interactive-map-canvas/);

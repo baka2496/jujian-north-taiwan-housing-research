@@ -681,15 +681,15 @@ html,body { font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased;
 .table-scroll td small { margin-top:4px; color:var(--ui-sub); font-size:12px; line-height:1.4; }
 
 /* Real-world context is embedded only after a project is opened. */
-.project-visual { position:relative; height:230px; overflow:hidden; border-bottom:1px solid var(--line); background:linear-gradient(145deg,#dce6e3,#c7d5d1); }
+.project-visual { position:relative; height:230px; overflow:hidden; border-bottom:1px solid var(--line); background:linear-gradient(145deg,#40565f,#2b3f47); }
 .project-visual iframe { width:100%; height:100%; display:block; border:0; pointer-events:none; filter:saturate(.88) contrast(.96); }
 .project-visual.interactive iframe { pointer-events:auto; filter:none; }
 .visual-source { position:absolute; z-index:3; right:10px; bottom:9px; padding:5px 8px; border-radius:5px; background:rgba(22,42,52,.82); color:white; font-size:12px; font-weight:800; pointer-events:none; }
-.visual-activate { position:absolute; z-index:2; inset:0; display:grid; place-content:center; justify-items:center; gap:4px; border:0; background:linear-gradient(rgba(21,43,52,.1),rgba(21,43,52,.34)); color:white; cursor:pointer; text-shadow:0 2px 10px rgba(0,0,0,.45); }
+.visual-activate { position:absolute; z-index:2; inset:0; display:grid; place-content:center; justify-items:center; gap:4px; border:0; background:linear-gradient(rgba(21,43,52,.2),rgba(21,43,52,.45)); color:white; cursor:pointer; text-shadow:0 2px 10px rgba(0,0,0,.45); }
 .visual-activate::before { content:"360°"; width:52px; height:52px; display:grid; place-items:center; margin-bottom:4px; border:2px solid rgba(255,255,255,.9); border-radius:50%; background:rgba(23,57,53,.78); box-shadow:0 7px 18px rgba(15,35,42,.24); font-size:13px; font-weight:900; text-shadow:none; }
 .visual-activate strong { font-size:16px; }
 .visual-activate small { font-size:12px; font-weight:700; }
-.visual-activate:hover { background:linear-gradient(rgba(21,43,52,.04),rgba(21,43,52,.25)); }
+.visual-activate:hover { background:linear-gradient(rgba(21,43,52,.1),rgba(21,43,52,.35)); }
 .project-visual-note { margin:0; padding:8px 14px; border-bottom:1px solid var(--line); background:#f5f7f6; color:var(--ui-sub); font-size:12px; line-height:1.5; }
 
 @media (max-width:1180px) {
@@ -1370,3 +1370,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
   .header-tools .theme-toggle { width:36px; min-width:36px; }
   .header-tools button:not(.theme-toggle) { padding:8px 2px; }
 }
+/* 2026-12：詳細頁的卡片之間留空、文字不貼著框線 */
+.drawer-content .region-benchmark + .drawer-facts,.drawer-content .drawer-facts + .drawer-note { margin-top:9px; }
+.drawer-content .quality-events .original-source-copy > p { padding:0 12px 10px; }
+.drawer-content .quality-empty-note { padding:10px 12px; }
+.drawer-content .quality-review-details > div { margin-top:0; padding:0 12px 12px; }
+.drawer-content .quality-method-note { margin-top:10px; }
