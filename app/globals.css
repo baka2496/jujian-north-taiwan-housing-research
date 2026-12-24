@@ -1331,4 +1331,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
   .map-price-legend li { min-width:36px; }
   .map-price-legend p span,.map-price-legend small { display:none; }
   .map-area-info { top:10px; left:10px; padding:8px 12px; }
+  /* 清單展開時地圖只剩一半高，圖例先收起來，才不會蓋住建案 */
+  .map-explorer-body.results-expanded .map-price-legend { display:none; }
 }

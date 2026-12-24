@@ -124,6 +124,13 @@ test("block labels never overlap, and a price without a name stays inside its ow
   for (const view of views.slice(3)) { const labels = labelsAt(...view); assert.ok(placeAreaLabels(labels).length >= labels.length * .9, `${view[1]} z${view[2]} 只標了 ${placeAreaLabels(labels).length}／${labels.length}`); }
 });
 
+test("prices also keep clear of project tags, buttons and the legend", async () => {
+  const map = await read("app/InteractiveMap.tsx");
+  assert.ok(map.indexOf("groupMapLabels(points") < map.indexOf("placeAreaLabels(labels, blocked)"), "要先放建案標籤，房價才知道要避開哪裡");
+  assert.match(map, /\.concat\(pins\.map\(/);
+  assert.match(await read("app/globals.css"), /\.map-explorer-body\.results-expanded \.map-price-legend \{ display:none; \}/);
+});
+
 test("a block bigger than the screen still shows its price in the visible part", () => {
   const area = areas.district.find((item) => item.district === "中壢區"), size = { width: 800, height: 600 }, zoom = 15;
   const c = worldPixel(25.005, 121.205, zoom), origin = { x: c.x - 400, y: c.y - 300 };

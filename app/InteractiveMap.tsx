@@ -162,22 +162,22 @@ export default function InteractiveMap({
       const addMarker = (point: [number, number], html: string, className: string, width: number, label: string, click: () => void, selected = false) => {
         pins.push({ point, html, className, width, height: 36, anchor: "bottom", label, onClick: click, selected });
       };
+      const select = (area: MapAreaInfo) => {
+        if (area.level === "city") { callbacksRef.current.onCitySelect?.(area.city); return; }
+        const inside = (matches.get(area.key) ?? []).filter(hasIndividualLocation);
+        if (area.level === "district" || !inside.length) { callbacksRef.current.onDistrictSelect?.(area.city, area.district!); return; }
+        const open = { key: area.key, zoom, openedAt: performance.now(), fit: () => {
+          engine.fit(inside.map((p) => projectPoint(p, districtCenters)), containerRef.current!.clientWidth < 600 ? [50, 60] : [90, 90], 17);
+          open.zoom = engine.getZoom();
+        } };
+        open.fit();
+        openRef.current = open;
+        callbacksRef.current.onClusterSelect?.(inside.map((p) => p.id), area.name);
+        renderRef.current?.();
+      };
+      const hover = (area: MapAreaInfo) => (inside: boolean) => setHovered((current) => (inside ? area : current?.key === area.key ? null : current));
+      const shown = level === "project" ? "block" : level;
       if (areas) {
-        const shown = level === "project" ? "block" : level;
-        const select = (area: MapAreaInfo) => {
-          if (area.level === "city") { callbacksRef.current.onCitySelect?.(area.city); return; }
-          const inside = (matches.get(area.key) ?? []).filter(hasIndividualLocation);
-          if (area.level === "district" || !inside.length) { callbacksRef.current.onDistrictSelect?.(area.city, area.district!); return; }
-          const open = { key: area.key, zoom, openedAt: performance.now(), fit: () => {
-            engine.fit(inside.map((p) => projectPoint(p, districtCenters)), containerRef.current!.clientWidth < 600 ? [50, 60] : [90, 90], 17);
-            open.zoom = engine.getZoom();
-          } };
-          open.fit();
-          openRef.current = open;
-          callbacksRef.current.onClusterSelect?.(inside.map((p) => p.id), area.name);
-          renderRef.current?.();
-        };
-        const hover = (area: MapAreaInfo) => (inside: boolean) => setHovered((current) => (inside ? area : current?.key === area.key ? null : current));
         const shapes = areas[shown].map((area): MapArea => {
           const active = matches.has(area.key), open = area.key === openKey;
           return {
@@ -191,33 +191,6 @@ export default function InteractiveMap({
         engine.setAreas([...shapes, ...outline]);
         // 換層級後原本指到的區塊已經不在畫面上，說明也要收掉
         setHovered((current) => (current && current.level !== shown ? null : current));
-
-        if (level !== "project") {
-          const size = { width: containerRef.current!.clientWidth, height: containerRef.current!.clientHeight };
-          const center = worldPixel(camera.center[0], camera.center[1], zoom);
-          const origin = { x: center.x - size.width / 2, y: center.y - size.height / 2 };
-          const byKey = new Map(areas[shown].map((area) => [area.key, area]));
-          const nameOf = (area: MapAreaInfo) => area.median !== null && area.count < MIN_SAMPLE ? `${area.name}・${area.count} 案` : area.name;
-          const priceOf = (area: MapAreaInfo) => area.median === null ? "未確認" : `${area.median} 萬`;
-          const labels = areas[shown].flatMap((area) => {
-            if (!matches.has(area.key) || area.key === openKey) return [];
-            const spot = labelSpot(area, origin, zoom, size);
-            return spot ? [{ key: area.key, ...spot, weight: matches.get(area.key)!.length, nameWidth: estimateLabelWidth(nameOf(area), undefined, 4), priceWidth: estimateLabelWidth(priceOf(area), undefined, 8) }] : [];
-          });
-          const frame = containerRef.current!.getBoundingClientRect();
-          const blocked = [...(containerRef.current!.closest(".map-stage")?.querySelectorAll(".map-price-legend, .map-tools-control > summary, .map-zoom-control, .leaflet-control-zoom") ?? [])].map((element) => {
-            const rect = element.getBoundingClientRect();
-            return { x: rect.left - frame.left + rect.width / 2, y: rect.top - frame.top + rect.height / 2, width: rect.width, height: rect.height };
-          });
-          for (const { key, mode, x, y, width } of placeAreaLabels(labels, blocked)) {
-            const area = byKey.get(key)!;
-            pins.push({
-              point: fromWorldPixel(origin.x + x, origin.y + y, zoom), width, height: LABEL_HEIGHT[mode], anchor: "center", className: "map-area-host",
-              html: `<span class="map-area-label">${mode === "full" ? `<small>${escapeHtml(nameOf(area))}</small>` : ""}<b>${priceOf(area)}</b></span>`,
-              label: `${area.title}，${areaText(area)}`, onClick: () => select(area), onHover: hover(area),
-            });
-          }
-        }
       }
 
       // Only actual reference coordinates become project pins. Missing locations
@@ -251,6 +224,34 @@ export default function InteractiveMap({
           }, selected);
         }
       });
+
+      // 房價標籤要避開圖例、按鈕和剛才放的建案標籤
+      if (areas && level !== "project") {
+        const size = { width: containerRef.current!.clientWidth, height: containerRef.current!.clientHeight };
+        const center = worldPixel(camera.center[0], camera.center[1], zoom);
+        const origin = { x: center.x - size.width / 2, y: center.y - size.height / 2 };
+        const byKey = new Map(areas[shown].map((area) => [area.key, area]));
+        const nameOf = (area: MapAreaInfo) => area.median !== null && area.count < MIN_SAMPLE ? `${area.name}・${area.count} 案` : area.name;
+        const priceOf = (area: MapAreaInfo) => area.median === null ? "未確認" : `${area.median} 萬`;
+        const labels = areas[shown].flatMap((area) => {
+          if (!matches.has(area.key) || area.key === openKey) return [];
+          const spot = labelSpot(area, origin, zoom, size);
+          return spot ? [{ key: area.key, ...spot, weight: matches.get(area.key)!.length, nameWidth: estimateLabelWidth(nameOf(area), undefined, 4), priceWidth: estimateLabelWidth(priceOf(area), undefined, 8) }] : [];
+        });
+        const frame = containerRef.current!.getBoundingClientRect();
+        const blocked = [...(containerRef.current!.closest(".map-stage")?.querySelectorAll(".map-price-legend, .map-tools-control > summary, .map-zoom-control, .leaflet-control-zoom") ?? [])].map((element) => {
+          const rect = element.getBoundingClientRect();
+          return { x: rect.left - frame.left + rect.width / 2, y: rect.top - frame.top + rect.height / 2, width: rect.width, height: rect.height };
+        }).concat(pins.map((pin) => { const at = engine.project(pin.point); return { x: at.x, y: at.y - pin.height / 2, width: pin.width, height: pin.height }; }));
+        for (const { key, mode, x, y, width } of placeAreaLabels(labels, blocked)) {
+          const area = byKey.get(key)!;
+          pins.push({
+            point: fromWorldPixel(origin.x + x, origin.y + y, zoom), width, height: LABEL_HEIGHT[mode], anchor: "center", className: "map-area-host",
+            html: `<span class="map-area-label">${mode === "full" ? `<small>${escapeHtml(nameOf(area))}</small>` : ""}<b>${priceOf(area)}</b></span>`,
+            label: `${area.title}，${areaText(area)}`, onClick: () => select(area), onHover: hover(area),
+          });
+        }
+      }
       engine.setPins(pins);
     };
     renderRef.current = render;
