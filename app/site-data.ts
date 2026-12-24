@@ -1,5 +1,6 @@
 import raw from './generated/index';
 import type { ProjectFacts } from './decision';
+import type { MapBlocksFile } from './map-blocks';
 
 // 首頁只帶清單需要的欄位；每個建案的細節由 loadProjectDetail 點開時才下載。
 export type AmenityCategory = 'convenience' | 'pxmart' | 'costco' | 'station' | 'school' | 'medical' | 'market' | 'park' | 'pharmacy' | 'parking';
@@ -52,6 +53,8 @@ export type Project = ProjectFacts & {
   id: string; shard: number; name: string; region: string; city: string; district: string; builder: string; households: number; address: string;
   declaredDate: string | null; firstRegistrationDate: string | null; price: PriceSummary | null; priceEvidence: PriceEvidence;
   latitude: number; longitude: number; amenity: ListAmenity; quality: ListQuality;
+  /** 所屬的地圖區塊；沒有道路定位的建案是 null */
+  block: number | null;
 };
 /** 只有打開詳細頁或比較表時才需要的欄位 */
 export type ProjectDetail = {
@@ -142,3 +145,4 @@ export async function loadProjectDetail(project: Pick<Project, 'id' | 'shard'>):
   return shard[project.id];
 }
 export const loadAmenityPois = () => loadJson<AmenityPoi[]>('pois.json');
+export const loadMapBlocks = () => loadJson<MapBlocksFile>('map-blocks.json');

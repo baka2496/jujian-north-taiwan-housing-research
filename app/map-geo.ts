@@ -10,6 +10,12 @@ export function worldPixel(latitude: number, longitude: number, zoom = ZOOM) {
   return { x, y };
 }
 
+/** worldPixel 的反運算 */
+export function fromWorldPixel(x: number, y: number, zoom: number): LatLng {
+  const scale = TILE * 2 ** zoom;
+  return [(Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / scale))) * 180) / Math.PI, (x / scale) * 360 - 180];
+}
+
 /** 3×2 張圖磚：左右各至少 256px、上下各至少 128px，寬卡片也不會露出灰底。 */
 export function miniMapTiles(latitude: number, longitude: number, zoom = ZOOM) {
   const { x, y } = worldPixel(latitude, longitude, zoom);
@@ -52,6 +58,5 @@ export function fitCamera(points: LatLng[], size: Size, padding: [x: number, y: 
   const scale = Math.min(usable.width / Math.max(right - left, 1e-12), usable.height / Math.max(bottom - top, 1e-12));
   const zoom = Math.max(minZoom, Math.min(maxZoom, Math.floor(Math.log2(scale))));
   const x = (left + right) / 2, y = (top + bottom) / 2;
-  const latitude = (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 256))) * 180) / Math.PI;
-  return { center: [latitude, (x / 256) * 360 - 180], zoom };
+  return { center: fromWorldPixel(x, y, 0), zoom };
 }

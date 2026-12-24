@@ -1,5 +1,5 @@
 import { containerPoint, fitCamera, insideContainer, type LatLng } from "./map-geo";
-import { listenForUserNavigation, MAX_ZOOM, MIN_ZOOM, type MapEngine, type MapEngineOptions, type MapPin } from "./map-engine";
+import { listenForUserNavigation, MAX_ZOOM, MIN_ZOOM, type MapEngine, type MapArea, type MapEngineOptions, type MapPin } from "./map-engine";
 
 declare global {
   interface Window { gm_authFailure?: () => void; jujianGoogleMapsReady?: () => void }
@@ -38,7 +38,9 @@ export async function createGoogleEngine(container: HTMLElement, options: MapEng
     // greedy：滾輪直接縮放並以滑鼠位置為中心、手機單指就能移動，和原本的操作一樣
     gestureHandling: "greedy", isFractionalZoomEnabled: false, keyboardShortcuts: true,
     // 街景小人另外計費（Dynamic Street View），詳細頁已有街景，所以關掉
-    disableDefaultUI: true, streetViewControl: false, clickableIcons: !options.compact,
+    disableDefaultUI: true, streetViewControl: false, clickableIcons: false,
+    // 2026-12 使用者：「整個地圖還是有點亂」——主地圖不顯示餐廳、商店等圖示，讓區塊房價看得清楚；底圖顏色維持不變
+    styles: options.compact ? null : [{ featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] }],
   });
 
   const size = () => ({ width: container.clientWidth, height: container.clientHeight });
@@ -91,11 +93,41 @@ export async function createGoogleEngine(container: HTMLElement, options: MapEng
       element.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); activate(); } });
       maps.OverlayView.preventMapHitsFrom(element);
     }
+    if (pin.onHover) {
+      const hover = pin.onHover;
+      element.addEventListener("pointerenter", () => hover(true));
+      element.addEventListener("pointerleave", () => hover(false));
+    }
     return element;
   };
   const poiLayer = new PinLayer(1), pinLayer = new PinLayer(2);
   poiLayer.setMap(map);
   pinLayer.setMap(map);
+
+  const shapes = new Map<string, { polygon: google.maps.Polygon; area: MapArea }>();
+  const styleOf = (area: MapArea): google.maps.PolygonOptions => ({
+    fillColor: area.fill, fillOpacity: area.fillOpacity, strokeColor: area.stroke, strokeWeight: area.strokeWeight, strokeOpacity: area.strokeOpacity,
+    clickable: Boolean(area.onClick || area.onHover), zIndex: area.onClick || area.onHover ? 1 : 2,
+  });
+  const setAreas = (areas: MapArea[]) => {
+    const wanted = new Set(areas.map((area) => area.key));
+    for (const [key, { polygon }] of shapes) if (!wanted.has(key) && polygon.getMap()) polygon.setMap(null);
+    for (const area of areas) {
+      const existing = shapes.get(area.key);
+      if (existing) {
+        existing.area = area;
+        existing.polygon.setOptions(styleOf(area));
+        if (!existing.polygon.getMap()) existing.polygon.setMap(map);
+        continue;
+      }
+      const polygon = new maps.Polygon({ ...styleOf(area), map, paths: area.rings.map((ring) => ring.map(([lat, lng]) => ({ lat, lng }))) });
+      const shape = { polygon, area };
+      shapes.set(area.key, shape);
+      polygon.addListener("click", () => shape.area.onClick?.());
+      polygon.addListener("mouseover", () => shape.area.onHover?.(true));
+      polygon.addListener("mouseout", () => shape.area.onHover?.(false));
+    }
+  };
 
   if (!options.compact) {
     const control = document.createElement("div");
@@ -132,6 +164,7 @@ export async function createGoogleEngine(container: HTMLElement, options: MapEng
     },
     setPins: (pins) => pinLayer.show(pins),
     setPois: (pins) => poiLayer.show(pins),
+    setAreas,
     onSettled: (callback) => { const listener = map.addListener("idle", callback); return () => listener.remove(); },
     resize: () => { /* Google 地圖會自己跟著容器大小調整 */ },
     destroy: () => {
@@ -141,6 +174,7 @@ export async function createGoogleEngine(container: HTMLElement, options: MapEng
       stopListening();
       pinLayer.setMap(null);
       poiLayer.setMap(null);
+      shapes.forEach(({ polygon }) => { maps.event.clearInstanceListeners(polygon); polygon.setMap(null); });
       maps.event.clearInstanceListeners(map);
       container.replaceChildren();
     },

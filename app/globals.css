@@ -1055,7 +1055,6 @@ html,body { font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased;
 .map-results .map-preview-summary { order:2; }
 .map-results .map-project-preview header > div { flex-wrap:wrap; padding-right:22px; }
 .map-explorer .map-stage { min-height:0; height:100%; width:100%; }
-.map-scale-note { position:absolute; bottom:7px; left:10px; z-index:450; padding:4px 7px; border-radius:3px; background:#fffffff0; color:var(--ui-sub); font-size:12px; pointer-events:none; }
 .map-pin-host { background:transparent; border:0; }
 .map-pin { display:block; width:120px; height:36px; padding:8px 9px; border:1px solid #aebfb6; border-radius:5px; background:white; box-shadow:0 2px 5px #193e3224; color:#214d3f; font-family:inherit; font-size:14px; font-weight:750; line-height:18px; white-space:nowrap; text-align:center; overflow:hidden; text-overflow:ellipsis; }
 .map-pin.no-price { color:#465c51; font-size:14px; font-weight:650; }
@@ -1063,10 +1062,6 @@ html,body { font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased;
 .map-group-pin { display:flex; align-items:center; justify-content:center; gap:5px; width:76px; background:#e8f1ec; border-color:#5f8774; color:#255641; font-size:12px; }
 .map-group-pin b { font-size:15px; }
 .map-group-pin > span { font-size:14px; font-weight:400; opacity:.65; }
-.map-region-pin { width:116px; height:36px; display:flex; align-items:center; justify-content:center; gap:7px; padding:0 7px; border:1px solid #789689; border-radius:5px; background:#fff; box-shadow:0 2px 5px #193e3224; color:#294f3f; white-space:nowrap; }
-.map-region-pin b { font-size:14px; }
-.map-region-pin small { font-size:12px; color:var(--ui-sub); }
-.map-pin-host:hover .map-region-pin { background:#e9f3ec; border-color:#365f49; }
 .map-pin-host:focus-visible { outline:3px solid #cc774a; outline-offset:4px; border-radius:5px; }
 .map-explorer .map-tools-control { top:12px; left:auto; right:12px; border-radius:5px; box-shadow:0 2px 8px #193e3224; }
 .map-explorer .map-tools-panel { max-height:min(450px,calc(100dvh - 250px)); }
@@ -1096,7 +1091,6 @@ html,body { font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased;
   .map-toolbar-list { min-width:56px; padding:0 6px; gap:4px; }
   .map-explorer .map-tools-control { top:10px; right:10px; }
   .map-explorer .map-tools-panel { max-height:calc(100dvh - 340px); }
-  .map-scale-note { bottom:5px; max-width:calc(100% - 60px); }
 }
 
 /* External sale search is separate from the historical project catalogue. */
@@ -1255,11 +1249,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 /* 2026-11 使用者：「黑白的看得很不清楚」——底圖保留原本顏色，只稍微降低飽和度 */
 .leaflet-tile-pane,.app-shell.map-mode .leaflet-tile-pane { filter:saturate(.85); }
 .leaflet-container { background:#eef0f3; font-family:var(--ui-font); }
-.map-region-pin { width:auto; min-width:0; height:34px; display:inline-flex; gap:6px; padding:0 14px; border:0; border-radius:999px; background:var(--ui-primary); color:#fff; box-shadow:0 6px 16px rgba(15,23,42,.22); font-weight:700; }
-.map-region-pin b { font-size:14px; font-weight:700; }
-.map-region-pin small { font-size:12px; color:#94a3b8; font-weight:500; }
-.map-pin-host:hover .map-region-pin { background:var(--ui-accent-ink); border-color:transparent; }
-.map-pin-host:hover .map-region-pin small { color:#d1fae5; }
 .map-pin { height:34px; padding:7px 12px; border:0; border-radius:999px; background:#fff; color:var(--ui-text); box-shadow:0 4px 14px rgba(15,23,42,.18); font-weight:700; line-height:20px; }
 .map-pin.no-price { color:var(--ui-sub); font-weight:600; }
 .map-pin-host:hover .map-pin,.map-pin.is-selected { background:var(--ui-primary); color:#fff; border-color:transparent; }
@@ -1270,7 +1259,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .leaflet-control-zoom { border:0!important; border-radius:12px!important; overflow:hidden; box-shadow:var(--ui-shadow-md)!important; }
 .leaflet-control-zoom a { width:36px!important; height:36px!important; line-height:36px!important; color:var(--ui-text)!important; border-color:var(--ui-border)!important; }
 .amenity-poi-marker { box-shadow:0 3px 10px rgba(15,23,42,.2); }
-.map-region-host { display:flex!important; justify-content:center; align-items:flex-end; }
 
 /* 2026-11 使用者：「左邊這個很難用」。地區清單：一個數字、依縣市分組、字大好點 */
 .map-area-group { position:sticky; top:0; z-index:1; margin:0; padding:16px 18px 6px; background:#f8fafc; color:var(--ui-sub); font-size:13px; font-weight:700; letter-spacing:.02em; border-bottom:1px solid var(--ui-border); }
@@ -1285,9 +1273,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .map-row-price { color:var(--ui-text); font-size:17px; font-weight:800; }
 
 /* 2026-11 使用者：「都要超出標籤了，太擠了」。標籤寬度由程式依文字估算，這裡確保文字不換行、不溢出 */
-.map-region-pin { white-space:nowrap; justify-content:center; padding:0 14px; }
-.map-region-pin.is-group { background:#334155; }
-.map-region-pin.is-group small { color:#cbd5e1; font-size:14px; }
 .map-pin-host .map-pin { width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; }
 .map-group-pin { width:100%; }
 
@@ -1322,5 +1307,28 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .map-zoom-control button { width:44px; height:44px; padding:0; border:0; background:#fff; color:var(--ui-text); font:600 22px/1 var(--ui-font); cursor:pointer; }
 .map-zoom-control button + button { border-top:1px solid var(--ui-border); }
 .map-zoom-control button:hover { background:#f1f5f9; }
-/* Google 標誌在左下角，規定不能遮住，說明文字往上移 */
-.map-stage:has([data-map-engine="google"]) .map-scale-note { bottom:32px; }
+
+/* 2026-12：一個區塊一個房價。文字直接寫在區塊上，不再疊一層白色標籤 */
+.map-area-label { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--ui-text); white-space:nowrap; text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff,0 1px 5px #fff,0 -1px 5px #fff; }
+.map-area-label small { font-size:12px; font-weight:600; line-height:15px; }
+.map-area-label b { font-size:15px; font-weight:800; line-height:20px; letter-spacing:-.01em; }
+.map-area-host { background:transparent; border:0; cursor:pointer; }
+.map-area-host:focus-visible { outline:3px solid rgba(5,150,105,.6); outline-offset:2px; border-radius:8px; }
+/* 滑鼠指到哪一塊，左上角就寫那一塊的房價；太小放不下文字的區塊也看得到 */
+.map-area-info { position:absolute; z-index:560; top:12px; left:12px; max-width:min(320px,calc(100% - 170px)); display:grid; gap:2px; margin:0; padding:10px 14px; border-radius:12px; background:#fff; color:var(--ui-sub); box-shadow:var(--ui-shadow-md); font-size:13px; line-height:1.5; pointer-events:none; }
+.map-area-info b { color:var(--ui-text); font-size:14px; }
+.map-price-legend { position:absolute; z-index:450; bottom:10px; left:10px; padding:8px 12px; border-radius:12px; background:#fffffff2; color:var(--ui-sub); box-shadow:var(--ui-shadow-sm); font-size:12px; line-height:1.5; pointer-events:none; }
+.map-price-legend p { display:flex; justify-content:space-between; gap:14px; margin:0; }
+.map-price-legend p b { color:var(--ui-text); }
+.map-price-legend ol { display:grid; grid-template-columns:repeat(6,1fr); gap:2px; margin:6px 0 4px; padding:0; list-style:none; text-align:center; }
+.map-price-legend li { min-width:42px; }
+.map-price-legend i { display:block; height:10px; opacity:.8; }
+.map-price-legend small { font-size:12px; }
+/* Google 標誌在左下角，規定不能遮住，圖例往上移 */
+.map-stage:has([data-map-engine="google"]) .map-price-legend { bottom:32px; }
+@media(max-width:760px) {
+  .map-price-legend { max-width:calc(100% - 72px); padding:6px 10px; }
+  .map-price-legend li { min-width:36px; }
+  .map-price-legend p span,.map-price-legend small { display:none; }
+  .map-area-info { top:10px; left:10px; padding:8px 12px; }
+}

@@ -1,3 +1,9 @@
+export function medianValue(values: number[]) {
+  if (!values.length) return null;
+  const ordered = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(ordered.length / 2);
+  return ordered.length % 2 ? ordered[middle] : Math.round((ordered[middle - 1] + ordered[middle]) * 5) / 10;
+}
 export type Geography = { city: string; district: string; region: string };
 export function paginateProjects<T>(projects: T[], requestedPage: number, pageSize = 50) {
   if (!Number.isInteger(pageSize) || pageSize < 1) throw new Error("無效的每頁筆數");

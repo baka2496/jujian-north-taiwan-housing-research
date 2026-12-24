@@ -157,6 +157,7 @@ npm test
 | `npm run data:supply` | Rebuild regional housing-supply data |
 | `npm run data:commute` | Recompute car travel times to the commute destinations (resumable) |
 | `npm run data:client` | Split the processed data into the light browser files (runs automatically before dev, build and typecheck) |
+| `npm run data:blocks` | Rebuild the map blocks from official village boundaries (only when re-cutting blocks) |
 | `npm run data:check` | Validate processed datasets and cross-file consistency |
 | `npm run lint` | Run ESLint |
 | `npm test` | Build and run the automated test suite |
@@ -196,7 +197,7 @@ JuJian is a research and comparison tool. It does not replace a professional bui
 - 官方來源共 2,409 筆具名住宅候選，2,391 案收錄，63 筆身分歧義待核對；另有 7 筆既有建案在這次來源中找不到，保留於更新報告供人工處理，未自動刪除。
 - 列表每頁顯示 24 案，可切換任意頁；篩選條件改變回到第一頁，跨頁／跨區比較清單保留。這是顯示分頁，不是收錄上限。
 - 篩選提供縣市、分區、行政區及既有價格／品質／機能條件；切換篩選不清除跨區比較清單，最多 3 案。基準只取同縣市、同行政區、同分區已收錄建案，少於 3 個有價建案時不提供中位數比較。
-- 地圖只把 1,486 案 NLSC／Nominatim 道路或路口結果畫成個案參考點；其餘 905 案以行政區彙整圖示呈現。遠景看縣市總量、中景看行政區總量、近景才顯示已有參考點的個案；近景若標記重疊會先合併成群組，點擊或放大後才拆開，避免把示意座標誤認成基地位置也避免標記互相遮住。
+- 地圖只把 1,486 案 NLSC／Nominatim 道路或路口結果畫成個案參考點；其餘 905 案以行政區彙整，只計入縣市與行政區的房價。地圖以「一個區塊一個房價」呈現：遠景是縣市、中景是行政區、近景是更小的區塊，點開區塊或放大到最近才顯示個別建案；建案標記重疊時先合併成群組，避免把示意座標誤認成基地位置也避免標記互相遮住。
 
 ### 架構與責任
 
@@ -291,10 +292,20 @@ npm test
 地圖採用清單與地圖並排的操作方式，參考 [樂居地圖](https://www.leju.com.tw/map?area=F238&city=F) 將地區導覽、地圖標籤與詳細資料分開呈現。手機清單可展開或收合，地圖始終保留獨立空間。
 
 - `app/MapExplorer.tsx` 管理畫面內建案、群組清單、待定位清單與地區返回；`app/InteractiveMap.tsx` 只負責地圖與鏡頭。
-- 標記顯示成交中位單價或案名，重疊時由 `app/map-layout.ts` 合併為案數標籤。點群組會放大並列出全部成員，同座標案件也能逐一選取。
-- 縣市／行政區標記是彙整資料；`region-center`、`catalogue-fallback` 不作個案位置。待定位案件仍可從清單開啟履歷與比較。
+- 建案標記顯示成交中位單價或案名，重疊時由 `app/map-layout.ts` 合併為案數標籤。點群組會放大並列出全部成員，同座標案件也能逐一選取。
+- 縣市、行政區與區塊的房價是彙整資料；`region-center`、`catalogue-fallback` 不作個案位置。待定位案件仍可從清單開啟履歷與比較。
 - 切換列表與地圖、開關詳細資料會保留搜尋範圍及鏡頭；「回到此區」可回到目前篩選範圍。
 - 新增資料仍使用下方既有流程，地圖直接採用處理後的建案與定位資料。增加行政區時同步維護 `data/regions.json` 的中心點；中心點只供區域總覽使用。
+
+### 區塊房價（2026-12）
+
+地圖把北台灣切成縣市、行政區、區塊三層，每塊一個顏色、一個房價，顏色越深越貴。
+
+- **房價算法**：區塊內各建案「成交中位單價」的中位數（萬／坪），和詳細頁的區域中位數同一套算法。一律用全部建案計算，篩選只會把沒有符合條件建案的區塊變灰，不會改變房價。不到 3 案的區塊用淡色並寫出案數；沒有成交資料的寫「未確認」。
+- **區塊怎麼來**：由[內政部國土測繪中心村里界圖](https://data.gov.tw/dataset/7438)的里合併而成，每塊至少 1 平方公里、至少 3 個有成交價的建案，不跨行政區。不直接用「里」，是因為超過一半的建案只有道路參考位置（誤差 100～500 公尺），里太小會放錯格。
+- **沒有道路定位的建案**只計入縣市與行政區，不計入小區塊（整個行政區只有一塊時例外）。實價登錄沒有把新竹市分成東區、北區、香山區，所以新竹市在行政區那一層是一塊。
+- 界線存在 `data/map-blocks.json`，平常更新資料不用重做；想重新切區塊或官方界線更新時執行 `npm run data:blocks`（沒有原始檔會自動下載約 22 MB 到 `data/source/village-boundaries/`，要換新版先移走舊檔）。
+- 程式：`scripts/build-map-blocks.mjs` 合併界線、`scripts/build-client-data.mjs` 把建案對到區塊、`app/map-areas.ts` 計算房價與標籤位置。`tests/map-blocks.test.mjs` 會檢查房價、面積、破洞與標籤重疊。
 
 ### Google 地圖（2026-12）
 
@@ -304,7 +315,8 @@ npm test
 - 金鑰存在 Cloudflare 的加密欄位 `GOOGLE_MAPS_BROWSER_KEY`，**不可寫進程式或設定檔**（測試會擋）。設定：`npx wrangler secret put GOOGLE_MAPS_BROWSER_KEY --name jujian-north-taiwan`，提示出現後貼上。改回 OpenStreetMap：`npx wrangler secret delete GOOGLE_MAPS_BROWSER_KEY --name jujian-north-taiwan`。
 - 瀏覽器金鑰會出現在網頁原始碼，所以一定要在 Google 主控台限制：網站只允許 `https://jujian-north-taiwan.baka9881.workers.dev/*`；API 只允許 Maps JavaScript API 與 Maps Static API。
 - 控制費用：兩個 API 每月各有 10,000 次免費，超過後每 1,000 次約 US$7（主地圖）與 US$2（小地圖）。每日上限已各設為 300 次（主地圖的 `Map loads per day`，小地圖的 `Requests with a signature per day` 與 `Unsigned requests … per day`），一個月最多 9,300 次，就不會超過免費額度。上限由整個 Google 專案共用，同專案的其他網站也會算在內。
-- Google 標誌與版權文字不可遮住或裁掉；街景小人另外計費，所以關閉。
+- 換地區、篩選或搜尋時沿用同一張地圖，不會重新建立，所以不會多扣額度。
+- 主地圖關閉餐廳、商店等圖示，讓區塊房價看得清楚。Google 標誌與版權文字不可遮住或裁掉；街景小人另外計費，所以關閉。
 
 ### 定位服務設定
 

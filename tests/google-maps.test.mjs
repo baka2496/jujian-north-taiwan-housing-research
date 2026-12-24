@@ -58,7 +58,7 @@ test("Google usage stays inside what we agreed to pay for", async () => {
 });
 
 test("nothing covers the Google logo or crops it out of the card image", async () => {
-  assert.match(await read("app/globals.css"), /\.map-stage:has\(\[data-map-engine="google"\]\) \.map-scale-note \{ bottom:32px; \}/);
+  assert.match(await read("app/globals.css"), /\.map-stage:has\(\[data-map-engine="google"\]\) \.map-price-legend \{ bottom:32px; \}/);
   const css = await read("app/decision.css");
   assert.match(css, /\.mini-map-google \.mini-map-label\{bottom:28px\}/);
   assert.doesNotMatch(css, /\.mini-map-image img\{[^}]*object-fit/);

@@ -5,7 +5,14 @@ export type MapPin = {
   point: LatLng; html: string; className: string; width: number; height: number;
   /** bottom：標籤底部對準位置；center：中心對準位置 */
   anchor: "bottom" | "center";
-  label: string; selected?: boolean; onClick?: () => void;
+  label: string; selected?: boolean; onClick?: () => void; onHover?: (inside: boolean) => void;
+};
+
+/** 地圖上的一個色塊；沒有 onClick 的只是界線，不攔截滑鼠 */
+export type MapArea = {
+  key: string; rings: LatLng[][];
+  fill: string; fillOpacity: number; stroke: string; strokeWeight: number; strokeOpacity: number;
+  onClick?: () => void; onHover?: (inside: boolean) => void;
 };
 
 /** InteractiveMap 只透過這個介面操作地圖，所以 Google 與 OpenStreetMap 的行為一致。 */
@@ -20,6 +27,8 @@ export type MapEngine = {
   fit(points: LatLng[], padding: [number, number], maxZoom: number): void;
   setPins(pins: MapPin[]): void;
   setPois(pins: MapPin[]): void;
+  /** 色塊畫在標籤下面；同一個 key 會沿用原本的圖形，只換顏色 */
+  setAreas(areas: MapArea[]): void;
   /** 移動或縮放結束 */
   onSettled(callback: () => void): () => void;
   resize(): void;

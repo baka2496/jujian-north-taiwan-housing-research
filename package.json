@@ -6,7 +6,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "data:client": "node scripts/build-client-data.mjs",
+    "data:client": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/build-client-data.mjs",
     "predev": "npm run data:client",
     "prebuild": "npm run data:client",
     "pretypecheck": "npm run data:client",
@@ -20,6 +20,7 @@
     "data:commute": "node scripts/enrich-commute.mjs",
     "data:supply": "node scripts/build-regional-supply.mjs",
     "data:check": "node scripts/validate-data.mjs",
+    "data:blocks": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/build-map-blocks.mjs",
     "db:generate": "drizzle-kit generate",
     "data:snapshot": "node scripts/update-all.mjs --snapshot",
     "typecheck": "tsc --noEmit --incremental false",
