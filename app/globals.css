@@ -1375,6 +1375,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .drawer-content .quality-events .original-source-copy > p { padding:0 12px 10px; }
 .drawer-content .quality-empty-note { padding:10px 12px; }
 .drawer-content .quality-review-details > div { margin-top:0; padding:0 12px 12px; }
+.drawer-content .quality-method-note { margin-top:10px; }
 /* 街景頁面載入途中會先亮一塊白底，深色模式特別刺眼：載好才淡入，之前維持深底 */
 .project-visual iframe { color-scheme:light; opacity:0; transition:opacity .35s ease .6s; }
 .project-visual iframe[data-ready],.project-visual.interactive iframe { opacity:1; }

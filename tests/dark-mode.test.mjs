@@ -90,6 +90,18 @@ test("the street view cover stays readable before the picture loads, in both the
   assert.equal(darken("bd", "rgba(255,255,255,.9)"), "#ffffffe6");
 });
 
+// 2026-12：價格卡片黏在一起、品質頁文字貼著框線；其中一條修正曾被後來的改動蓋掉
+test("detail page cards and notes keep their spacing", async () => {
+  const css = (await read("app/globals.css")).replaceAll("\r\n", "\n");
+  for (const rule of [
+    ".drawer-content .region-benchmark + .drawer-facts,.drawer-content .drawer-facts + .drawer-note { margin-top:9px; }",
+    ".drawer-content .quality-events .original-source-copy > p { padding:0 12px 10px; }",
+    ".drawer-content .quality-empty-note { padding:10px 12px; }",
+    ".drawer-content .quality-review-details > div { margin-top:0; padding:0 12px 12px; }",
+    ".drawer-content .quality-method-note { margin-top:10px; }",
+  ]) assert.ok(css.includes(rule), rule);
+});
+
 // 使用者 2026-11：「黑白的看得很不清楚」——深色模式也不准動地圖底圖的顏色
 test("the map keeps its original colours in dark mode", async () => {
   assert.match(DAYLIGHT, /\.interactive-map-canvas/);
