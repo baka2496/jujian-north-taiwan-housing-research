@@ -6,6 +6,7 @@ import { matchesGeography, toggleComparison, comparableProjects, priceSampleLabe
 import InteractiveMap, { type MapCamera } from "./InteractiveMap";
 import MapExplorer from "./MapExplorer";
 import DecisionWorkspace from "./DecisionWorkspace";
+import ThemeToggle from "./ThemeToggle";
 import { commuteHubs, loadAmenityPois, projectById, projects, site, type AmenityCategory, type AmenityPoi, type AmenityProfileKey, type AmenityWeights, type FullQuality, type NearestAmenity, type Project, type ProjectDetail, type SupplyChange } from "./site-data";
 import { useProjectDetails } from "./useProjectDetails";
 import { prescreenCandidate, type Needs, type Prescreen } from "./decision";
@@ -681,6 +682,7 @@ export default function Home() {
           <button type="button" className={homeMode === "history" ? "active" : ""} aria-current={homeMode === "history" ? "page" : undefined} onClick={() => { changeHomeMode("history"); setViewMode("map"); }}>地圖與全部建案</button>
         </nav>
         <div className="header-tools">
+          <ThemeToggle />
           <button type="button" onClick={() => setMethodOpen(true)}>資料說明</button>
         </div>
       </header>

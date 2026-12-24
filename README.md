@@ -307,6 +307,14 @@ npm test
 - 界線存在 `data/map-blocks.json`，平常更新資料不用重做；想重新切區塊或官方界線更新時執行 `npm run data:blocks`（沒有原始檔會自動下載約 22 MB 到 `data/source/village-boundaries/`，要換新版先移走舊檔）。
 - 程式：`scripts/build-map-blocks.mjs` 合併界線、`scripts/build-client-data.mjs` 把建案對到區塊、`app/map-areas.ts` 計算房價與標籤位置。`tests/map-blocks.test.mjs` 會檢查房價、面積、破洞與標籤重疊。
 
+### 深色模式（2026-12）
+
+- 預設跟著手機或電腦的設定；右上角的月亮／太陽按鈕可以自己切換，瀏覽器會記住。選回和系統相同的外觀，就恢復跟著系統。
+- 樣式檔（`app/globals.css`、`app/decision.css`）只寫淺色。打包時 `build/dark-theme.mjs` 依用途（背景、文字、框線、陰影）自動算出深色，淺色值照抄原色；以後新增的顏色不必另外寫深色版。
+- 自動算出來不合適時，整站同一個顏色改 `HAND_PICKED`；只有某個元件要不同，就在樣式檔寫 `:root[data-theme="dark"]` 開頭的規則。
+- 地圖底圖、區塊房價與小地圖維持原本的顏色，深色模式不會反白或去色。
+- `tests/dark-mode.test.mjs` 會檢查：每個顏色都有深色版、文字對比至少 4.5、滑鼠指到與選中的狀態也看得清楚、地圖沒有被改色、切換與記憶的規則。
+
 ### Google 地圖（2026-12）
 
 設定金鑰後，主地圖用 Google Maps JavaScript API，卡片小地圖用 Maps Static API；沒有金鑰、金鑰無效、載入失敗或額度用完時，自動改用 Leaflet＋OpenStreetMap，網站不會空白。

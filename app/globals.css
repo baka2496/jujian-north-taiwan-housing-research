@@ -189,7 +189,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .builder-projects > button { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:9px; width:100%; padding:11px; border:1px solid var(--line); border-radius:6px; background:white; color:inherit; cursor:pointer; text-align:left; }
 .builder-projects > button:hover,.builder-projects > button.active { border-color:#ef976f; background:#fff8f4; }
 .builder-projects > button > span { min-width:47px; padding:4px 6px; border-radius:4px; background:#eef0f3; color:#334155; font-size:12px; font-weight:800; text-align:center; }
-.builder-projects > button > span.completed { background:#1688b5; }
+.builder-projects > button > span.completed { background:#dff3ea; color:#065f46; }
 .builder-projects > button div { min-width:0; }
 .builder-projects > button strong,.builder-projects > button small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .builder-projects > button strong { font-size:12px; }
@@ -1334,4 +1334,39 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
   .map-area-info { display:none; }
   /* 清單展開時地圖只剩一半高，圖例先收起來，才不會蓋住建案 */
   .map-explorer-body.results-expanded .map-price-legend { display:none; }
+}
+
+/* 2026-12：深色模式。這裡只寫淺色，深色由 build/dark-theme.mjs 在打包時依用途自動算出來 */
+:root { color-scheme:light; }
+:root[data-theme="dark"] { color-scheme:dark; }
+/* 地圖維持原本的淺色彩色底圖，畫在上面的文字也跟著用淺色版 */
+.interactive-map-canvas,.mini-map:not(.mini-map-unknown) { color:var(--ui-text); color-scheme:light; }
+.site-header { grid-template-columns:180px 1fr 180px; }
+.header-tools { gap:4px; }
+.header-tools .theme-toggle { width:40px; min-width:40px; height:40px; display:grid; place-items:center; padding:0; }
+.theme-toggle .ui-icon { width:20px; height:20px; }
+.theme-toggle .theme-sun,:root[data-theme="dark"] .theme-toggle .theme-moon { display:none; }
+:root[data-theme="dark"] .theme-toggle .theme-sun { display:block; }
+/* 深色裡「選中」的那一格要比旁邊亮，才看得出選了哪個 */
+:root[data-theme="dark"] .site-header nav button.active,:root[data-theme="dark"] .decision-tabs button[aria-pressed=true] { background:#3a4558; }
+.site-brand strong,.header-tools button { white-space:nowrap; }
+/* 地圖說明打開時要蓋過地圖右下角的版權文字 */
+.map-tools-control[open] { z-index:1050; }
+@media(max-width:760px) {
+  .site-header { grid-template-columns:auto 1fr auto; }
+  .header-tools { gap:0; }
+  .header-tools .theme-toggle { height:44px; }
+  .header-tools button:not(.theme-toggle) { padding:8px 6px; }
+  /* 列表標題與排序各佔一行，標題才不會被擠成窄窄一欄 */
+  .results-toolbar { grid-template-columns:minmax(0,1fr); }
+  .results-actions { justify-content:space-between; }
+  .sort-control { flex:1; }
+  .sort-control select { width:100%; max-width:200px; font-size:14px; }
+}
+/* 小手機放不下「居鑑」兩個字，保留方形標誌 */
+@media(max-width:430px) { .site-brand > div { display:none; } }
+@media(max-width:350px) {
+  .site-header .home-navigation button { padding:0 3px; }
+  .header-tools .theme-toggle { width:36px; min-width:36px; }
+  .header-tools button:not(.theme-toggle) { padding:8px 2px; }
 }

@@ -1,0 +1,131 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import vm from "node:vm";
+import postcss from "postcss";
+import { applyDarkTheme, DAYLIGHT, darken, parseColor, roleOf } from "../build/dark-theme.mjs";
+import { THEME_KEY, themeScript } from "../app/theme.ts";
+
+const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
+const STYLES = ["app/globals.css", "app/decision.css"];
+
+function luminance({ rgb }) {
+  const [r, g, b] = rgb.map((value) => { const channel = value / 255; return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4; });
+  return .2126 * r + .7152 * g + .0722 * b;
+}
+/** 文字和底色的對比；4.5 以上一般人才看得清楚（WCAG AA）。 */
+function contrast(first, second) {
+  const [low, high] = [luminance(parseColor(first)), luminance(parseColor(second))].sort((a, b) => a - b);
+  return (high + .05) / (low + .05);
+}
+
+async function themed(path) {
+  const root = postcss.parse(await read(path));
+  const tokens = applyDarkTheme(root, postcss);
+  return { root, tokens };
+}
+
+test("dark mode covers every colour in the stylesheets and leaves light mode untouched", async () => {
+  for (const path of STYLES) {
+    const { root, tokens } = await themed(path);
+    assert.ok(tokens.size > 50, `${path} 幾乎沒有顏色被換成變數`);
+    const missed = [];
+    root.walkDecls((declaration) => {
+      if (!roleOf(declaration.prop) || declaration.parent.selector?.includes("[data-theme")) return;
+      if (/#[0-9a-f]{3,8}\b|rgba?\(|\b(?:white|black)\b|var\(--(?:ui-(?!radius|font)[\w-]+|orange|navy|ink|muted|line|green|forest|cream|edge|sub)\b/i.test(declaration.value.replace(/var\(--(?:bg|fg|bd|sh)-[0-9a-f]+\)/g, ""))) missed.push(`${declaration.parent.selector} { ${declaration} }`);
+    });
+    assert.deepEqual(missed, [], `${path} 有顏色沒有深色版`);
+    // 淺色值必須和樣式檔寫的一模一樣
+    for (const [name, [light]] of tokens) assert.equal(`#${name.split("-").pop()}`, light);
+  }
+});
+
+test("dark mode text stays readable on every dark surface", async () => {
+  const surfaces = ["#f6f7f9", "#ffffff", "#f1f5f9", "#eef0f3", "#ecfdf5", "#fffbeb", "#fff1f2"].map((color) => [color, darken("bg", color)]);
+  const weak = [];
+  for (const path of STYLES) {
+    const { tokens } = await themed(path);
+    for (const [name, [light, dark]] of tokens) {
+      // 淺色版裡的淺色字（例如按鈕上的白字）本來就不會放在卡片上
+      if (!name.startsWith("--fg-") || contrast(light, "#ffffff") < 3) continue;
+      for (const [surface, background] of surfaces) if (contrast(dark, background) < 4.5) weak.push(`${light}→${dark} 在 ${surface}→${background}：${contrast(dark, background).toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(weak, []);
+});
+
+test("text and background set together stay readable in dark mode, including hover and selected states", async () => {
+  const weak = [];
+  let checked = 0;
+  for (const path of STYLES) {
+    const { root, tokens } = await themed(path);
+    root.walkRules((rule) => {
+      const last = (pattern) => rule.nodes.filter((node) => node.type === "decl" && pattern.test(node.prop)).at(-1)?.value.match(/^var\((--(?:fg|bg)-[0-9a-f]+)\)$/)?.[1];
+      const text = tokens.get(last(/^color$/)), background = tokens.get(last(/^background(-color)?$/));
+      if (!text || !background || parseColor(background[1]).alpha < 1) return;
+      checked++;
+      const before = contrast(text[0], background[0]), after = contrast(text[1], background[1]);
+      if (after < Math.min(4.5, before)) weak.push(`${rule.selector}：淺色 ${before.toFixed(2)} → 深色 ${after.toFixed(2)}`);
+    });
+  }
+  assert.ok(checked > 60, `只檢查到 ${checked} 組`);
+  assert.deepEqual(weak, []);
+});
+
+test("cards stand out from the page and buttons stand out from cards in dark mode", () => {
+  const page = darken("bg", "#f6f7f9"), card = darken("bg", "#ffffff"), chip = darken("bg", "#eef0f3"), button = darken("bg", "#0f172a");
+  const order = [page, card, chip, button].map((color) => luminance(parseColor(color)));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.ok(contrast(button, card) > 1.5);
+  assert.ok(contrast(button, "#ffffff") > 4.5);
+});
+
+// 使用者 2026-11：「黑白的看得很不清楚」——深色模式也不准動地圖底圖的顏色
+test("the map keeps its original colours in dark mode", async () => {
+  assert.match(DAYLIGHT, /\.interactive-map-canvas/);
+  assert.match(DAYLIGHT, /\.map-price-legend/);
+  for (const path of STYLES) {
+    const css = await read(path);
+    assert.doesNotMatch(css, /filter:[^;}]*(?:invert|grayscale)/);
+    assert.doesNotMatch(css, /data-theme="dark"\][^{]*(?:leaflet|map-canvas|map-tiles|gm-style)/);
+  }
+});
+
+function runThemeScript({ saved = null, systemDark = false, blocked = false }) {
+  const listeners = {}, root = { dataset: {} }, bar = { content: "" };
+  const system = { matches: systemDark, addEventListener: (_, listener) => { listeners.system = listener; } };
+  const store = { value: saved };
+  vm.runInNewContext(themeScript, {
+    document: { documentElement: root, querySelector: () => bar }, matchMedia: () => system,
+    localStorage: { getItem: (key) => { if (blocked) throw new Error("blocked"); assert.equal(key, THEME_KEY); return store.value; } },
+    addEventListener: (name, listener) => { listeners[name] = listener; },
+  });
+  return { root, bar, system, store, listeners };
+}
+
+test("the theme follows the device until the visitor picks one", () => {
+  assert.equal(runThemeScript({}).root.dataset.theme, "light");
+  assert.equal(runThemeScript({ systemDark: true }).root.dataset.theme, "dark");
+  assert.equal(runThemeScript({ systemDark: true, saved: "light" }).root.dataset.theme, "light");
+  assert.equal(runThemeScript({ saved: "dark" }).root.dataset.theme, "dark");
+  assert.equal(runThemeScript({ saved: "壞掉的值", systemDark: true }).root.dataset.theme, "dark");
+  assert.equal(runThemeScript({ blocked: true, systemDark: true }).root.dataset.theme, "dark");
+
+  const page = runThemeScript({});
+  page.system.matches = true; page.listeners.system();
+  assert.equal(page.root.dataset.theme, "dark");
+  assert.equal(page.bar.content, "#161c26");
+  page.store.value = "light"; page.listeners.storage();
+  assert.equal(page.root.dataset.theme, "light");
+});
+
+test("the page decides its theme before anything is drawn and offers a labelled switch", async () => {
+  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
+  workerUrl.searchParams.set("test", `dark-${process.pid}`);
+  const { default: worker } = await import(workerUrl.href);
+  const response = await worker.fetch(new Request("http://localhost/", { headers: { accept: "text/html" } }), { ASSETS: { fetch: async () => new Response("", { status: 404 }) } }, { waitUntil() {}, passThroughOnException() {} });
+  const html = await response.text();
+  const script = html.indexOf(THEME_KEY);
+  assert.ok(script > 0 && script < html.indexOf("<body"), "決定深淺的程式要在畫面內容之前");
+  assert.match(html, /<button[^>]*class="theme-toggle"[^>]*aria-label="深色模式"/);
+});
