@@ -200,7 +200,7 @@ test("map uses stable project coordinates and progressive zoom layers", async ()
   assert.doesNotMatch(source, /containerPointToLatLng|marker-offset-line|areaMarkerOffsets/);
   assert.match(source, /groupMapLabels/);
   assert.match(source, /engine\.setPins\(pins\)/);
-  assert.match(source, /engine\.getZoom\(\) >= 14/);
+  assert.match(source, /levelAt\(zoom, \{ oneCity, oneDistrict \}\)/);
   assert.match(await readFile(new URL("../app/map-engine-leaflet.ts", import.meta.url), "utf8"), /leaflet\.control\.zoom/);
   assert.match(await readFile(new URL("../app/map-engine-google.ts", import.meta.url), "utf8"), /map-zoom-control/);
   assert.match(source, /method !== "catalogue-fallback"/);
@@ -267,7 +267,7 @@ test("the product keeps map mode focused and reveals information progressively",
   assert.match(css, /\.detail-drawer > nav \{[^}]*grid-template-columns:repeat\(6,minmax\(52px,1fr\)\)/);
   assert.match(css, /\.map-project-preview/);
   assert.doesNotMatch(css, /\.evidence-navigation/);
-  assert.match(css, /\.map-region-pin/);
+  assert.match(css, /\.map-area-label/);
   assert.doesNotMatch(css, /\.panel-toggle|\.panel-collapsed|\.result-sidebar|\.map-project-card/);
   assert.match(source, /primary-filter-button/);
   assert.match(source, /role="dialog" aria-modal="true" aria-label="篩選建案"/);
@@ -362,7 +362,6 @@ test("the map page follows the modern style, not only the list page", async () =
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.doesNotMatch(css, /filter:[^;}]*grayscale/);
   assert.match(css, /\.leaflet-tile-pane[^{]*\{ filter:saturate\(\.85\); \}/);
-  assert.match(css, /\.map-region-pin \{[^}]*border-radius:999px;[^}]*background:var\(--ui-primary\)/);
   assert.match(css, /\.map-pin \{[^}]*border-radius:999px;[^}]*background:#fff/);
   const decisionCss = await readFile(new URL("../app/decision.css", import.meta.url), "utf8");
   // 卡片小地圖也保留顏色
@@ -384,11 +383,13 @@ test("the map sidebar area list is simple: one count per area, grouped by city",
 test("map area labels size to their text and merged labels stay short", async () => {
   const src = await readFile(new URL("../app/InteractiveMap.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(src, /個\$\{tier === "area" \? "縣市" : "行政區"\}/);
-  assert.doesNotMatch(src, /"map-pin-host map-region-host", 116/);
-  assert.match(src, /groupMapLabels\(summaries, regionWidth, 34, 10\)/);
+  // 2026-12 改成區塊：地區標籤寬度一樣依文字估算，不重疊由 tests/map-blocks.test.mjs 檢查
+  assert.match(src, /nameWidth: estimateLabelWidth\(nameOf\(area\)/);
+  assert.match(src, /placeAreaLabels\(labels, blocked\)/);
   assert.match(src, /groupMapLabels\(points, pinWidth, 36, 8\)/);
   const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
-  assert.match(css, /\.map-region-pin \{ white-space:nowrap;/);
+  assert.match(css, /\.map-area-label \{[^}]*white-space:nowrap;/);
+  assert.doesNotMatch(css, /map-region-pin/);
 });
 
 // 2026-11 使用者：「滑動地圖，縮放地圖很卡」——移動地圖不可觸發整頁重畫；圖磚在拖曳中就載入

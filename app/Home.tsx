@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useRef, useEffect, type CSSProperties, type ReactNode } from "react";
 import regionConfig from "@/data/regions.json";
-import { matchesGeography, toggleComparison, comparableProjects, priceSampleLabel, paginateProjects, regionAfterMapNavigation, displayBuilder, isMinorListing, missingDataLabels } from "./catalogue";
+import { matchesGeography, toggleComparison, comparableProjects, priceSampleLabel, paginateProjects, regionAfterMapNavigation, displayBuilder, isMinorListing, medianValue, missingDataLabels } from "./catalogue";
 import InteractiveMap, { type MapCamera } from "./InteractiveMap";
 import MapExplorer from "./MapExplorer";
 import DecisionWorkspace from "./DecisionWorkspace";
@@ -182,16 +182,15 @@ function projectStageText(project: Project) {
   return projectStage(project) === "completed" ? "已首次登記" : "尚無首次登記資料";
 }
 
-function medianValue(values: number[]) {
-  if (!values.length) return null;
-  const ordered = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(ordered.length / 2);
-  return ordered.length % 2 ? ordered[middle] : Math.round((ordered[middle - 1] + ordered[middle]) * 5) / 10;
-}
-
 function regionMedian(project: Project) {
   const peers = comparableProjects(projects, project);
   return peers.length < 3 ? null : medianValue(peers.map((item) => item.price!.median));
+}
+
+// 龜山區分成 A7 和其他兩個生活圈各自比較；寫清楚是哪一個，才不會和地圖上的「龜山區」房價對不起來
+function benchmarkName(project: Project) {
+  const split = regionConfig.regions.find((region) => region.addressPattern && region.city === project.city && region.districts.includes(project.district));
+  return !split ? project.district : split.label === project.region ? split.label : `${project.district}（${split.label} 以外）`;
 }
 
 function priceComparison(project: Project) {
@@ -199,8 +198,8 @@ function priceComparison(project: Project) {
   if (!project.price || benchmark === null) return "區域比較待補";
   // 使用者規則：價差用金額表示，不用百分比
   const difference = Math.round((project.price.median - benchmark) * 10) / 10;
-  if (Math.abs(difference) < 1) return `與${project.district}中位數相近`;
-  return `比${project.district}中位數${difference > 0 ? "貴" : "便宜"} ${Math.abs(difference)} 萬／坪`;
+  if (Math.abs(difference) < 1) return `與${benchmarkName(project)}中位數相近`;
+  return `比${benchmarkName(project)}中位數${difference > 0 ? "貴" : "便宜"} ${Math.abs(difference)} 萬／坪`;
 }
 
 function dataConfidence(project: Project) {
@@ -738,7 +737,7 @@ export default function Home() {
       </section>}
       {visibleFilterCount > 0 && <div className="active-filter-list" aria-label="已套用條件"><span>已套用</span>{query.trim() && <button type="button" onClick={() => setQuery("")}>搜尋：{query} ×</button>}{district !== "全部" ? <button type="button" onClick={() => { setDistrict("全部"); }}>地區：{city !== "全部" ? `${city}・` : ""}{district} ×</button> : region !== "全部" ? <button type="button" onClick={() => { setRegion("全部"); }}>生活圈：{region} ×</button> : city !== "全部" ? <button type="button" onClick={() => { setCity("全部"); }}>縣市：{city} ×</button> : null}{budgetFilter !== "all" && <button type="button" onClick={() => setBudgetFilter("all")}>單價：{budgetFilter === "under50" ? "50 萬以下" : budgetFilter === "50to60" ? "50–60 萬" : "60 萬以上"} ×</button>}{stageFilter !== "all" && <button type="button" onClick={() => setStageFilter("all")}>{stageFilter === "presale" ? "尚無首次登記資料" : "已首次登記"} ×</button>}{priceOnly && <button type="button" onClick={() => setPriceOnly(false)}>有成交資料 ×</button>}{minHouseholds > 0 && <button type="button" onClick={() => setMinHouseholds(0)}>{minHouseholds} 戶以上 ×</button>}{amenityFilter !== "all" && <button type="button" onClick={() => setAmenityFilter("all")}>{amenityFilter === "score80" ? "機能 80 分以上" : amenityFilter === "convenience500" ? "超商步行 10 分內" : amenityFilter === "pxmart1000" ? "全聯步行 20 分內" : "車站步行 15 分內"} ×</button>}{qualityFilter !== "all" && <button type="button" onClick={() => setQualityFilter("all")}>{qualityFilter === "defect" ? "有瑕疵履歷" : qualityFilter === "official-result" ? "有官方結果" : qualityFilter === "attention" ? "有需注意事項" : "已查核無刊登事件"} ×</button>}<button type="button" className="active-filter-clear" onClick={clearFilters}>清除全部</button></div>}
       {viewMode === "map" ? (
-        <MapExplorer key={`${mapScopeKey}:${builderMapFocus?.sequence ?? 0}`} projects={baseFiltered} scopeKey={mapScopeKey} city={city} district={district} region={region}
+        <MapExplorer key={builderMapFocus?.sequence ?? 0} projects={baseFiltered} scopeKey={mapScopeKey} city={city} district={district} region={region}
           districtCenters={regionConfig.districtMap.centers} initialCamera={builderMapFocus?.id === validMapPreviewId ? builderMapFocus.camera : mapCameraMemory.get(mapScopeKey)} onCameraChange={(camera) => { mapCameraMemory.set(mapScopeKey, camera); }} selectedId={validMapPreviewId}
           onSelect={(id) => { const project = projects.find((item) => item.id === id); if (project) previewProject(project); }}
           onClosePreview={() => setMapPreviewId(null)} onOpenFilters={() => setAdvancedFiltersOpen(true)}
@@ -747,7 +746,7 @@ export default function Home() {
           tools={<details className="map-tools-control">
               <summary>圖層與說明</summary>
               <div className="map-tools-panel">
-                <section><strong>怎麼看地圖</strong><p>標籤顯示成交中位單價，沒有成交資料時顯示案名。數字加「案」表示附近建案群，點選即可查看清單。</p></section>
+                <section><strong>怎麼看地圖</strong><p>一個區塊一個房價，顏色越深越貴。拉近會從縣市、行政區變成更小的區塊，點區塊就能看裡面的建案。</p><p>房價是區塊內各建案歷史成交單價的中位數，不是開價，也不會因為篩選而改變；沒有符合條件建案的區塊會變灰。</p><p>小區塊由相鄰的里合併而成，以建案最多的里命名，只計入有道路定位的建案。界線：內政部國土測繪中心。</p></section>
                 <section><strong>定位資料</strong><p>{mapReferenceCount.toLocaleString("zh-TW")} 案有道路／路口參考點，並非確認的建案入口。其餘建案可從「位置未確認」清單查看。</p></section>
                 {amenityLayerCoverageCount > 0 && <section><strong>生活機能圖層</strong><p>{amenityLayerCoverageCount} 案完成設施定位。設施資料 © OpenStreetMap。</p><div className="map-tools-layers">{amenityEntries.map(([category, meta]) => <button type="button" key={category} className={amenityLayers.includes(category) ? "active" : ""} onClick={(event) => { event.preventDefault(); toggleAmenityLayer(category); }}><i className={`poi-${category}`}>{meta.symbol}</i>{meta.label}</button>)}</div></section>}
               </div>
@@ -873,7 +872,7 @@ export default function Home() {
                 {activeEstimate?.budget.total && <div className={`price-estimate estimate-${activeEstimate.budget.level}`}><span>估計總價</span><strong>{activeEstimate.budget.total}</strong><p>{activeEstimate.budget.detail}。這是歷史成交估算，不是開價。</p></div>}
                 {active.price ? <>
                   <div className="drawer-price"><span>中位單價</span><strong>{active.price.median}</strong><small>萬／坪</small><p>{active.price.low}–{active.price.high} 萬／坪</p></div>
-                  <div className="region-benchmark"><span>{active.district}中位數</span><strong>{activeRegionMedian ?? "待補"} 萬／坪</strong><b>{priceComparison(active)}</b></div>
+                  <div className="region-benchmark"><span>{benchmarkName(active)}中位數</span><strong>{activeRegionMedian ?? "待補"} 萬／坪</strong><b>{priceComparison(active)}</b></div>
                   <div className="drawer-facts two"><div><span>有效樣本</span><strong>{active.price.count} 筆</strong></div><div><span>最新交易</span><strong>{formatDate(active.price.latestDate)}</strong></div></div>
                   <p className="drawer-note">{priceSampleLabel(active.price)}。{active.price.count < 10 ? "少於 10 筆，個別樓層就可能影響中位數。" : ""}這是歷史成交，不是目前開價。來源：{active.price.source}。</p>
                 </> : <div className="drawer-empty price-unavailable"><span>{active.priceEvidence.statusLabel}</span><strong>{active.priceEvidence.status === "official-no-match" ? "目前沒有可安全歸戶的官方成交" : "成交資料尚待配對"}</strong><p>{active.priceEvidence.status === "official-no-match" ? "已核對官方已發布資料；這不代表建案沒有銷售，近期交易可能尚未申報或公開。" : "目前來源未成功配對，不代表沒有交易。"}</p>{detail && <small>查核更新 {formatDate(detail.priceEvidence.lastCheckedAt)} · {detail.priceEvidence.matchMethod}</small>}<a href={active.priceEvidence.sourceUrl} target="_blank" rel="noreferrer">查看官方資料入口 ↗</a></div>}

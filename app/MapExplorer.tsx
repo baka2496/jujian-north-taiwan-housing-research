@@ -2,11 +2,13 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import InteractiveMap, { type MapCamera, type MapViewport } from "./InteractiveMap";
+import { MIN_SAMPLE, PRICE_STEPS } from "./map-areas";
+import { useMapAreas } from "./useMapAreas";
 
 type ExplorerProject = {
   id: string; name: string; city: string; district: string; region: string;
   address: string; builder: string; households: number; firstRegistrationDate: string | null;
-  latitude: number; longitude: number; price: { median: number; count: number } | null;
+  latitude: number; longitude: number; block: number | null; price: { median: number; count: number } | null;
   amenity: { score: number | null; location: { method: string; label: string } };
 };
 type Props = {
@@ -24,15 +26,25 @@ function located(project: ExplorerProject) {
   return Number.isFinite(project.latitude) && Number.isFinite(project.longitude) && !["region-center", "catalogue-fallback"].includes(project.amenity.location.method);
 }
 
+const levelHint = { city: "點縣市往下看", district: "點行政區往下看", block: "點區塊看建案", project: "點標籤看建案" };
+
 export default function MapExplorer({ projects, scopeKey, city, district, region, districtCenters, initialCamera, onCameraChange, selectedId, preview, onSelect, onClosePreview, onGeography, onOpenFilters, tools, pois, visibleAmenityCategories }: Props) {
   const [viewport, setViewport] = useState<MapViewport | null>(null);
+  const mapAreas = useMapAreas();
   const [clusterIds, setClusterIds] = useState<string[] | null>(null);
+  const [clusterName, setClusterName] = useState<string>();
   const [pendingLocations, setPendingLocations] = useState(() => projects.length > 0 && !projects.some(located));
   const [expanded, setExpanded] = useState(() => Boolean(selectedId));
   const [resetSequence, setResetSequence] = useState(0);
   const [focusRequest, setFocusRequest] = useState<{ id: string; sequence: number; zoomIn?: boolean } | null>(null);
   const [limit, setLimit] = useState(30);
   const listRef = useRef<HTMLDivElement>(null);
+  // 換地區或篩選條件時只重設清單，地圖沿用同一張：重新建立會閃一下，Google 也會多算一次用量
+  const [currentScope, setCurrentScope] = useState(scopeKey);
+  if (currentScope !== scopeKey) {
+    setCurrentScope(scopeKey); setViewport(null); setClusterIds(null); setFocusRequest(null); setLimit(30);
+    setPendingLocations(projects.length > 0 && !projects.some(located)); setExpanded(Boolean(selectedId));
+  }
   const mapProjects = projects.filter(located);
   const unlocated = projects.filter((p) => !located(p));
   const visibleIds = new Set(viewport?.ids ?? mapProjects.map((p) => p.id));
@@ -54,7 +66,7 @@ export default function MapExplorer({ projects, scopeKey, city, district, region
   for (const area of areaCounts.values()) cityTotals.set(area.city, (cityTotals.get(area.city) ?? 0) + area.total);
   const areas = [...areaCounts.values()].sort((a, b) => browseCities ? b.total - a.total : (cityTotals.get(b.city)! - cityTotals.get(a.city)!) || a.city.localeCompare(b.city, "zh-TW") || b.total - a.total);
   const groupByCity = browseDistricts && city === "全部";
-  const title = pendingLocations ? "位置未確認的建案" : clusterIds ? `附近 ${results.length} 個建案` : browseCities ? "選一個縣市" : browseDistricts ? "選一個行政區" : "地圖上的建案";
+  const title = pendingLocations ? "位置未確認的建案" : clusterIds ? `${clusterName ?? "附近"} ${results.length} 個建案` : browseCities ? "選一個縣市" : browseDistricts ? "選一個行政區" : "地圖上的建案";
 
   function select(id: string, fromList = false) {
     setExpanded(true);
@@ -88,13 +100,17 @@ export default function MapExplorer({ projects, scopeKey, city, district, region
           </div>
         </aside>
         <section className="map-stage" aria-label="建案位置地圖">
-          <InteractiveMap projects={projects} activeId={selectedId || ""} districtCenters={districtCenters} scopeKey={scopeKey} initialCamera={initialCamera} resetSequence={resetSequence} focusRequest={focusRequest} pois={pois} visibleAmenityCategories={visibleAmenityCategories}
+          <InteractiveMap projects={projects} activeId={selectedId || ""} districtCenters={districtCenters} areas={mapAreas} scopeKey={scopeKey} initialCamera={initialCamera} resetSequence={resetSequence} focusRequest={focusRequest} pois={pois} visibleAmenityCategories={visibleAmenityCategories}
             onSelect={(id) => select(id)} onCitySelect={(nextCity) => onGeography(nextCity, "全部")} onDistrictSelect={onGeography}
-            onClusterSelect={(ids) => { onClosePreview(); setPendingLocations(false); setClusterIds(ids); setLimit(30); setExpanded(true); listRef.current?.scrollTo({ top: 0 }); }}
+            onClusterSelect={(ids, name) => { onClosePreview(); setPendingLocations(false); setClusterIds(ids); setClusterName(name); setLimit(30); setExpanded(true); listRef.current?.scrollTo({ top: 0 }); }}
             onUserNavigate={() => { setClusterIds(null); setLimit(30); }}
             onViewportChange={(next) => { onCameraChange(next.camera); setViewport(next); }} />
           {tools}
-          <div className="map-scale-note">{viewport?.tier === "area" ? "選擇縣市" : viewport?.tier === "district" ? "選擇行政區" : "歷史成交價（萬／坪）"}</div>
+          <div className="map-price-legend">
+            <p><b>歷史成交價（萬／坪）</b>{viewport && <span>{levelHint[viewport.level]}</span>}</p>
+            {mapAreas && <ol aria-label="顏色對照，越深越貴">{PRICE_STEPS.map((step, index) => <li key={step.color}><i style={{ background: step.color }} />{index === 0 ? `＜${step.below}` : `${PRICE_STEPS[index - 1].below}${step.below === Infinity ? "＋" : `–${step.below}`}`}</li>)}</ol>}
+            {mapAreas && <small>淡色：不到 {MIN_SAMPLE} 案，僅供參考</small>}
+          </div>
         </section>
       </div>
     </section>

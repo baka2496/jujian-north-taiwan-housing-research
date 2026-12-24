@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { blockRings, borderDistance } from "../app/map-blocks.ts";
 import { stableHash } from "./data-utils.mjs";
 
 // 2026-12：原本整份資料（18 MB）都塞進首頁程式，手機要先下載完才能用。
@@ -19,6 +20,18 @@ const walkOnly = (poi) => poi ? { name: poi.name, routes: { walking: poi.routes?
 const coordinate = (value) => Math.round(value * 1e6) / 1e6;
 const shardOf = (id) => parseInt(stableHash(id, 8), 16) % SHARD_COUNT;
 
+// 地圖區塊：有定位的建案對到所屬區塊。定位是道路參考點，少數會落在隔壁行政區，一律以官方申報的行政區為準，取最近的區塊
+const mapBlocks = JSON.parse(await readFile(path.join(root, "data", "map-blocks.json"), "utf8"));
+const ringsOf = blockRings(mapBlocks);
+const blocksByDistrict = Map.groupBy(mapBlocks.block.map((block, index) => ({ index, key: `${block.city}::${block.district}`, rings: ringsOf(block) })), (block) => block.key);
+const blockOf = (project, location) => {
+  const candidates = blocksByDistrict.get(`${project.city}::${project.district}`);
+  if (!candidates) throw new Error(`${project.city}${project.district} 沒有地圖區塊，請跑 npm run data:blocks`);
+  if (location.method === "region-center" || location.method === "catalogue-fallback") return null;
+  const distance = ({ rings }) => borderDistance(rings, location.longitude * mapBlocks.scale, location.latitude * mapBlocks.scale);
+  return candidates.map((block) => ({ index: block.index, distance: distance(block) })).reduce((best, next) => (next.distance > best.distance ? next : best)).index;
+};
+
 const shards = Array.from({ length: SHARD_COUNT }, () => ({}));
 const list = [];
 for (const project of dataset.projects) {
@@ -33,7 +46,7 @@ for (const project of dataset.projects) {
     firstRegistrationDate: project.firstRegistrationDate, price: project.price,
     priceEvidence: { status: project.priceEvidence.status, statusLabel: project.priceEvidence.statusLabel, sourceUrl: project.priceEvidence.sourceUrl },
     parking: project.parking ?? null, building: project.building ?? null, housePrice: project.housePrice ?? null,
-    commute: commute.minutes[project.id] ?? null,
+    commute: commute.minutes[project.id] ?? null, block: blockOf(project, location),
     amenity: {
       score: amenity.score, scoreReliability: amenity.scoreReliability,
       location: {
@@ -70,7 +83,7 @@ const index = {
   projects: list,
 };
 // 內容有變網址就變，瀏覽器不會拿到舊的細節檔
-index.version = stableHash(JSON.stringify([dataset.generatedAt, shards, amenities.pois]), 12);
+index.version = stableHash(JSON.stringify([dataset.generatedAt, shards, amenities.pois, mapBlocks]), 12);
 
 await mkdir(generatedDirectory, { recursive: true });
 await mkdir(detailDirectory, { recursive: true });
@@ -82,5 +95,9 @@ const writeModule = (name, value) => Promise.all([
 await writeModule("index", index);
 await writeModule("names", Object.fromEntries(dataset.projects.map((project) => [project.id, [project.name, project.city, project.district]])));
 await writeFile(path.join(root, "public", "data", "pois.json"), JSON.stringify(amenities.pois));
+// 畫面不需要來源說明與里名清單
+const { scale, arcs, ...levels } = mapBlocks;
+const shapes = Object.fromEntries(["city", "district", "block"].map((level) => [level, levels[level].map(({ city, district, name, villages, rings, label, radius }) => ({ city, district, name, villageCount: villages?.length, rings, label, radius }))]));
+await writeFile(path.join(root, "public", "data", "map-blocks.json"), JSON.stringify({ scale, arcs, ...shapes }));
 await Promise.all(shards.map((shard, number) => writeFile(path.join(detailDirectory, `${number}.json`), JSON.stringify(shard))));
 console.log(`首頁資料 ${(JSON.stringify(index).length / 1024 / 1024).toFixed(1)} MB（${list.length} 案），細節拆成 ${SHARD_COUNT} 個檔`);
