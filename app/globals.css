@@ -1194,7 +1194,7 @@ html, body { background:var(--ui-bg); color:var(--ui-text); font-family:var(--ui
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible { outline:3px solid rgba(5,150,105,.28); outline-offset:2px; }
 
 /* 頂部列：毛玻璃白底、膠囊分頁 */
-.site-header { background:rgba(255,255,255,.82); backdrop-filter:saturate(1.6) blur(14px); -webkit-backdrop-filter:saturate(1.6) blur(14px); border-bottom:1px solid rgba(15,23,42,.06); }
+.site-header { background:rgba(255,255,255,.82); backdrop-filter:saturate(1.6) blur(14px); border-bottom:1px solid rgba(15,23,42,.06); }
 .site-brand > span { border-radius:11px; background:linear-gradient(135deg,#0f172a,#1e3a35); font-family:var(--ui-font); font-size:18px; box-shadow:0 4px 12px rgba(15,23,42,.18); }
 .site-brand strong { font-size:18px; font-weight:800; letter-spacing:.06em; }
 .site-brand small { letter-spacing:.02em; }

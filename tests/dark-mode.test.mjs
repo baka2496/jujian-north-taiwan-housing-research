@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
 import postcss from "postcss";
@@ -89,6 +89,15 @@ test("the map keeps its original colours in dark mode", async () => {
     assert.doesNotMatch(css, /filter:[^;}]*(?:invert|grayscale)/);
     assert.doesNotMatch(css, /data-theme="dark"\][^{]*(?:leaflet|map-canvas|map-tiles|gm-style)/);
   }
+});
+
+// 兩種寫法都寫時，打包工具會刪掉標準的那個，Chrome 就沒有模糊效果，頂部列會透出後面的字
+test("the sticky header blurs what scrolls behind it in every browser", async () => {
+  for (const path of STYLES) assert.doesNotMatch(await read(path), /-webkit-backdrop-filter/);
+  const files = (await readdir(new URL("../dist/client/assets/", import.meta.url))).filter((name) => name.endsWith(".css"));
+  const css = (await Promise.all(files.map((name) => read(`dist/client/assets/${name}`)))).join("");
+  const header = css.match(/\.site-header\{[^}]*backdrop-filter[^}]*\}/)?.[0] ?? "";
+  assert.match(header, /[;{]backdrop-filter:[^;}]*blur/);
 });
 
 function runThemeScript({ saved = null, systemDark = false, blocked = false }) {
