@@ -128,6 +128,10 @@ test("prices also keep clear of project tags, buttons and the legend", async () 
   const map = await read("app/InteractiveMap.tsx");
   assert.ok(map.indexOf("groupMapLabels(points") < map.indexOf("placeAreaLabels(labels, blocked)"), "要先放建案標籤，房價才知道要避開哪裡");
   assert.match(map, /\.concat\(pins\.map\(/);
+  // 手機上滑鼠說明會蓋住建案標籤，所以不顯示；點開區塊後房價改寫在清單標題下
+  assert.match(await read("app/globals.css"), /@media\(max-width:760px\) \{[^@]*\.map-area-info \{ display:none; \}/);
+  assert.match(map, /onClusterSelect\?\.\(inside\.map\(\(p\) => p\.id\), area\.name, areaText\(area\)\)/);
+  assert.match(await read("app/MapExplorer.tsx"), /歷史成交 \$\{cluster\.summary\}/);
   for (const part of [".map-price-legend", ".map-tools-control > summary", ".leaflet-control-attribution", ".gm-style-cc"]) assert.ok(map.includes(part), part);
   assert.match(await read("app/globals.css"), /\.map-explorer-body\.results-expanded \.map-price-legend \{ display:none; \}/);
 });

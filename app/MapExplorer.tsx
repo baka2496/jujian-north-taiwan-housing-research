@@ -32,7 +32,7 @@ export default function MapExplorer({ projects, scopeKey, city, district, region
   const [viewport, setViewport] = useState<MapViewport | null>(null);
   const mapAreas = useMapAreas();
   const [clusterIds, setClusterIds] = useState<string[] | null>(null);
-  const [clusterName, setClusterName] = useState<string>();
+  const [cluster, setCluster] = useState<{ name?: string; summary?: string }>({});
   const [pendingLocations, setPendingLocations] = useState(() => projects.length > 0 && !projects.some(located));
   const [expanded, setExpanded] = useState(() => Boolean(selectedId));
   const [resetSequence, setResetSequence] = useState(0);
@@ -66,7 +66,7 @@ export default function MapExplorer({ projects, scopeKey, city, district, region
   for (const area of areaCounts.values()) cityTotals.set(area.city, (cityTotals.get(area.city) ?? 0) + area.total);
   const areas = [...areaCounts.values()].sort((a, b) => browseCities ? b.total - a.total : (cityTotals.get(b.city)! - cityTotals.get(a.city)!) || a.city.localeCompare(b.city, "zh-TW") || b.total - a.total);
   const groupByCity = browseDistricts && city === "全部";
-  const title = pendingLocations ? "位置未確認的建案" : clusterIds ? `${clusterName ?? "附近"} ${results.length} 個建案` : browseCities ? "選一個縣市" : browseDistricts ? "選一個行政區" : "地圖上的建案";
+  const title = pendingLocations ? "位置未確認的建案" : clusterIds ? `${cluster.name ?? "附近"} ${results.length} 個建案` : browseCities ? "選一個縣市" : browseDistricts ? "選一個行政區" : "地圖上的建案";
 
   function select(id: string, fromList = false) {
     setExpanded(true);
@@ -88,7 +88,7 @@ export default function MapExplorer({ projects, scopeKey, city, district, region
           <button className="map-results-toggle" aria-expanded={expanded} aria-controls="map-results-content" onClick={() => setExpanded(!expanded)}><span>{selectedId ? projects.find((p) => p.id === selectedId)?.name : title}{!selectedId && !clusterIds && !browseCities && !browseDistricts && <b>{results.length} 案</b>}</span><span>{expanded ? "收合 ⌄" : "展開 ⌃"}</span></button>
           <div className="map-results-content" id="map-results-content" ref={listRef}>
             {selectedId && preview ? <div className="map-selected-result"><button className="map-results-back" onClick={onClosePreview}>← 返回地圖清單</button>{preview}</div> : <>
-              <header className="map-results-heading"><h1>{title}</h1><p>{browseCities || browseDistricts ? `共 ${projects.length.toLocaleString("zh-TW")} 個歷史建案（不是在售物件）` : pendingLocations ? "查不到位置，所以不在地圖上，資料仍可查看。" : "移動地圖，清單會跟著變。"}</p></header>
+              <header className="map-results-heading"><h1>{title}</h1><p>{browseCities || browseDistricts ? `共 ${projects.length.toLocaleString("zh-TW")} 個歷史建案（不是在售物件）` : pendingLocations ? "查不到位置，所以不在地圖上，資料仍可查看。" : clusterIds && cluster.summary ? `歷史成交 ${cluster.summary}` : "移動地圖，清單會跟著變。"}</p></header>
               {!browseCities && !browseDistricts && <div className="map-result-tabs" aria-label="建案位置分類"><button aria-pressed={!pendingLocations} onClick={() => showResults(false)}>在地圖上 <b>{mapProjects.length}</b></button><button aria-pressed={pendingLocations} onClick={() => showResults(true)}>位置未確認 <b>{unlocated.length}</b></button></div>}
               {clusterIds && <button className="map-results-back" onClick={() => { setClusterIds(null); setLimit(30); }}>← 返回地圖範圍清單</button>}
               {(browseCities || browseDistricts) ? <div className="map-area-list">{areas.map((area, index) => <div key={`${area.city}:${browseCities ? "" : area.district}`}>{groupByCity && area.city !== areas[index - 1]?.city && <h2 className="map-area-group">{area.city}</h2>}<button onClick={() => { setExpanded(false); onGeography(area.city, browseCities ? "全部" : area.district); }}><span>{browseCities ? area.city : area.district}</span><span className="map-area-counts">{area.total.toLocaleString("zh-TW")} 案 ›</span></button></div>)}</div> : <>
@@ -102,7 +102,7 @@ export default function MapExplorer({ projects, scopeKey, city, district, region
         <section className="map-stage" aria-label="建案位置地圖">
           <InteractiveMap projects={projects} activeId={selectedId || ""} districtCenters={districtCenters} areas={mapAreas} scopeKey={scopeKey} initialCamera={initialCamera} resetSequence={resetSequence} focusRequest={focusRequest} pois={pois} visibleAmenityCategories={visibleAmenityCategories}
             onSelect={(id) => select(id)} onCitySelect={(nextCity) => onGeography(nextCity, "全部")} onDistrictSelect={onGeography}
-            onClusterSelect={(ids, name) => { onClosePreview(); setPendingLocations(false); setClusterIds(ids); setClusterName(name); setLimit(30); setExpanded(true); listRef.current?.scrollTo({ top: 0 }); }}
+            onClusterSelect={(ids, name, summary) => { onClosePreview(); setPendingLocations(false); setClusterIds(ids); setCluster({ name, summary }); setLimit(30); setExpanded(true); listRef.current?.scrollTo({ top: 0 }); }}
             onUserNavigate={() => { setClusterIds(null); setLimit(30); }}
             onViewportChange={(next) => { onCameraChange(next.camera); setViewport(next); }} />
           {tools}

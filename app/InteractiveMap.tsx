@@ -24,7 +24,7 @@ type Props = {
   projects: MapProject[]; activeId: string;
   onSelect?: (id: string) => void;
   /** name 是區塊名稱；點「N 案 ＋」群組時沒有名稱 */
-  onClusterSelect?: (ids: string[], name?: string) => void;
+  onClusterSelect?: (ids: string[], name?: string, summary?: string) => void;
   onViewportChange?: (viewport: MapViewport) => void;
   onUserNavigate?: () => void;
   onCitySelect?: (city: string) => void;
@@ -172,7 +172,7 @@ export default function InteractiveMap({
         } };
         open.fit();
         openRef.current = open;
-        callbacksRef.current.onClusterSelect?.(inside.map((p) => p.id), area.name);
+        callbacksRef.current.onClusterSelect?.(inside.map((p) => p.id), area.name, areaText(area));
         renderRef.current?.();
       };
       const hover = (area: MapAreaInfo) => (inside: boolean) => setHovered((current) => (inside ? area : current?.key === area.key ? null : current));

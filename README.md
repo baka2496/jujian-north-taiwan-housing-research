@@ -15,7 +15,7 @@
 
 | 依預算與條件找房（即時估算總價＋路口定位標示） | 北台灣互動地圖與行政區／生活圈總覽 |
 | :---: | :---: |
-| ![居鑑條件篩選畫面](docs/preview-home.png) | ![居鑑地圖總覽畫面](docs/preview-map.png) |
+| ![居鑑條件篩選畫面](docs/preview-home.png) | ![居鑑地圖區塊房價畫面](docs/preview-map.png) |
 
 ## 這個平台解決什麼看房痛點？
 
