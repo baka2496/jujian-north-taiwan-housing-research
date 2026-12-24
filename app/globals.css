@@ -1375,4 +1375,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .drawer-content .quality-events .original-source-copy > p { padding:0 12px 10px; }
 .drawer-content .quality-empty-note { padding:10px 12px; }
 .drawer-content .quality-review-details > div { margin-top:0; padding:0 12px 12px; }
-.drawer-content .quality-method-note { margin-top:10px; }
+/* 街景是 Google 的淺色頁面；不指定的話，深色模式載入途中瀏覽器會先鋪一塊白底 */
+.project-visual iframe { color-scheme:light; }
