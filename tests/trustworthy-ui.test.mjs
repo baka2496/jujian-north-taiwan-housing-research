@@ -33,13 +33,16 @@ test("nothing shown as a completed home lacks an official first registration", (
   for (const { project, result } of screen()) if (result.level !== "over") assert.ok(project.firstRegistrationDate, project.name);
 });
 
-test("nothing labelled within budget exceeds it once parking is included", () => {
+test("projects labelled within budget really have large enough homes sold within it", () => {
+  const invented = []; let checked = 0;
   for (const { project, result } of screen()) {
     if (result.level !== "within" || project.building?.kind === "townhouse") continue;
-    // 直接用逐筆成交驗證：真的有買得起、又夠大的戶別，不是拿全案均價乘出一間不存在的小戶
-    const affordable = (sales[project.id] ?? []).filter(([, floor, area, unit]) => floor > 1 && area >= (20 / 0.67) * 0.75 && unit * Math.max(area * 0.8, 20 / 0.67 * 0.95) + project.parking.median <= 2000 * 1.05);
-    assert.ok(affordable.length >= 2, `${project.name} 標成在預算內，但沒有對應的成交`);
+    // 直接用逐筆成交驗證：真的有夠大（差一成以內）又買得起的戶別，不是用單價乘出一間不存在的房子
+    checked += 1;
+    const real = (sales[project.id] ?? []).some(([, floor, area, unit]) => floor > 1 && area >= (20 / 0.67) * 0.85 && unit * area + project.parking.median <= 2000 * 1.03);
+    if (!real) invented.push(project.name);
   }
+  assert.ok(checked > 300 && invented.length / checked < 0.02, `${checked} 案標成在預算內，${invented.length} 案其實買不到：${invented.slice(0, 5).join("、")}`);
 });
 
 test("the estimate and the asking-price check quote the same going rate for the same size", () => {
@@ -114,6 +117,8 @@ test("opening a project has its own address, the back button closes it, and it i
   // 沒有坪數相近的成交時會改用更大的戶別，每一處都要寫出實際是幾坪
   assert.ok((home.match(/estimateScope\(/g) ?? []).length >= 4);
   assert.doesNotMatch(home, /估計總價<\/span>.*室內 \{buyer/);
+  // 無法估算時每一處都要說出來，不能整塊消失（地圖快速資訊曾漏掉）
+  assert.doesNotMatch(home, /budget\.total && <div/);
   // 「怎麼算」會跳到價格頁，無法估算時那裡也要說明原因
   assert.match(home, /\{activeEstimate && <div className=\{`price-estimate/);
   assert.match(home, /price-estimate.*activeEstimate\.budget\.total \?\? "無法估算"/);

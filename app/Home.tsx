@@ -766,7 +766,7 @@ export default function Home() {
                   <div><span>歷史成交價格</span><strong>{priceText(active)}</strong><small>{priceComparison(active)}</small></div>
                   <div className={activeDefectEvents.length || activeQualityAttention ? "attention" : active.quality.status === "reviewed" ? "clear" : "missing"}><span>有沒有問題</span><strong>{activeQualityHeadline}</strong></div>
                   <div className={activeAmenityScore === null ? "missing" : "clear"}><span>附近方便嗎</span><strong>{activeAmenityScore === null ? "資料待補" : `${activeAmenityScore} 分`}</strong>{activeAmenityScore !== null && <small>{amenityReliabilityText(active)} · 距離＋數量</small>}</div>
-                  {estimateFor(active)?.budget.total && <div><span>估計總價</span><strong>{estimateFor(active)!.budget.total}</strong><small>{estimateScope(estimateFor(active)!)}</small></div>}
+                  {activeEstimate && <div><span>估計總價</span><strong>{activeEstimate.budget.total ?? "無法估算"}</strong><small>{activeEstimate.budget.total ? estimateScope(activeEstimate) : activeEstimate.budget.short}</small></div>}
                 </div>
                 <footer>
                   <button type="button" className="map-preview-primary" onClick={() => { setDetailOpen(true); }}>查看建案</button>

@@ -43,7 +43,7 @@ function verdict(difference: number, base: number, aboveRecord: boolean, referen
   return { level: difference < 0 ? 'lower' : aboveRecord ? 'record' : 'higher', headline: text, short: `開價${text}` };
 }
 
-/** lowest 是同一段期間、同樣條件裡最低的每坪單價，不限最近 10 筆 */
+/** lowest 是同樣條件裡最低的每坪單價：近一年滿 3 筆就看整年；不滿就只看最近 10 筆，不拿多年前的早鳥價當現在的低價 */
 export type Comparables = { records: SaleRecord[]; sameFloor: boolean; sameArea: boolean; lowest: number };
 /**
  * 找出能拿來比的成交，依序放寬：樓層與坪數都相近 → 只有樓層相近 → 只有坪數相近 → 其餘成交；都不到 3 筆回傳 null。
@@ -63,9 +63,9 @@ export function comparableSales(sales: SaleRecord[], floor: number | null, area:
   const step = steps.find(({ records }) => records.length >= MIN_PRICE_SAMPLES);
   if (!step) return null;
   const recent = step.records.filter(([date]) => daysBetween(date!, today) <= STALE_DAYS);
-  const period = recent.length >= MIN_PRICE_SAMPLES ? recent : step.records;
-  const records = [...period].sort((x, y) => x[0]!.localeCompare(y[0]!)).slice(-MAX_COMPARABLES);
-  return { ...step, records, lowest: Math.min(...period.map(record => record[3])) };
+  const enough = recent.length >= MIN_PRICE_SAMPLES;
+  const records = [...(enough ? recent : step.records)].sort((x, y) => x[0]!.localeCompare(y[0]!)).slice(-MAX_COMPARABLES);
+  return { ...step, records, lowest: Math.min(...(enough ? recent : records).map(record => record[3])) };
 }
 
 /**

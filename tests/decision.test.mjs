@@ -128,7 +128,7 @@ test('the estimate uses sales of a similar size instead of the whole-project med
   const { budget } = prescreenCandidate({ ...needs, indoor: 18.76 }, withSales(sales), '2026-12-25'); // 權狀 28 坪 × 80 萬
   assert.equal(budget.total, '2,240 萬起');
   // 坪數已經固定，接近上限時不能再說「可能只剩小戶」
-  const tight = prescreenCandidate({ ...needs, indoor: 18.76, budget: 2300 }, withSales([...sales, saleOf(7, 4, 28, 86), saleOf(8, 9, 28, 86)]), '2026-12-25').budget;
+  const tight = prescreenCandidate({ ...needs, indoor: 18.76, budget: 2300 }, withSales([...sales, saleOf(7, 4, 28, 86), saleOf(8, 9, 28, 86), saleOf(9, 6, 28, 86)]), '2026-12-25').budget;
   assert.equal(tight.level, 'tight');
   assert.doesNotMatch(tight.detail, /小戶/);
   assert.equal(budget.level, 'over'); // 用全案 70.5 萬會算成 1,974 萬，誤標成在預算內
@@ -148,12 +148,36 @@ test('a project that only sells smaller homes is flagged instead of given an inv
   const result = prescreenCandidate({ ...needs, indoor: 35 }, withSales([1, 2, 3].map(month => saleOf(month, 8, 24, 60))), '2026-12-25');
   assert.equal(result.budget.total, undefined);
   assert.deepEqual([result.level, result.badge], ['unknown', '坪數可能太小']); // 不隱藏：成交紀錄沒有，不代表一定沒有
-  assert.match(result.budget.detail, /成交滿 3 筆的戶別，最大約權狀 24 坪（室內約 16 坪/);
+  assert.match(result.budget.detail, /成交較多的大戶別約權狀 24 坪（室內約 16 坪/);
   // 有 1–2 筆夠大的成交時，不能說本案的戶別都比較小
   const fewLarge = withSales([...[1, 2, 3].map(month => saleOf(month, 8, 24, 60)), saleOf(4, 8, 55, 58)]);
   const few = prescreenCandidate({ ...needs, indoor: 35 }, fewLarge, '2026-12-25').budget.detail;
   assert.match(few, /室內 35 坪以上的成交太少/);
   assert.doesNotMatch(few, /比你要的/);
+});
+// 以下三個是 Neon 審查找到、用真實成交證實的漏洞
+test('a home up to a fifth larger or smaller is not priced as if it were the wanted size', () => {
+  const only = (area, unit) => withSales([1, 2, 3].map(month => saleOf(month, 8, area, unit)));
+  // 要室內 20 坪（權狀 29.9 坪），只賣權狀 36 坪：總價要用 36 坪算
+  const larger = prescreenCandidate(needs, only(36, 60), '2026-12-25').budget;
+  assert.deepEqual([larger.total, larger.level, larger.size], ['2,160 萬起', 'over', '最接近的戶別約室內 24 坪']);
+  // 要室內 21 坪（權狀 31.3 坪），只賣權狀 24.5 坪：不能算出一間不存在的 21 坪
+  const smaller = prescreenCandidate({ ...needs, indoor: 21 }, only(24.5, 60), '2026-12-25');
+  assert.deepEqual([smaller.budget.total, smaller.badge, smaller.budget.short], [undefined, '坪數可能太小', '坪數可能太小']);
+  // 差一成以內照樣算坪數相近
+  assert.match(prescreenCandidate(needs, only(31, 60), '2026-12-25').budget.source, /坪數相近/);
+});
+test('years-old early prices are not shown as the current low price', () => {
+  const early = Array.from({ length: 12 }, (_, index) => [`2020-${String(index + 1).padStart(2, '0')}-01`, 8, 30, 40]);
+  const later = Array.from({ length: 10 }, (_, index) => [`2025-${String(index % 9 + 1).padStart(2, '0')}-01`, 8, 30, 80]);
+  const { budget } = prescreenCandidate({ ...needs, budget: 1500 }, withSales([...early, ...later]), '2026-12-25');
+  assert.equal(budget.level, 'over'); // 用 2020 年的 40 萬會說成 1,190 萬起、接近上限
+  assert.equal(budget.total, '2,390 萬起');
+});
+test('sizes beyond the table never borrow a smaller home', () => {
+  const huge = withSales([1, 2, 3].map(month => saleOf(month, 8, 250, 100)));
+  assert.equal(prescreenCandidate({ ...needs, indoor: 900, budget: 99999 }, huge, '2026-12-25').budget.total, undefined);
+  assert.equal(prescreenCandidate({ ...needs, indoor: 170, budget: 99999 }, huge, '2026-12-25').budget.total, '約 25,370 萬');
 });
 test('ground floors, old prices and thin samples do not set the estimate', () => {
   const shops = [1, 2, 3, 4].map(month => saleOf(month, 1, 30, 120));

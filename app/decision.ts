@@ -2,12 +2,14 @@ export type Needs = { budget: number; indoor: number; maxAge: number; elevator: 
 export type Visit = { unit?: string; asking?: string; area?: string; parkingPrice?: string; floor?: string; indoor?: string; completed?: string; elevator?: string; minutesA?: string; minutesB?: string; destinationA?: string; destinationB?: string; availability?: string; source?: string; date?: string; notes?: string; checked?: string[]; decision?: string };
 export type Check = { key: string; label: string; state: 'pass' | 'fail' | 'unknown'; detail: string };
 type Amount = { median: number; low: number; count: number };
-/** 一種坪數的行情：坪數格、這批成交的權狀坪數、每坪中位數、每坪最低、筆數（由 scripts/size-prices.mjs 產生，由小到大） */
+/** 一種坪數的行情：坪數格、這批成交裡夠大的戶別最小幾坪（權狀）、每坪中位數、每坪最低、筆數（由 scripts/size-prices.mjs 產生，由小到大） */
 export type SizePrice = [step: number, area: number, median: number, low: number, count: number];
 // 坪數分格：5 坪起，每格大一成，約到 300 坪。回測過，分格和直接用精確坪數的誤差一樣。
 export const SIZE_BASE = 5;
 export const SIZE_RATIO = 1.1;
 export const SIZE_STEPS = 44;
+/** 差一成以內才算「夠大」或「坪數相近」；單價可以參考差兩成的成交，總價不行，會算出一間不存在的房子 */
+export const SIZE_TOLERANCE = 0.1;
 export type ProjectFacts = {
   sizePrices?: SizePrice[] | null;
   price?: { median: number; low: number; count: number } | null;
@@ -53,8 +55,8 @@ const indoorOf = (registeredArea: number) => Math.round(registeredArea * (1 - AS
  * 使用者要的是「室內至少幾坪」：只賣大戶的建案要用實際買得到的坪數算，不能算出一間不存在的便宜小戶；
  * 夠大的戶別成交不到 3 筆時不硬算，寫明坪數可能太小（可能真的只有小戶，也可能只是大戶成交還很少）。
  */
-function estimateTotal(needs: Needs, project: ProjectFacts): Estimate | { missing: string; gap?: string } {
-  const noSales = { missing: '成交樣本不足，無法估算總價' };
+function estimateTotal(needs: Needs, project: ProjectFacts): Estimate | { missing: string; gap: string } {
+  const noSales = { missing: '成交樣本不足，無法估算總價', gap: '成交樣本不足' };
   if (project.building?.kind === 'townhouse') {
     const house = project.housePrice;
     if (!house || house.count < MIN_PRICE_SAMPLES) return noSales;
@@ -63,17 +65,18 @@ function estimateTotal(needs: Needs, project: ProjectFacts): Estimate | { missin
   const sizes = project.sizePrices ?? [];
   if (!sizes.length) return noSales;
   const wanted = needs.indoor / (1 - ASSUMED_PUBLIC_RATIO);
-  const step = Math.round(Math.log(wanted / SIZE_BASE) / Math.log(SIZE_RATIO));
-  const match = sizes.find(size => size[0] >= step);
+  const step = Math.min(SIZE_STEPS - 1, Math.round(Math.log(wanted / SIZE_BASE) / Math.log(SIZE_RATIO)));
+  // 分格本身最多差 5%，所以夠不夠大要多留一點，超過分格上限的坪數也不會拿較小的戶別充數
+  const match = sizes.find(size => size[0] >= step && size[1] >= wanted * (1 - SIZE_TOLERANCE) * 0.95);
   const ratio = `假設公設比 ${Math.round(ASSUMED_PUBLIC_RATIO * 100)}%`;
   if (!match) {
     const largest = sizes[sizes.length - 1][1];
-    return { missing: `本案成交滿 ${MIN_PRICE_SAMPLES} 筆的戶別，最大約權狀 ${one(largest)} 坪（室內約 ${indoorOf(largest)} 坪，${ratio}）；室內 ${needs.indoor} 坪以上的成交太少，無法估算總價`, gap: TOO_SMALL };
+    return { missing: `本案成交較多的大戶別約權狀 ${one(largest)} 坪（室內約 ${indoorOf(largest)} 坪，${ratio}）；室內 ${needs.indoor} 坪以上的成交太少，無法估算總價`, gap: TOO_SMALL };
   }
-  const [matchedStep, actual, unit, lowUnit, count] = match;
-  const similar = matchedStep === step;
-  // 沒有坪數相近的成交時，用實際成交的坪數，總價才是真的買得到的價格
-  const area = similar ? wanted : Math.max(actual, wanted);
+  const [, actual, unit, lowUnit, count] = match;
+  // 最小的夠大戶別也明顯比較大時，用它的實際坪數，總價才是真的買得到的價格
+  const similar = actual <= wanted * (1 + SIZE_TOLERANCE);
+  const area = similar ? wanted : actual;
   const size = similar ? `室內 ${needs.indoor} 坪` : `最接近的戶別約室內 ${indoorOf(area)} 坪`;
   const basis = similar
     ? `室內 ${needs.indoor} 坪約等於權狀 ${one(area)} 坪（${ratio}），用坪數相近的最近 ${count} 筆成交估算，中位數每坪 ${one(unit)} 萬`
@@ -101,8 +104,8 @@ export function prescreenCandidate(needs: Needs, project: ProjectFacts, today: s
   } else {
     const estimate = estimateTotal(needs, project);
     if ('missing' in estimate) {
-      budget = { level: 'unknown', detail: estimate.missing, short: '' };
-      if (estimate.gap) gaps.push(estimate.gap);
+      budget = { level: 'unknown', detail: estimate.missing, short: estimate.gap };
+      if (estimate.gap === TOO_SMALL) gaps.push(TOO_SMALL);
     } else {
       const { low, median, note, basis, source, size } = estimate;
       const limit = `你的 ${exact(needs.budget)} 萬上限`;
