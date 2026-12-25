@@ -83,6 +83,7 @@ const allSales = Object.values(sales.projects).flat();
 fail(allSales.filter((record) => record[1] !== null).length >= allSales.length * 0.95, "超過二十分之一的成交讀不出樓層，官方欄位可能改了寫法");
 
 fail(allSales.filter((record) => record[2] > 0).length >= allSales.length * 0.95, "超過二十分之一的成交讀不出坪數，官方欄位可能改了名稱");
+fail(allSales.every((record) => record[2] === null || record[2] > 0), "逐筆成交的坪數只能是正數，或 null（未確認）");
 fail(allSales.every((record) => /^\d{4}-\d{2}-\d{2}$/u.test(record[0] ?? "") && Number.isFinite(record[3]) && record[3] > 0), "逐筆成交有缺日期或單價不是正數的紀錄");
 
 const validAmount = (value) => value.median > 0 && value.low > 0 && value.low <= value.median && value.count > 0;

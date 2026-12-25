@@ -141,6 +141,12 @@ test('the visit record window stays centred on phones', async () => {
 const quote = { asking: '1980', area: '32', parkingPrice: '180' };
 const recent = [sale('2026-05-01', 7, 31, 52), sale('2026-06-01', 8, 32, 54), sale('2026-07-01', 9, 33, 56), sale('2026-08-01', 20, 32, 70), sale('2026-08-02', 2, 32, 40)];
 
+test('the sales table scrolls inside its own box on narrow phones', async () => {
+  const [css, component] = await Promise.all(['decision.css', 'AskingPrice.tsx'].map((name) => readFile(new URL(`../app/${name}`, import.meta.url), 'utf8')));
+  assert.match(css, /\.quote-sales div\{overflow-x:auto\}/); // 320px 手機上表格比外框寬 27px
+  assert.match(component, /<div><table>/);
+});
+
 test('a quote with a floor is compared with recent sales on nearby floors', () => {
   // 7、8、9 樓中位數 54 萬 × 32 坪 = 1,728 萬；開價扣車位 1,800 萬 → 貴 72 萬。20 樓和 2 樓不能算進來
   const result = checkQuote({ ...quote, floor: '8' }, apartment, today, recent);
