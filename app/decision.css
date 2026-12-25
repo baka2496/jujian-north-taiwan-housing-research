@@ -117,6 +117,8 @@
 .quote-sales th{font-weight:600;color:var(--ui-sub)}.quote-sales :is(th,td):first-child{padding-left:14px;text-align:left}.quote-sales :is(th,td):last-child{padding-right:14px}
 .quote-sales div+p{margin:0;padding:10px 14px;font-size:12px;line-height:1.7;color:var(--ui-sub)}
 .quote-hint{margin:10px 0 0;font-size:12px;line-height:1.7;color:var(--ui-sub)}
+/* 五欄的表格在 320px 的小手機上也要完整看得到，不必左右滑 */
+@media(max-width:360px){.change-sales :is(th,td){padding:8px 2px;font-size:12px}.change-sales :is(th,td):first-child{padding-left:8px}.change-sales :is(th,td):last-child{padding-right:8px}}
 /* 同樣的房子和以前比：便宜用綠色、貴用紅色，和開價比較同一套顏色 */
 .change-cheaper>strong,.change-text-cheaper{color:var(--ui-accent-ink)!important}.change-dearer>strong,.change-text-dearer{color:var(--ui-bad)!important}
 .change-empty{margin:0;font-size:14px;line-height:1.7;color:var(--ui-sub)}
