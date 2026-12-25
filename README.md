@@ -3,7 +3,7 @@
 ![Next.js](https://img.shields.io/badge/Next.js-React_%2B_TypeScript-000000?logo=nextdotjs&logoColor=white)
 ![Map](https://img.shields.io/badge/Map-Google_Maps_%2F_OpenStreetMap-396CB2)
 ![Cloudflare Workers](https://img.shields.io/badge/Deploy-Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)
-![Projects](https://img.shields.io/badge/收錄建案-北北桃竹_2%2C414_案-10B981)
+![Projects](https://img.shields.io/badge/收錄建案-北北桃竹_3%2C412_案-10B981)
 
 > **看房前先做功課：把內政部實價登錄、預售屋備查、區域餘屋供給、可追溯品質查核證據、周邊生活機能評分與自住持有稅費試算放在同一張互動地圖上跨區比較；查不到的資料一律標「資訊不足」，絕不把缺漏當作沒問題。**
 
@@ -21,7 +21,7 @@
 
 | 核心功能 | 實際怎麼幫助買房決策 |
 | --- | --- |
-| **北北桃竹 2,414 案跨區比較** | 涵蓋台北、新北、桃園、新竹市、新竹縣，並獨立拆分林口與機捷 A7 生活圈，最多可將 3 個建案跨頁並列比較。 |
+| **北北桃竹 3,412 案跨區比較** | 涵蓋台北、新北、桃園、新竹市、新竹縣，並獨立拆分林口與機捷 A7 生活圈，最多可將 3 個建案跨頁並列比較。 |
 | **官方實價登錄與區域供給** | 整合內政部實價登錄成交樣本與待售新成屋統計；明確區分樣本期間，並將區域餘屋與個案銷售率分開判讀。 |
 | **可追溯品質證據，不誤導評分** | 漏水瑕疵與定型化契約查核分開記錄並附原始來源連結；目前只完成 42 案、找到 7 筆契約查核，其餘標示尚未查核；**沒查到資料一律標「資訊不足」**，不硬壓成單一虛幻總分。 |
 | **路線時間生活機能＋持有成本試算** | 依實際路網評估周邊 10 類設施便利度，並估算自住常態支出（管理費、房屋稅與地價稅）。 |
@@ -175,7 +175,7 @@ tests/               Rendered-output and data-integrity tests
 
 ## Current Scope and Limitations
 
-- The catalogue contains 2,414 identifiable residential projects from the available official snapshot in 7 regions and 5 cities/counties; it is not a complete Northern Taiwan database.
+- The catalogue contains 3,412 identifiable residential projects from the available official snapshot in 7 regions and 5 cities/counties; it is not a complete Northern Taiwan database.
 - Some locations are approximate when an exact parcel or official address cannot be safely matched.
 - Amenity scores depend on available OpenStreetMap data and stored route results.
 - Quality evidence is limited to records that can be traced and responsibly attributed.
@@ -189,15 +189,15 @@ JuJian is a research and comparison tool. It does not replace a professional bui
 
 ### 已完成與資料範圍
 
-- 2,414 案：林口 98、A7 38、桃園其他 1,151、新北其他 641、新竹市 250、新竹縣 151、臺北市 85。原有人工證據完整保留。
-- 取消 12 案首批上限、20 戶最低門檻及最新備查日期限制；533 案為少於 20 戶的小型住宅，也能搜尋及比較。
+- 3,412 案：林口 101、A7 42、桃園其他 1,224、新北其他 701、新竹市 262、新竹縣 488、臺北市 594。原有人工證據完整保留。
+- 取消 12 案首批上限、20 戶最低門檻及最新備查日期限制；797 案為少於 20 戶的小型住宅，也能搜尋及比較。
 - 使用 2026-12-25 下載的官方 CSV，**不是即時的市場全集**。來源本身未提供發布日期時保留 null；匯入日期不能取代發布日期。來源檔雜湊記錄於更新報告 `sourceManifest`。
-- 全目錄有 2,020 案成交樣本，取自 110 年第 1 季到 115 年第 3 季的內政部成交檔，加上過去各期與本期（110 年第 2 季缺新竹市檔；林口另用新北市開放資料補內政部沒有的舊成交）。各案樣本期間不同，不可直接當作同期市場漲跌比較。
-- 原 42 案品質查核與 7 筆契約查核證據均保留；目前 1,636 案有個別道路／路口參考點，並都完成生活機能路線評估；其中 405 案對到官方路口等可信位置，1,231 案是道路概略位置，分數標為估算。未完成定位或機能評估者明確標為待補，不以缺資料判為無漏水或不便利。
-- 官方來源共 2,431 筆具名住宅候選，2,414 案收錄，78 筆身分歧義待核對；另有 8 筆既有建案在這次來源中找不到，保留於更新報告供人工處理，未自動刪除。
+- 全目錄有 2,852 案成交樣本，取自 110 年第 1 季到 115 年第 3 季的內政部成交檔，加上過去各期與本期（110 年第 2 季缺新竹市檔；林口另用新北市開放資料補內政部沒有的舊成交）。各案樣本期間不同，不可直接當作同期市場漲跌比較。
+- 原 42 案品質查核與 7 筆契約查核證據均保留；目前 2,237 案有個別道路／路口參考點，並都完成生活機能路線評估；其中 450 案對到官方路口等可信位置，1,787 案是道路概略位置，分數標為估算。未完成定位或機能評估者明確標為待補，不以缺資料判為無漏水或不便利。
+- 官方來源共 3,436 筆具名住宅候選，3,412 案收錄，84 筆身分歧義待核對；另有 7 筆既有建案在這次來源中找不到，保留於更新報告供人工處理，未自動刪除。
 - 列表每頁顯示 24 案，可切換任意頁；篩選條件改變回到第一頁，跨頁／跨區比較清單保留。這是顯示分頁，不是收錄上限。
 - 篩選提供縣市、分區、行政區及既有價格／品質／機能條件；切換篩選不清除跨區比較清單，最多 3 案。基準只取同縣市、同行政區、同分區已收錄建案，少於 3 個有價建案時不提供中位數比較。
-- 地圖只把 1,636 案 NLSC／Nominatim 道路或路口結果畫成個案參考點；其餘 778 案以行政區彙整，只計入縣市與行政區的房價。地圖以「一個區塊一個房價」呈現：遠景是縣市、中景是行政區、近景是更小的區塊，點開區塊或放大到最近才顯示個別建案；建案標記重疊時先合併成群組，避免把示意座標誤認成基地位置也避免標記互相遮住。
+- 地圖只把 2,237 案 NLSC／Nominatim 道路或路口結果畫成個案參考點；其餘 1,175 案以行政區彙整，只計入縣市與行政區的房價。地圖以「一個區塊一個房價」呈現：遠景是縣市、中景是行政區、近景是更小的區塊，點開區塊或放大到最近才顯示個別建案；建案標記重疊時先合併成群組，避免把示意座標誤認成基地位置也避免標記互相遮住。
 
 ### 架構與責任
 
