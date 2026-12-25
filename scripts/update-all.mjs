@@ -20,7 +20,7 @@ const scripts = [
   ["build-regional-supply.mjs"],
 ];
 // Preserve the last coherent release if a source, generator or validation fails.
-const backupNames = ["projects.json", "amenities.json", "quality-evidence.json", "regional-supply.json", "update-report.json", "commute.json"];
+const backupNames = ["projects.json", "amenities.json", "quality-evidence.json", "regional-supply.json", "update-report.json", "commute.json", "sales.json"];
 const backups = new Map(await Promise.all(backupNames.map(async (name) => [name, await readFile(path.join(root, "data/processed", name))])));
 
 for (const [script, ...arguments_] of scripts) {

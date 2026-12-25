@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchBytes, normalizeName, parseCsv, rocToIso, todayTaipei } from "./data-utils.mjs";
 import { downloadOfficialSales, FIRST_SEASON, officialSaleRows } from "./official-sales.mjs";
+import { saleRecords, saveSales } from "./sale-records.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const projectsPath = path.join(root, "data", "processed", "projects.json");
@@ -16,7 +17,7 @@ const OFFICIAL_LABEL = "內政部預售屋實價登錄（歷史季度＋本期�
 
 // 新北市開放資料停在 115 年 2 月，只用來補內政部檔案裡沒有的舊成交；欄位改成內政部的名稱。
 const ntpcFields = {
-  鄉鎮市區: "district", 土地位置建物門牌: "rps02", 交易年月日: "rps07", 交易筆棟數: "rps08", 建物型態: "rps11", 總價元: "rps21_amountsunitdollars",
+  鄉鎮市區: "district", 土地位置建物門牌: "rps02", 交易年月日: "rps07", 交易筆棟數: "rps08", 移轉層次: "rps09", 建物型態: "rps11", 建物移轉總面積平方公尺: "rps15_area", 車位移轉總面積平方公尺: "rps24_area", 總價元: "rps21_amountsunitdollars",
   單價元平方公尺: "rps22_amountsunitdollars", 車位總價元: "rps25_amountsunitdollars", 備註: "rps26", 編號: "rps27", 建案名稱: "rps28", 解約情形: "rps30",
 };
 export const fromNtpc = (row) => Object.fromEntries(Object.entries(ntpcFields).map(([name, field]) => [name, row[field] ?? ""]));
@@ -114,6 +115,7 @@ async function refreshPrices(missing) {
   const checkedAt = todayTaipei();
   const a7 = groupSales(await officialRows("h", "桃園市"), "龜山區");
   const linkou = await linkouTransactions();
+  const sales = new Map();
   const regionStats = { A7: { matched: 0, unmatched: 0 }, 林口: { matched: 0, unmatched: 0 } };
 
   for (const project of payload.projects) {
@@ -123,6 +125,7 @@ async function refreshPrices(missing) {
     const rows = ambiguousName ? [] : source.grouped.get(normalizeName(project.name)) || [];
     const sourceUrl = officialPage;
     Object.assign(project, saleFacts(rows));
+    sales.set(project.id, saleRecords(rows));
     if (rows.length) {
       project.price = summarize(rows, { unitPrice: "單價元平方公尺", date: "交易年月日" }, OFFICIAL_LABEL);
       project.priceEvidence = matchedEvidence(project, rows, checkedAt, sourceUrl, "土地位置建物門牌", "建案名稱正規化完全相符");
@@ -157,6 +160,7 @@ async function refreshPrices(missing) {
     if (source.url === linkouDatasetPage) source.role = "只用來補內政部檔案沒有的林口舊成交（資料停在 115 年 2 月）";
   }
   await writeFile(projectsPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+  await saveSales(path.join(root, "data", "processed", "sales.json"), sales, payload.projects);
   return { ...payload.priceCoverage };
 }
 

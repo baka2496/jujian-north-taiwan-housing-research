@@ -91,6 +91,34 @@
 .decision-checkboxes{margin-top:18px;display:grid;gap:12px}.decision-checkboxes .decision-checkbox{margin-top:0}
 .decision-commute label select+input{margin-top:8px}
 .decision-preferences-summary{display:none}
+/* 2026-12：開價和政府成交紀錄比，差多少一律寫成錢 */
+.quote-check{margin:0 0 14px;padding:18px 20px;border-radius:var(--ui-radius);background:var(--ui-surface);box-shadow:var(--ui-shadow-sm)}
+.quote-check>h4{margin:0 0 12px;font-size:16px;font-weight:800;color:var(--ui-text)}
+.quote-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.quote-fields label{display:block;min-width:0}.quote-fields label>span{display:block;margin-bottom:6px;font-size:13px;line-height:1.5;color:var(--ui-sub)}
+.quote-fields label>div{display:flex;align-items:center;gap:6px;padding:0 12px;border:1px solid var(--ui-border);border-radius:var(--ui-radius-sm);background:#f8fafc}
+.quote-fields label>div:focus-within{border-color:var(--ui-accent);box-shadow:0 0 0 4px rgba(5,150,105,.12)}
+.quote-fields input{flex:1;min-width:0;min-height:44px;border:0;outline:0;background:transparent;color:var(--ui-text);font-size:16px}
+.quote-fields small{flex-shrink:0;font-size:13px;color:var(--ui-sub)}
+.quote-result{margin:14px 0 0!important;padding:14px 16px;border-radius:var(--ui-radius-sm);background:#f1f5f9;font-size:14px;line-height:1.7;color:var(--ui-text)}
+.quote-result>span{display:block;font-size:13px;color:var(--ui-sub)}
+.quote-result>strong{display:block;font-size:22px;font-weight:800;line-height:1.4}
+.quote-result h4{margin:10px 0 2px;font-size:13px;font-weight:700;color:var(--ui-text)}
+.quote-result ul{margin:0;padding-left:18px;list-style:disc}.quote-result li{font-size:13px;line-height:1.8}
+.quote-result .quote-cautions{color:var(--ui-sub)}
+.quote-suspicious{background:var(--ui-warn-soft);color:var(--ui-warn)}
+.quote-record>strong,.quote-higher>strong,.quote-text-record,.quote-text-higher{color:var(--ui-bad)}
+.quote-lower>strong,.quote-text-lower{color:var(--ui-accent-ink)}
+.decision-dialog{margin:auto}
+.quote-check .quote-sales,.decision-dialog .quote-sales{margin:8px 0 0;padding:0;border:1px solid var(--ui-border);border-radius:var(--ui-radius-sm);font-size:13px;color:var(--ui-text)}
+.quote-sales summary{display:flex;align-items:center;min-height:44px;padding:0 14px;font-weight:600;color:var(--ui-accent-ink);cursor:pointer}
+.quote-sales div{overflow-x:auto}.quote-sales table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.quote-sales th,.quote-sales td{padding:8px 4px;border-bottom:1px solid var(--ui-border);text-align:right;font-size:13px;white-space:nowrap}
+.quote-sales th{font-weight:600;color:var(--ui-sub)}.quote-sales :is(th,td):first-child{padding-left:14px;text-align:left}.quote-sales :is(th,td):last-child{padding-right:14px}
+.quote-sales div+p{margin:0;padding:10px 14px;font-size:12px;line-height:1.7;color:var(--ui-sub)}
+.quote-hint{margin:10px 0 0;font-size:12px;line-height:1.7;color:var(--ui-sub)}
+.decision-card .decision-quote{padding-top:8px;font-size:13px;font-weight:600;line-height:1.7}
+@media(max-width:640px){.quote-check{padding:16px}.quote-fields{grid-template-columns:1fr}.quote-result>strong{font-size:20px}}
 /* 2026-12：手機第一個畫面原本整頁都是條件表、看不到任何建案。改成一行摘要，點了才展開 */
 @media(max-width:640px){
   .decision-intro{padding-top:16px}.decision-intro h1{font-size:22px}.decision-intro p{margin-top:4px!important}

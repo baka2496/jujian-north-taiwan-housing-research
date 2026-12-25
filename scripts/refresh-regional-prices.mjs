@@ -3,6 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { regions } from "./regions.mjs";
 import { parseCsv, normalizeName, rocToIso, todayTaipei } from "./data-utils.mjs";
 import { downloadOfficialSales, FIRST_SEASON, officialSaleRows } from "./official-sales.mjs";
+import { saleRecords, saveSales } from "./sale-records.mjs";
 
 // 用內政部「預售屋」季度檔（110S1 起）＋過去各期＋本期資料，替每個建案配對成交。
 // 舊版只用本期快照（約 10 天），導致九成建案沒有價格。
@@ -77,6 +78,7 @@ function projectParking(project) {
 
 const round = (value) => Math.round(value * 10) / 10;
 let matched = 0;
+const sales = new Map();
 for (const project of dataset.projects) {
   project.parking = projectParking(project);
   // 林口與 A7 另外核對門牌，由 refresh-project-prices 處理
@@ -86,6 +88,7 @@ for (const project of dataset.projects) {
   const rows = ambiguous ? [] : source.byKey.get(`${project.district}|${normalizeName(project.name)}`) || [];
   const commercialOnly = !rows.length && !ambiguous && source.commercialKeys.has(`${project.district}|${normalizeName(project.name)}`);
   Object.assign(project, saleFacts(rows));
+  sales.set(project.id, saleRecords(rows));
   const prices = rows.map((row) => Number(row.單價元平方公尺) * 3.305785 / 10000).sort((a, b) => a - b);
   const dates = rows.map((row) => rocToIso(row.交易年月日)).filter(Boolean).sort();
   project.price = prices.length ? {
@@ -108,5 +111,6 @@ dataset.priceCoverage.releases = releaseList;
 dataset.priceCoverage.checkedAt = todayTaipei();
 if (download) dataset.priceCoverage.unavailableSeasonFiles = missing;
 await writeFile(output, `${JSON.stringify(dataset, null, 2)}\n`);
+await saveSales(new URL("data/processed/sales.json", root), sales, dataset.projects);
 console.log(`分區價格完成：本次配對 ${matched} 案；全部 ${dataset.priceCoverage.pricedProjects}/${dataset.projects.length} 案有成交樣本（${seasonList[0]}–${seasonList.at(-1)}，過去各期 ${releaseList.length}）`);
 for (const [city, source] of sources) console.log(`  ${city}：讀取 ${source.files} 個檔，排除特殊交易 ${source.excluded} 筆`);

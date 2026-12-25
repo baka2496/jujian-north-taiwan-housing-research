@@ -1,5 +1,6 @@
 import raw from './generated/index';
 import type { ProjectFacts } from './decision';
+import type { SaleRecord } from './asking-price';
 import type { MapBlocksFile } from './map-blocks';
 
 // 首頁只帶清單需要的欄位；每個建案的細節由 loadProjectDetail 點開時才下載。
@@ -65,6 +66,8 @@ export type ProjectDetail = {
     routeScores: Record<AmenityCategory, number>; densityScores: Record<AmenityCategory, number>;
   };
   quality: FullQuality;
+  /** 逐筆成交，由舊到新；透天沒有這份資料 */
+  sales: SaleRecord[];
 };
 
 export type SupplyChange = { units: number; percent: number; direction: 'up' | 'down' | 'stable' };

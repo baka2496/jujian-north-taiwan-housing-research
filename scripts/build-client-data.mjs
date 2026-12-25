@@ -15,7 +15,7 @@ const detailDirectory = path.join(root, "public", "data", "detail");
 export const SHARD_COUNT = 128;
 
 const read = async (name) => JSON.parse(await readFile(path.join(processed, `${name}.json`), "utf8"));
-const [dataset, amenities, quality, report, regionalSupply, commute] = await Promise.all(["projects", "amenities", "quality-evidence", "update-report", "regional-supply", "commute"].map(read));
+const [dataset, amenities, quality, report, regionalSupply, commute, sales] = await Promise.all(["projects", "amenities", "quality-evidence", "update-report", "regional-supply", "commute", "sales"].map(read));
 const categories = Object.keys(amenities.categories);
 const walkOnly = (poi) => poi ? { name: poi.name, routes: { walking: poi.routes?.walking ? { durationMinutes: poi.routes.walking.durationMinutes } : null } } : null;
 const coordinate = (value) => Math.round(value * 1e6) / 1e6;
@@ -70,7 +70,7 @@ for (const project of dataset.projects) {
     permitDate: project.permitDate, permitNo: project.permitNo, registryNumber: project.registryNumber,
     priceEvidence: project.priceEvidence,
     amenity: { nearest: amenity.nearest, nearbyCounts: amenity.nearbyCounts, routeScores: amenity.routeScores, densityScores: amenity.densityScores },
-    quality: evidence,
+    quality: evidence, sales: sales.projects[project.id] ?? [],
   };
 }
 

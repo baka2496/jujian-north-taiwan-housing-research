@@ -17,6 +17,28 @@
     "多重匹配或身分歧義不會自動覆蓋",
     "人工確認的定位與品質事件由後續流程保留"
   ],
+  "coverage": {
+    "新北市": {
+      "officialRows": 881,
+      "catalogue": 802
+    },
+    "桃園市": {
+      "officialRows": 1309,
+      "catalogue": 1266
+    },
+    "新竹縣": {
+      "officialRows": 498,
+      "catalogue": 488
+    },
+    "新竹市": {
+      "officialRows": 269,
+      "catalogue": 262
+    },
+    "臺北市": {
+      "officialRows": 637,
+      "catalogue": 594
+    }
+  },
   "changes": {
     "added": [
       {

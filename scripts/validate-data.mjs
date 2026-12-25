@@ -12,6 +12,7 @@ const quality = await readJson("quality-evidence.json");
 const report = await readJson("update-report.json");
 const regionalSupply = await readJson("regional-supply.json");
 const commute = await readJson("commute.json");
+const sales = await readJson("sales.json");
 const qualityAudits = await readManualJson("quality-audits.json");
 const regionalSupplySource = await readManualJson("regional-supply-source.json");
 const errors = [];
@@ -25,6 +26,8 @@ fail(sourceKeys.every(Boolean) && new Set(sourceKeys).size === sourceKeys.length
 fail(JSON.stringify(Object.keys(amenities.projects).sort()) === JSON.stringify(expectedIds), "生活機能資料與建案目錄不同步");
 fail(JSON.stringify(Object.keys(quality.projects).sort()) === JSON.stringify(expectedIds), "品質資料與建案目錄不同步");
 fail(report.summary.catalogueAfter === projects.projects.length, "更新報告的建案數不同步");
+// 2026-12：用途篩選寫太窄，臺北市 638 筆只收 85 案，資料檢查卻一直通過
+for (const [city, { officialRows, catalogue }] of Object.entries(report.coverage || {})) fail(catalogue / officialRows > 0.85, `${city}官方檔有 ${officialRows} 筆，目錄只收 ${catalogue} 案，請檢查匯入條件`);
 fail(projects.priceCoverage.totalProjects === projects.projects.length, "價格涵蓋率的建案數不同步");
 // 2026-11：只用本期快照時僅 13% 建案有價格；改用完整歷史後約 82%。低於 70% 代表歷史季度沒有讀到。
 fail(projects.priceCoverage.pricedProjects / projects.projects.length >= 0.7, `價格涵蓋率過低（${projects.priceCoverage.pricedProjects}/${projects.projects.length}），可能沒有讀到歷史季度成交`);
@@ -68,6 +71,22 @@ for (const [region, mapping] of Object.entries(regionalSupplySource.regionMappin
   fail(regionalSupply.regions?.[region]?.units === expected?.units, `${region} 的區域供給戶數沒有依來源檔產生`);
   fail(regionalSupply.regions?.[region]?.sourceLevel === (district ? "district" : "county"), `${region} 的區域供給層級標示錯誤`);
 }
+
+// 逐筆成交和中位數必須來自同一批資料，否則同一頁會出現兩種互相矛盾的行情
+const saleMedian = (records) => { const units = records.map((record) => record[3]).sort((a, b) => a - b); return (units[Math.floor((units.length - 1) / 2)] + units[Math.floor(units.length / 2)]) / 2; };
+for (const project of projects.projects) {
+  const records = sales.projects[project.id];
+  const expected = project.price && project.building?.kind !== "townhouse" ? project.price.count : 0;
+  fail((records?.length ?? 0) === expected, `${project.name} 逐筆成交 ${records?.length ?? 0} 筆，和行情的 ${expected} 筆不同步`);
+  if (records?.length === expected && expected) fail(Math.abs(saleMedian(records) - project.price.median) < 0.11, `${project.name} 逐筆成交的中位數和行情不一致`);
+}
+fail(Object.keys(sales.projects).every((id) => ids.includes(id)), "逐筆成交包含不存在的建案 ID");
+const allSales = Object.values(sales.projects).flat();
+fail(allSales.filter((record) => record[1] !== null).length >= allSales.length * 0.95, "超過二十分之一的成交讀不出樓層，官方欄位可能改了寫法");
+
+fail(allSales.filter((record) => record[2] > 0).length >= allSales.length * 0.95, "超過二十分之一的成交讀不出坪數，官方欄位可能改了名稱");
+fail(allSales.every((record) => record[2] === null || record[2] > 0), "逐筆成交的坪數只能是正數，或 null（未確認）");
+fail(allSales.every((record) => /^\d{4}-\d{2}-\d{2}$/u.test(record[0] ?? "") && Number.isFinite(record[3]) && record[3] > 0), "逐筆成交有缺日期或單價不是正數的紀錄");
 
 const validAmount = (value) => value.median > 0 && value.low > 0 && value.low <= value.median && value.count > 0;
 const parkingMedians = projects.projects.flatMap((project) => project.parking ? [project.parking.median] : []).sort((a, b) => a - b);
