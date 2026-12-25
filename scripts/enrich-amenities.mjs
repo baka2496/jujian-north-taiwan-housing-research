@@ -7,12 +7,16 @@ import {
   findCrossRoad,
   parseCountyItems,
   parseCrossRoads,
+  parseSectionName,
   parseTownItems,
   ROAD_EXTENT_MAX_RADIUS_METERS,
   roadExtent,
   roadNameVariants,
   townCodes,
 } from "./nlsc-intersections.mjs";
+import { twd97ToWgs84 } from "./house-numbers.mjs";
+import { addressDatasets } from "./house-number-source.mjs";
+import { houseMethodNames, refineByHouseNumbers } from "./locate-by-houses.mjs";
 import { regionFor } from "./regions.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -25,6 +29,8 @@ const cacheDirectory = path.join(root, "data", "cache");
 const geocodeCachePath = path.join(cacheDirectory, "nominatim-projects.json");
 const overpassCachePath = path.join(cacheDirectory, "overpass-pois.json");
 const intersectionCachePath = path.join(cacheDirectory, "nlsc-intersections.json");
+const sectionCachePath = path.join(cacheDirectory, "nlsc-sections.json");
+const houseNumberDirectory = path.join(root, "data", "source", "house-numbers");
 const nlscAdminCachePath = path.join(cacheDirectory, "nlsc-admin.json");
 const locationOverridesPath = path.join(root, "data", "manual", "location-overrides.json");
 const userAgent = "JujianNorthTaiwan/1.0 (+https://jujian-north-taiwan.baka0406.chatgpt.site)";
@@ -328,8 +334,33 @@ export function needsOfficialLookup(location, newOnly) {
   return retryableLocationMethods.has(location?.method) && location.officialLookup !== "no-match";
 }
 
+function canUseHouseNumbers(location) {
+  return retryableLocationMethods.has(location?.method) || location?.method === "nlsc-road-extent" || houseMethodNames.has(location?.method);
+}
+
+/** 查某一點屬於哪個地段；沿路查詢時同一個 100 公尺格子只查一次。 */
+async function sectionLookup() {
+  const cache = await readJson(sectionCachePath, {});
+  const running = new Map();
+  const save = () => writeFile(sectionCachePath, `${JSON.stringify(cache)}\n`, "utf8");
+  const lookup = async (point, key = null) => {
+    const { latitude, longitude } = twd97ToWgs84(point.x, point.y);
+    const place = `${longitude.toFixed(5)}/${latitude.toFixed(5)}`;
+    const cacheKey = key || place;
+    if (Object.hasOwn(cache, cacheKey)) return cache[cacheKey];
+    if (!running.has(cacheKey)) {
+      running.set(cacheKey, fetchNlscText(`https://api.nlsc.gov.tw/other/TownVillagePointQuery/${place}/4326`, "地段").then(async (xml) => {
+        cache[cacheKey] = parseSectionName(xml);
+        return cache[cacheKey];
+      }));
+    }
+    return running.get(cacheKey);
+  };
+  return { lookup, save };
+}
+
 function canUseOfficialIntersection(location) {
-  return ["region-center", "catalogue-fallback", "nominatim-road", "nlsc-road-extent"].includes(location?.method);
+  return ["region-center", "catalogue-fallback", "nominatim-road", "nlsc-road-extent"].includes(location?.method) || houseMethodNames.has(location?.method);
 }
 
 async function refineOfficialIntersections(locations, allProjects, newOnly) {
@@ -426,9 +457,33 @@ async function refineOfficialIntersections(locations, allProjects, newOnly) {
       break;
     }
   }
-  // 記下查過但查不到，下次自動更新不用重查；重跑完整定位時仍會再試。
-  for (const project of projects) if (retryableLocationMethods.has(locations[project.id]?.method)) locations[project.id] = { ...locations[project.id], officialLookup: "no-match" };
-  console.log(`NLSC 道路概略位置：新增 ${roadMatched} 案；${roadTooLong} 案道路太長無法判斷位置，維持未確認`);
+  console.log(`NLSC 道路概略位置：新增 ${roadMatched} 案；${roadTooLong} 案道路太長無法判斷位置，改用門牌與地段判斷`);
+
+  const sections = await sectionLookup();
+  let roadQueue = Promise.resolve();
+  const failedCities = await refineByHouseNumbers({
+    projects: projects.filter((project) => canUseHouseNumbers(locations[project.id])),
+    locations,
+    sectionName: sections.lookup,
+    // 多個建案同時處理，但道路查詢要排隊：維持查詢間隔，也避免同時寫同一個快取檔。
+    crossingsFor: (project, road) => {
+      const county = admin.counties?.[project.city];
+      const towns = townCodes(project.city, project.district, project.address, admin.towns?.[project.city]?.[project.district]);
+      if (!county || !towns.length) return [];
+      const result = roadQueue.then(() => crossRoadsFor({ county, towns, road }));
+      roadQueue = result.catch(() => {});
+      return result;
+    },
+    unlocated: fallbackLocation,
+    directory: houseNumberDirectory,
+  }).finally(sections.save);
+  // 記下查過但查不到，下次自動更新不用重查；重跑完整定位時仍會再試。門牌檔這次下載失敗的縣市不算查過。
+  for (const project of projects) {
+    if (!retryableLocationMethods.has(locations[project.id]?.method)) continue;
+    const location = { ...locations[project.id], officialLookup: "no-match" };
+    if (failedCities.has(project.city)) delete location.officialLookup;
+    locations[project.id] = location;
+  }
   return locations;
 }
 
@@ -674,12 +729,14 @@ export function reusableAmenity(previous, location) {
 
 async function main() {
   const newOnly = process.argv.includes("--new-only");
+  // 定位規則改進時用：全部重新定位，但位置沒變的建案沿用設施與路線，不用重算三千多案。
+  const relocate = process.argv.includes("--relocate");
   await mkdir(cacheDirectory, { recursive: true });
   const projectDataset = await readJson(projectsPath, null);
   const previousDataset = await readJson(outputPath, { projects: {} });
   const { locationProjects, scoredProjects } = splitAmenityWork(projectDataset.projects);
   const geocoded = await geocodeProjects(locationProjects, previousDataset.projects || {});
-  const locations = await applyManualOverrides(await refineOfficialIntersections(geocoded, locationProjects, newOnly));
+  const locations = await applyManualOverrides(await refineOfficialIntersections(geocoded, locationProjects, newOnly && !relocate));
   const outside = locationProjects.filter((project) => locations[project.id].confidence !== "estimated" && !insideAmenityBounds(locations[project.id]));
   if (outside.length) throw new Error(`建案位置超出設施查詢範圍：${outside.map((project) => project.name).join("、")}`);
   const reused = new Map(newOnly ? scoredProjects.flatMap((project) => {
@@ -743,12 +800,13 @@ async function main() {
       distance: "兩點間直線距離",
       walkingMetersPerMinute: 80,
       disclaimer: "距離與步行時間為直線距離換算，未考慮實際道路、坡度、圍牆、紅綠燈與出入口，不可當作導航時間。",
-      locationDisclaimer: "建案位置先讀官方申報街道；兩條道路可由國土測繪中心資料完全匹配時，顯示官方路口參考點。只有路名或門牌時，若該路所有官方路口都在 500 公尺內，顯示這條路的中心點並標明誤差範圍；長路無法判斷在哪一段，維持未確認。路口與道路點都不代表精確基地界址。",
+      locationDisclaimer: "建案位置先讀官方申報街道；兩條道路可由國土測繪中心資料完全匹配時，顯示官方路口參考點。寫了門牌時，用縣市政府的門牌座標，並核對申報地段；只有路名時，用整條短路，或長路落在申報地段的那一截，並標明誤差範圍（最多 500 公尺）。都對不到就維持未確認。這些點都不代表精確基地界址。",
       locationSources: [
         { name: "內政部預售屋建案備查資料", url: "https://data.gov.tw/dataset/176351", role: "申報街道與基地" },
         { name: "國土測繪中心路口 API", url: "https://data.gov.tw/dataset/167920", role: "路口坐標與道路範圍" },
+        ...Object.entries(addressDatasets).map(([city, { id }]) => ({ name: `${city}政府門牌位置資料`, url: `https://data.gov.tw/dataset/${id}`, role: "門牌座標" })),
       ],
-      scoreDisclaimer: "官方路口位置的分數標為可信；道路概略位置的分數標為估算；位置未確認的建案不顯示分數。",
+      scoreDisclaimer: "官方路口位置的分數標為可信；門牌與道路概略位置的分數標為估算；位置未確認的建案不顯示分數。",
       poiBounds: overpassBounds,
       scoreRules,
       ...(previousDataset.methodology?.routing ? { routing: previousDataset.methodology.routing } : {}),

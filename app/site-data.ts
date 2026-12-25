@@ -90,6 +90,7 @@ type SiteIndex = {
     categories: Record<AmenityCategory, { label: string; symbol: string }>;
     methodology: {
       disclaimer: string; peakDisclaimer: string; locationDisclaimer: string; scoreDisclaimer: string;
+      locationSources: Array<{ name: string; url: string }>;
       profiles: Record<Exclude<AmenityProfileKey, 'custom'>, { label: string; description: string; weights: AmenityWeights }>;
       routing: { provider: string; providerUrl: string };
       densityRules: Record<AmenityCategory, { radiusMeters: number; targetCount: number; densityWeight: number }>;

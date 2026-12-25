@@ -7,15 +7,19 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const snapshot = process.argv.includes("--snapshot");
 const sourceFlag = snapshot ? "--snapshot" : "--download";
 const acceptArgs = process.argv.filter((arg) => arg.startsWith("--accept="));
-const amenityMode = process.argv.includes("--amenities") ? "all" : process.argv.includes("--amenities-new") ? "new" : null;
+// --relocate：定位規則改進時用，不下載新資料，只重新定位並補算位置有變的建案
+const relocate = process.argv.includes("--relocate");
+const amenityMode = relocate ? "new" : process.argv.includes("--amenities") ? "all" : process.argv.includes("--amenities-new") ? "new" : null;
 const scripts = [
-  ["scan-project-updates.mjs", sourceFlag, ...acceptArgs],
-  ...(!snapshot ? [["refresh-project-prices.mjs", "--download"]] : process.argv.includes("--legacy-cache") ? [["refresh-project-prices.mjs"]] : []),
-  // 成交檔已由 refresh-project-prices 下載，這裡直接讀，避免同一批檔案抓兩次
-  ["refresh-regional-prices.mjs", ...(snapshot ? ["--snapshot"] : [])],
-  ["sync-regional-amenities.mjs"],
+  ...(relocate ? [] : [
+    ["scan-project-updates.mjs", sourceFlag, ...acceptArgs],
+    ...(!snapshot ? [["refresh-project-prices.mjs", "--download"]] : process.argv.includes("--legacy-cache") ? [["refresh-project-prices.mjs"]] : []),
+    // 成交檔已由 refresh-project-prices 下載，這裡直接讀，避免同一批檔案抓兩次
+    ["refresh-regional-prices.mjs", ...(snapshot ? ["--snapshot"] : [])],
+    ["sync-regional-amenities.mjs"],
+  ]),
   // --amenities 全部重查；--amenities-new 只處理新建案與地址有改的建案（自動更新用）
-  ...(amenityMode ? [["enrich-amenities.mjs", ...(amenityMode === "new" ? ["--new-only"] : [])], ["enrich-route-times.mjs"], ["enrich-commute.mjs"]] : []),
+  ...(amenityMode ? [["enrich-amenities.mjs", ...(amenityMode === "new" ? ["--new-only"] : []), ...(relocate ? ["--relocate"] : [])], ["enrich-route-times.mjs"], ["enrich-commute.mjs"]] : []),
   ["build-quality-evidence.mjs"],
   ["build-regional-supply.mjs"],
 ];
@@ -47,7 +51,7 @@ const [report, projects, amenities, quality, regionalSupply] = await Promise.all
 ]);
 report.pipeline = {
   status: "complete",
-  sourceMode: snapshot ? "local-snapshot" : "download",
+  sourceMode: relocate ? report.pipeline.sourceMode : snapshot ? "local-snapshot" : "download",
   amenityMode: amenityMode === "new" ? "new-projects-only" : amenityMode ? "official-intersections-and-enabled-region-routes-refreshed" : "preserved-reviewed-data-new-projects-pending",
   pricedProjects: projects.priceCoverage.pricedProjects,
   totalProjects: projects.projects.length,

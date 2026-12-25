@@ -45,7 +45,7 @@ function locationReview(amenity, buildingLand) {
       : "awaiting-parcel-check";
   return {
     status,
-    label: status === "verified" ? "已有可信定位" : status === "approximate" ? "道路位置估算" : "等待地號核對",
+    label: status === "verified" ? "已有可信定位" : status === "approximate" ? "門牌或道路概略位置" : "等待地號核對",
     method: amenity.location.method,
     parcel: amenity.location.method === "region-center" ? null : parcelReference(buildingLand),
   };

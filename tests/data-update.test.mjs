@@ -83,6 +83,7 @@ test("routes are reused only when the location and the facility are unchanged", 
   assert.equal(needsOfficialLookup({ method: "region-center" }, true), true);
   assert.equal(needsOfficialLookup({ method: "region-center", officialLookup: "no-match" }, true), false);
   assert.equal(needsOfficialLookup({ method: "nlsc-road-extent" }, true), false);
+  assert.equal(needsOfficialLookup({ method: "official-house-number" }, true), false);
 });
 
 // 2026-12：分享到 LINE 的說明與圖片寫了「環境風險」「建商售後」，但網站沒有這些資料。
