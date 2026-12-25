@@ -51,7 +51,7 @@ const indoorOf = (registeredArea: number) => Math.round(registeredArea * (1 - AS
 /**
  * 估算總價：大樓用「坪數相近成交的每坪單價 × 權狀坪數 ＋ 車位」，透天用整棟成交價（透天沒有大樓的公設比）。
  * 使用者要的是「室內至少幾坪」：只賣大戶的建案要用實際買得到的坪數算，不能算出一間不存在的便宜小戶；
- * 只賣小戶的建案不硬算，寫明坪數可能太小。
+ * 夠大的戶別成交不到 3 筆時不硬算，寫明坪數可能太小（可能真的只有小戶，也可能只是大戶成交還很少）。
  */
 function estimateTotal(needs: Needs, project: ProjectFacts): Estimate | { missing: string; gap?: string } {
   const noSales = { missing: '成交樣本不足，無法估算總價' };
@@ -68,7 +68,7 @@ function estimateTotal(needs: Needs, project: ProjectFacts): Estimate | { missin
   const ratio = `假設公設比 ${Math.round(ASSUMED_PUBLIC_RATIO * 100)}%`;
   if (!match) {
     const largest = sizes[sizes.length - 1][1];
-    return { missing: `本案成交較大的戶別約權狀 ${one(largest)} 坪（室內約 ${indoorOf(largest)} 坪，${ratio}），比你要的室內 ${needs.indoor} 坪小，無法估算總價`, gap: TOO_SMALL };
+    return { missing: `本案成交滿 ${MIN_PRICE_SAMPLES} 筆的戶別，最大約權狀 ${one(largest)} 坪（室內約 ${indoorOf(largest)} 坪，${ratio}）；室內 ${needs.indoor} 坪以上的成交太少，無法估算總價`, gap: TOO_SMALL };
   }
   const [matchedStep, actual, unit, lowUnit, count] = match;
   const similar = matchedStep === step;
@@ -107,7 +107,7 @@ export function prescreenCandidate(needs: Needs, project: ProjectFacts, today: s
       const { low, median, note, basis, source, size } = estimate;
       const limit = `你的 ${exact(needs.budget)} 萬上限`;
       if (low > needs.budget) budget = { level: 'over', note, source, size, detail: `用歷史低價成交估算約 ${wan(low)} 萬起，已超過${limit}。${basis}`, short: `估算 ${wan(low)} 萬起，超過預算`, total: `${wan(low)} 萬起` };
-      else if (median > needs.budget) budget = { level: 'tight', note, source, size, detail: `用歷史成交估算約 ${wan(low)}–${wan(median)} 萬，接近${limit}，可能只剩低樓層或小戶。${basis}`, short: `估算約 ${wan(low)}–${wan(median)} 萬，接近上限`, total: `約 ${wan(low)}–${wan(median)} 萬` };
+      else if (median > needs.budget) budget = { level: 'tight', note, source, size, detail: `用歷史成交估算約 ${wan(low)}–${wan(median)} 萬，接近${limit}，買得到的可能只有較便宜的樓層或戶別。${basis}`, short: `估算約 ${wan(low)}–${wan(median)} 萬，接近上限`, total: `約 ${wan(low)}–${wan(median)} 萬` };
       else budget = { level: 'within', note, source, size, detail: `用歷史成交中位數估算約 ${wan(median)} 萬，在${limit}內。${basis}`, short: `估算約 ${wan(median)} 萬（${note}）`, total: `約 ${wan(median)} 萬` };
     }
   }

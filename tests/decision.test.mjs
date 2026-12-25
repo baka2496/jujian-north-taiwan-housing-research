@@ -127,6 +127,10 @@ test('the estimate uses sales of a similar size instead of the whole-project med
   const sales = [...[1, 2, 3].map(month => saleOf(month, 8, 28, 80)), ...[4, 5, 6].map(month => saleOf(month, 8, 45, 65))];
   const { budget } = prescreenCandidate({ ...needs, indoor: 18.76 }, withSales(sales), '2026-12-25'); // 權狀 28 坪 × 80 萬
   assert.equal(budget.total, '2,240 萬起');
+  // 坪數已經固定，接近上限時不能再說「可能只剩小戶」
+  const tight = prescreenCandidate({ ...needs, indoor: 18.76, budget: 2300 }, withSales([...sales, saleOf(7, 4, 28, 86), saleOf(8, 9, 28, 86)]), '2026-12-25').budget;
+  assert.equal(tight.level, 'tight');
+  assert.doesNotMatch(tight.detail, /小戶/);
   assert.equal(budget.level, 'over'); // 用全案 70.5 萬會算成 1,974 萬，誤標成在預算內
   assert.match(budget.source, /^80 萬\/坪 · 坪數相近 3 筆成交$/);
   assert.match(budget.detail, /用坪數相近的最近 3 筆成交估算，中位數每坪 80 萬/);
@@ -144,7 +148,12 @@ test('a project that only sells smaller homes is flagged instead of given an inv
   const result = prescreenCandidate({ ...needs, indoor: 35 }, withSales([1, 2, 3].map(month => saleOf(month, 8, 24, 60))), '2026-12-25');
   assert.equal(result.budget.total, undefined);
   assert.deepEqual([result.level, result.badge], ['unknown', '坪數可能太小']); // 不隱藏：成交紀錄沒有，不代表一定沒有
-  assert.match(result.budget.detail, /較大的戶別約權狀 24 坪（室內約 16 坪/);
+  assert.match(result.budget.detail, /成交滿 3 筆的戶別，最大約權狀 24 坪（室內約 16 坪/);
+  // 有 1–2 筆夠大的成交時，不能說本案的戶別都比較小
+  const fewLarge = withSales([...[1, 2, 3].map(month => saleOf(month, 8, 24, 60)), saleOf(4, 8, 55, 58)]);
+  const few = prescreenCandidate({ ...needs, indoor: 35 }, fewLarge, '2026-12-25').budget.detail;
+  assert.match(few, /室內 35 坪以上的成交太少/);
+  assert.doesNotMatch(few, /比你要的/);
 });
 test('ground floors, old prices and thin samples do not set the estimate', () => {
   const shops = [1, 2, 3, 4].map(month => saleOf(month, 1, 30, 120));

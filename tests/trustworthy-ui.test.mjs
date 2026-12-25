@@ -114,6 +114,9 @@ test("opening a project has its own address, the back button closes it, and it i
   // 沒有坪數相近的成交時會改用更大的戶別，每一處都要寫出實際是幾坪
   assert.ok((home.match(/estimateScope\(/g) ?? []).length >= 4);
   assert.doesNotMatch(home, /估計總價<\/span>.*室內 \{buyer/);
+  // 「怎麼算」會跳到價格頁，無法估算時那裡也要說明原因
+  assert.match(home, /\{activeEstimate && <div className=\{`price-estimate/);
+  assert.match(home, /price-estimate.*activeEstimate\.budget\.total \?\? "無法估算"/);
 });
 
 test("unreviewed quality is never coloured like a pass", async () => {

@@ -872,7 +872,7 @@ export default function Home() {
             {detailTab === "price" && (
               <section>
                 <h3>成交行情</h3>
-                {activeEstimate?.budget.total && <div className={`price-estimate estimate-${activeEstimate.budget.level}`}><span>估計總價</span><strong>{activeEstimate.budget.total}</strong><p>{activeEstimate.budget.detail}。這是歷史成交估算，不是開價。</p></div>}
+                {activeEstimate && <div className={`price-estimate estimate-${activeEstimate.budget.level}`}><span>估計總價</span><strong>{activeEstimate.budget.total ?? "無法估算"}</strong><p>{activeEstimate.budget.detail}。{activeEstimate.budget.total && "這是歷史成交估算，不是開價。"}</p></div>}
                 {buyer && <AskingPrice key={active.id} project={active} saved={buyer.visits[active.id]} today={buyer.today} sales={detail?.sales ?? (failedIds.includes(active.id) ? null : undefined)} />}
                 {active.price ? <>
                   <div className="drawer-price"><span>中位單價</span><strong>{active.price.median}</strong><small>萬／坪</small><p>{active.price.low}–{active.price.high} 萬／坪</p></div>
