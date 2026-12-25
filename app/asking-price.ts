@@ -19,8 +19,8 @@ const SUSPICIOUS_RATIO = 2.5;
 const STALE_DAYS = 365;
 // 上下 3 層、坪數差兩成以內、最近 10 筆。拿官方成交回測過：誤差中位數約 25 萬，和全案中位數比則約 40 萬。
 const FLOOR_RANGE = 3;
-const AREA_RATIO = 0.2;
-const MAX_COMPARABLES = 10;
+export const AREA_RATIO = 0.2;
+export const MAX_COMPARABLES = 10;
 const parkingScope = { project: '本案', district: '同區', city: '同縣市' } as const;
 
 const money = (value: number) => new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 0 }).format(Math.round(value));
