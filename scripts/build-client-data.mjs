@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { blockRings, borderDistance } from "../app/map-blocks.ts";
 import { stableHash } from "./data-utils.mjs";
+import { sizePrices } from "./size-prices.mjs";
 
 // 2026-12：原本整份資料（18 MB）都塞進首頁程式，手機要先下載完才能用。
 // 這裡把資料拆成兩份：清單需要的欄位（隨首頁載入）＋每個建案的細節（點開才抓）。
@@ -47,6 +48,7 @@ for (const project of dataset.projects) {
     firstRegistrationDate: project.firstRegistrationDate, price: project.price,
     priceEvidence: { status: project.priceEvidence.status, statusLabel: project.priceEvidence.statusLabel, sourceUrl: project.priceEvidence.sourceUrl },
     parking: project.parking ?? null, building: project.building ?? null, housePrice: project.housePrice ?? null,
+    sizePrices: sizePrices(sales.projects[project.id] ?? [], dataset.generatedAt.slice(0, 10)),
     commute: commute.minutes[project.id] ?? null, block: blockOf(project, location),
     amenity: {
       score: amenity.score, scoreReliability: amenity.scoreReliability,

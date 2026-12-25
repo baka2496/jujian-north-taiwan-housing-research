@@ -184,7 +184,7 @@ export default function DecisionWorkspace({ onHistory, onNeeds }: { onHistory: (
               <h3>{p.name}</h3>
               <div className="decision-evidence">
                 <strong>{estimate.budget.total || '無法估算總價'}{estimate.budget.note && <em>{estimate.budget.note}</em>}</strong>
-                <small>{p.price ? <>{p.price.median} 萬/坪 · {p.price.count} 筆成交</> : '尚無足夠成交紀錄'}</small>
+                <small>{estimate.budget.source ?? (p.price ? `全案 ${p.price.median} 萬/坪 · ${p.price.count} 筆成交` : '尚無足夠成交紀錄')}</small>
               </div>
               {reason && <p className="decision-verdict">{reason}</p>}
               {(quote?.status === 'loading' || quote?.status === 'unavailable') && <p className="decision-quote">{quote.message}</p>}
