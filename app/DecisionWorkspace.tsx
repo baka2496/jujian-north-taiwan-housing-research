@@ -5,6 +5,8 @@ import { commuteHubs, projects, site, type Project } from './site-data';
 import { assessCandidate, compareByPrescreen, prescreenCandidate, ASSUMED_PUBLIC_RATIO, type Needs, type OverReason, type Visit } from './decision';
 import { isMinorListing } from './catalogue';
 import ProjectMiniMap from './ProjectMiniMap';
+import { QuoteResult } from './AskingPrice';
+import { checkQuote } from './asking-price';
 import './decision.css';
 
 const sinyiCity: Record<string, string> = { 臺北市: 'Taipei-city', 新北市: 'NewTaipei-city', 桃園市: 'Taoyuan-city', 新竹市: 'Hsinchu-city', 新竹縣: 'Hsinchu-county' };
@@ -41,7 +43,7 @@ function restore(value: string): Plan {
 
 const reasonLabels: Record<OverReason, string> = { age: '尚無完工登記或屋齡太久', budget: '估計超出預算', elevator: '沒有電梯', commute: '車程太遠' };
 
-export default function DecisionWorkspace({ onHistory, onNeeds }: { onHistory: (id?: string) => void; onNeeds?: (input: { needs: Needs; today: string }) => void }) {
+export default function DecisionWorkspace({ onHistory, onNeeds }: { onHistory: (id?: string) => void; onNeeds?: (input: { needs: Needs; today: string; visits: Record<string, Visit> }) => void }) {
   const [plan, setPlan] = useState<Plan>(initial);
   const [ready, setReady] = useState(false);
   const [storageError, setStorageError] = useState('');
@@ -75,7 +77,7 @@ export default function DecisionWorkspace({ onHistory, onNeeds }: { onHistory: (
     catch { setStorageError('瀏覽器無法保存，請先匯出紀錄，避免關閉後遺失。'); }
   }, [plan, ready]);
   // 詳細頁、地圖與比較表用同一份條件估算總價，避免各頁數字不同
-  useEffect(() => { if (today) onNeeds?.({ needs: plan.needs, today }); }, [plan.needs, today, onNeeds]);
+  useEffect(() => { if (today) onNeeds?.({ needs: plan.needs, today, visits: plan.visits }); }, [plan.needs, plan.visits, today, onNeeds]);
   useEffect(() => {
     if (!active) return;
     dialog.current?.showModal();
@@ -164,6 +166,7 @@ export default function DecisionWorkspace({ onHistory, onNeeds }: { onHistory: (
           const result = assess(p); const record = plan.visits[p.id]; const failures = result.checks.filter(c => c.state === 'fail');
           const estimate = prescreenById.get(p.id) ?? prescreenCandidate(needs, p, today, commuteHubs);
           const saved = plan.saved.includes(p.id);
+          const quote = record?.asking ? checkQuote(record, p, today) : null;
           const badgeClass = record?.decision === '先排除' ? 'fail' : result.status !== 'unknown' ? result.status : `estimate-${estimate.level}`;
           const badgeText = record?.decision === '先排除' ? '我已排除' : result.status !== 'unknown' ? labels[result.status] : estimate.badge;
           // 卡片只留一句理由：真的不符合、或估計超出時才說明；其餘細節放在詳細頁。
@@ -179,6 +182,7 @@ export default function DecisionWorkspace({ onHistory, onNeeds }: { onHistory: (
                 <small>{p.price ? <>{p.price.median} 萬/坪 · {p.price.count} 筆成交</> : '尚無足夠成交紀錄'}</small>
               </div>
               {reason && <p className="decision-verdict">{reason}</p>}
+              {quote?.status === 'ready' && <p className={`decision-quote quote-text-${quote.level}`}>{quote.short}</p>}
               {record?.decision && <p className="decision-personal">我的決定：{record.decision}</p>}
             </div>
             <footer><button className="decision-card-main" aria-label={`查看${p.name}詳細資料`} onClick={() => onHistory(p.id)}>看詳細資料 <span>→</span></button><button onClick={() => open(p)}>{record ? '看屋紀錄' : '記錄看屋'}</button></footer>
@@ -186,7 +190,7 @@ export default function DecisionWorkspace({ onHistory, onNeeds }: { onHistory: (
         })}</div>
         {!candidates.length && <div className="decision-empty"><h3>{tab === 'saved' && !plan.saved.length ? '先留下值得研究的候選。' : '這個範圍還沒有候選。'}</h3><p>{tab === 'saved' && !plan.saved.length ? '在探索候選中加入清單，就能並排看取捨、保存看屋紀錄。' : '試試其他關鍵字或地區。沒有收錄，不代表當地沒有房子。'}</p><button onClick={() => { setQuery(''); setTab('discover'); setPlan(p => ({ ...p, city: '全部', district: '全部' })); }}>探索所有候選 →</button></div>}
         {candidates.length > limit && <button className="decision-more" onClick={() => setLimit(v => v + 6)}>再看 6 個候選 ↓</button>}
-        {tab === 'saved' && selected.length >= 2 && <section className="decision-comparison"><h2>把取捨放在同一張桌上。</h2><p>橫向滑動比較。問號代表缺證據，不是符合。</p><div className="decision-table-scroll"><table><thead><tr><th>你的底線</th>{selected.map(p => <th key={p.id}>{p.name}</th>)}</tr></thead><tbody>{assessCandidate(needs, {}, today).checks.map(c => <tr key={c.key}><th>{c.label}</th>{selected.map(p => { const check = assess(p).checks.find(x => x.key === c.key)!; return <td key={p.id}><b className={check.state}>{check.state === 'unknown' ? '? 待確認' : check.state === 'fail' ? '× 不符合' : '✓ 符合紀錄'}</b><small>{check.detail}</small></td>; })}</tr>)}<tr><th>看屋後的決定</th>{selected.map(p => <td key={p.id}>{plan.visits[p.id]?.decision || '還沒決定'}</td>)}</tr></tbody></table></div></section>}
+        {tab === 'saved' && selected.length >= 2 && <section className="decision-comparison"><h2>把取捨放在同一張桌上。</h2><p>橫向滑動比較。問號代表缺證據，不是符合。</p><div className="decision-table-scroll"><table><thead><tr><th>你的底線</th>{selected.map(p => <th key={p.id}>{p.name}</th>)}</tr></thead><tbody>{assessCandidate(needs, {}, today).checks.map(c => <tr key={c.key}><th>{c.label}</th>{selected.map(p => { const check = assess(p).checks.find(x => x.key === c.key)!; return <td key={p.id}><b className={check.state}>{check.state === 'unknown' ? '? 待確認' : check.state === 'fail' ? '× 不符合' : '✓ 符合紀錄'}</b><small>{check.detail}</small></td>; })}</tr>)}<tr><th>開價和成交比</th>{selected.map(p => { const quote = plan.visits[p.id]?.asking ? checkQuote(plan.visits[p.id], p, today) : null; return <td key={p.id}>{quote?.status === 'ready' ? <><b className={`quote-text-${quote.level}`}>{quote.headline}</b><small>{quote.facts[0]}{quote.cautions.length > 1 ? quote.cautions[0] : ''}</small></> : <><b className="unknown">? 還不能比</b><small>{quote ? quote.message : '還沒記錄開價'}</small></>}</td>; })}</tr><tr><th>看屋後的決定</th>{selected.map(p => <td key={p.id}>{plan.visits[p.id]?.decision || '還沒決定'}</td>)}</tr></tbody></table></div></section>}
       </section>
     </div>
     <footer className="decision-footer"><strong>居鑑</strong><span>少一點猜測，多一點依據。</span><button onClick={() => onHistory()}>在地圖上看所有建案 →</button></footer>
@@ -200,6 +204,8 @@ export default function DecisionWorkspace({ onHistory, onNeeds }: { onHistory: (
         <button type="button" className="decision-text-button" onClick={() => { setReplacing(true); setReconfirmed(false); setDraft({}); }}>改記另一戶（保存時會封存舊紀錄）</button>
         <div className="decision-field-pair"><label>確認來源<input value={draft.source || ''} onChange={e => field('source', e.target.value)} placeholder="例如：現場看屋、接待中心" maxLength={200} /></label><label>確認日期<input type="date" max={today} value={draft.date || ''} onChange={e => field('date', e.target.value)} /><button type="button" className="decision-text-button" onClick={() => field('date', localDate())}>填入今天</button></label></div>
         <div className="decision-field-pair"><label>含車位開價（萬元）<input type="number" min="1" step="any" value={draft.asking || ''} onChange={e => field('asking', e.target.value)} /></label><label>室內淨坪<input type="number" min="0.1" step="any" value={draft.indoor || ''} onChange={e => field('indoor', e.target.value)} /></label></div>
+        {active.building?.kind !== 'townhouse' && <div className="decision-field-pair"><label>權狀坪數，不含車位<input type="number" min="0.1" step="any" value={draft.area || ''} onChange={e => field('area', e.target.value)} placeholder="請業務提供" /></label><label>其中車位價（萬元）<input type="number" min="0" step="any" value={draft.parkingPrice || ''} onChange={e => field('parkingPrice', e.target.value)} placeholder="沒有車位填 0" /></label></div>}
+        <QuoteResult quote={draft} project={active} today={today} />
         <div className="decision-field-pair"><label>建築完成日期<input type="date" max={today} value={draft.completed || ''} onChange={e => field('completed', e.target.value)} /></label><label>可用電梯<select value={draft.elevator || ''} onChange={e => field('elevator', e.target.value)}><option value="">尚未確認</option><option value="yes">有</option><option value="no">沒有</option></select></label></div>
         <label>這一戶目前還在售嗎？<select value={draft.availability || ''} onChange={e => field('availability', e.target.value)}><option value="">尚未確認</option><option value="yes">已向銷售方確認在售</option><option value="no">已售出或停售</option></select></label>
         {(['A', 'B'] as const).filter(slot => needs[`destination${slot}`]).map(slot => <label key={slot}>到 {needs[`destination${slot}`]} 單程（分鐘）<input type="number" min="1" value={draft[`minutes${slot}`] || ''} onChange={e => field(`minutes${slot}`, e.target.value)} /></label>)}

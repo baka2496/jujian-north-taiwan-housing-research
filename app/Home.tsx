@@ -5,11 +5,12 @@ import regionConfig from "@/data/regions.json";
 import { matchesGeography, toggleComparison, comparableProjects, priceSampleLabel, paginateProjects, regionAfterMapNavigation, displayBuilder, isMinorListing, medianValue, missingDataLabels } from "./catalogue";
 import InteractiveMap, { type MapCamera } from "./InteractiveMap";
 import MapExplorer from "./MapExplorer";
+import AskingPrice from "./AskingPrice";
 import DecisionWorkspace from "./DecisionWorkspace";
 import ThemeToggle from "./ThemeToggle";
 import { commuteHubs, loadAmenityPois, projectById, projects, site, type AmenityCategory, type AmenityPoi, type AmenityProfileKey, type AmenityWeights, type FullQuality, type NearestAmenity, type Project, type ProjectDetail, type SupplyChange } from "./site-data";
 import { useProjectDetails } from "./useProjectDetails";
-import { prescreenCandidate, type Needs, type Prescreen } from "./decision";
+import { prescreenCandidate, type Needs, type Prescreen, type Visit } from "./decision";
 
 type InterfaceIconName = "search" | "filter" | "list" | "map" | "arrow" | "check";
 
@@ -311,7 +312,7 @@ export default function Home() {
   const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
   const [amenityLayers, setAmenityLayers] = useState<AmenityCategory[]>([]);
   const [amenityPois, setAmenityPois] = useState<AmenityPoi[]>([]);
-  const [buyer, setBuyer] = useState<{ needs: Needs; today: string } | null>(null);
+  const [buyer, setBuyer] = useState<{ needs: Needs; today: string; visits: Record<string, Visit> } | null>(null);
   const [urlReady, setUrlReady] = useState(false);
   const [shared, setShared] = useState(false);
   const [streetViewInteractive, setStreetViewInteractive] = useState(false);
@@ -873,6 +874,7 @@ export default function Home() {
               <section>
                 <h3>成交行情</h3>
                 {activeEstimate?.budget.total && <div className={`price-estimate estimate-${activeEstimate.budget.level}`}><span>估計總價</span><strong>{activeEstimate.budget.total}</strong><p>{activeEstimate.budget.detail}。這是歷史成交估算，不是開價。</p></div>}
+                {buyer && <AskingPrice key={active.id} project={active} saved={buyer.visits[active.id]} today={buyer.today} />}
                 {active.price ? <>
                   <div className="drawer-price"><span>中位單價</span><strong>{active.price.median}</strong><small>萬／坪</small><p>{active.price.low}–{active.price.high} 萬／坪</p></div>
                   <div className="region-benchmark"><span>{benchmarkName(active)}中位數</span><strong>{activeRegionMedian ?? "待補"} 萬／坪</strong><b>{priceComparison(active)}</b></div>
