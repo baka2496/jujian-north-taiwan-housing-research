@@ -183909,8 +183909,8 @@
     "lastProjectScanAt": "2026-12-25",
     "officialEligibleCount": 3436,
     "catalogueCount": 3412,
-    "autoAddedCount": 998,
-    "updatedExistingCount": 1,
+    "autoAddedCount": 0,
+    "updatedExistingCount": 0,
     "historicalBacklogCount": 0,
     "attentionCount": 91,
     "policy": "完整匯入可安全辨識的住宅建案，不設數量、戶數或申報日期門檻；既有案不自動刪除，歧義資料不覆蓋。"
