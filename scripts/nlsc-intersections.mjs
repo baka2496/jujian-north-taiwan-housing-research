@@ -24,6 +24,8 @@ export function normalizeRoadName(value = "") {
     .normalize("NFKC")
     .replaceAll("台", "臺")
     .replace(/([路道])([0-9]{1,2})段/gu, (_match, road, section) => `${road}${sectionNumberText(section)}段`)
+    // 「內厝11路」的官方路名是「內厝十一路」
+    .replace(/(?<=\p{Script=Han})([0-9]{1,2})(?=[路街])/gu, (number) => sectionNumberText(number))
     .replace(/[\s，,、。．·・()（）]/gu, "")
     .replace(/(?:交岔路口|交叉路口|交叉口|交界處)$/gu, "")
     .replace(/路口$/u, "路")
@@ -92,10 +94,29 @@ export function findCrossRoad(crossRoads, targetRoad) {
   return sectioned.length === 1 ? sectioned[0] : null;
 }
 
+// 內政部備查資料的新竹市只寫「新竹市」，但官方路口資料分成東區、北區、香山區三個代碼。
+// 2026-12 以前只查東區（O01），北區與香山區的路全部查不到，所以大多沒有位置。
+export const citySubdistricts = { 新竹市: { 東區: "O01", 北區: "O02", 香山區: "O03" } };
+
+/** 這個地址要查哪些行政區代碼；地址寫明區名時只查那一區。 */
+export function townCodes(city, district, address = "", fallbackCode = null) {
+  const subdistricts = citySubdistricts[city];
+  if (!subdistricts) return fallbackCode ? [fallbackCode] : [];
+  const rest = address.normalize("NFKC").trim().replace(city, "");
+  const named = Object.keys(subdistricts).find((name) => rest.startsWith(name));
+  return named ? [subdistricts[named]] : Object.values(subdistricts);
+}
+
+/** 同一條路的官方寫法可能不同：臺／台、地址前面多寫了里名。依序嘗試，先用原本的寫法。 */
+export function roadNameVariants(road) {
+  const withoutVillage = road.replace(/^\p{Script=Han}{1,3}里(?=\p{Script=Han}{2,}[路街道])/u, "");
+  return [...new Set([road, withoutVillage].flatMap((name) => [name, name.replaceAll("臺", "台")]))];
+}
+
 // 申報地址可能帶縣市區名或道路寬度（例：桃園市觀音區富貴一街、15米文昌五街），查官方路名前先去掉。
 export function cleanDeclaredAddress(address = "", city = "", district = "") {
   let value = address.normalize("NFKC").trim();
-  for (const prefix of [city, district, city.replace("臺", "台")]) {
+  for (const prefix of [city, city.replace("臺", "台"), district, ...Object.keys(citySubdistricts[city] || {})]) {
     if (prefix && value.startsWith(prefix)) value = value.slice(prefix.length);
   }
   return value.replace(/\d+(?:\.\d+)?(?:米|公尺|M|m)(?=[\p{Script=Han}])/gu, "");

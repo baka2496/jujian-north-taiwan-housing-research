@@ -1,0 +1,78 @@
+# 內政部每月 1、11、21 日發布新一期成交，兩天後自動抓資料、檢查、測試。
+# 全部通過才會更新 main；任何一步失敗就不動網站，並開一個 issue 通知。
+name: 自動更新資料
+
+on:
+  schedule:
+    - cron: "17 20 2,12,22 * *" # 台灣時間 3、13、23 日 04:17
+  workflow_dispatch:
+
+concurrency:
+  group: data-update
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: 沿用上次下載的官方檔案
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/source
+            data/cache
+          key: official-data-${{ github.run_id }}
+          restore-keys: official-data-
+      - name: 安裝套件
+        run: npm ci
+      - name: 更新成交、建案、定位與路線
+        # 地圖服務偶爾會斷線；失敗會自動還原，再退回只更新建案與成交
+        run: npm run data:update -- --amenities-new || npm run data:update
+      - name: 核對變動幅度
+        run: node scripts/check-update-size.mjs
+      - name: 型別檢查
+        run: npm run typecheck
+      - name: 程式風格檢查（lint）
+        run: npm run lint
+      - name: 資料檢查
+        run: npm run data:check
+      - name: 建置並跑測試
+        run: npm test
+      - name: 更新 main
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed README.md
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -m "Update official data ($(TZ=Asia/Taipei date +%F))"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: 發布到 Cloudflare
+        # 還沒設定 CLOUDFLARE_API_TOKEN 時略過，資料仍會進 main，等下次手動發布
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::warning::資料已更新到 main，但尚未設定 Cloudflare 金鑰，網站沒有自動發布"; exit 0; fi
+          npx wrangler deploy --config dist/server/wrangler.json --name jujian-north-taiwan
+      - name: 失敗時開 issue 通知
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "自動更新資料失敗（$(TZ=Asia/Taipei date +%F)）" \
+            --body "網站維持原本的資料，沒有受影響。紀錄：$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

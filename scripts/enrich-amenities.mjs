@@ -10,6 +10,8 @@ import {
   parseTownItems,
   ROAD_EXTENT_MAX_RADIUS_METERS,
   roadExtent,
+  roadNameVariants,
+  townCodes,
 } from "./nlsc-intersections.mjs";
 import { regionFor } from "./regions.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -320,26 +322,34 @@ async function loadNlscAdminCodes(projects) {
   return cached;
 }
 
+// 自動更新每次都在乾淨環境執行，沒有下載快取；只處理新建案與地址有改的建案，不重查一千多條路。
+export function needsOfficialLookup(location, newOnly) {
+  if (!newOnly) return true;
+  return retryableLocationMethods.has(location?.method) && location.officialLookup !== "no-match";
+}
+
 function canUseOfficialIntersection(location) {
   return ["region-center", "catalogue-fallback", "nominatim-road", "nlsc-road-extent"].includes(location?.method);
 }
 
-async function refineOfficialIntersections(locations, projects) {
+async function refineOfficialIntersections(locations, allProjects, newOnly) {
+  const projects = allProjects.filter((project) => needsOfficialLookup(locations[project.id], newOnly));
+  if (!projects.length) return locations;
   const cache = await readJson(intersectionCachePath, {});
   const admin = await loadNlscAdminCodes(projects);
   const automaticSpecs = Object.fromEntries(projects.flatMap((project) => {
     if (officialIntersectionSpecs[project.id] || !canUseOfficialIntersection(locations[project.id])) return [];
     const roads = extractIntersectionRoads(cleanDeclaredAddress(project.address, project.city, project.district));
     const county = admin.counties?.[project.city];
-    const town = admin.towns?.[project.city]?.[project.district];
-    return roads && county && town ? [[project.id, { county, town, road: roads[0], cross: roads[1] }]] : [];
+    const towns = townCodes(project.city, project.district, project.address, admin.towns?.[project.city]?.[project.district]);
+    return roads && county && towns.length ? [[project.id, { county, towns, road: roads[0], cross: roads[1] }]] : [];
   }));
-  const specs = { ...automaticSpecs, ...officialIntersectionSpecs };
+  const specs = newOnly ? automaticSpecs : { ...automaticSpecs, ...officialIntersectionSpecs };
   let matchedCount = 0;
   let fetchedCount = 0;
   const intervalMs = Math.max(100, Number(process.env.JUJIAN_NLSC_INTERVAL_MS || 200));
 
-  async function crossRoadsFor(spec) {
+  async function crossRoadsInTown(spec) {
     const cacheKey = `${spec.county}/${spec.town}/${spec.road}`;
     if (!Object.hasOwn(cache, cacheKey)) {
       const url = `https://api.nlsc.gov.tw/idc/ListRoadCross/${spec.county}/${spec.town}/${encodeURIComponent(spec.road)}`;
@@ -349,6 +359,16 @@ async function refineOfficialIntersections(locations, projects) {
       await sleep(intervalMs);
     }
     return cache[cacheKey];
+  }
+
+  // 依序嘗試官方可能的寫法；同一條路跨區時合併各區的路口。
+  async function crossRoadsFor({ county, town, towns = [town], road }) {
+    for (const name of roadNameVariants(road)) {
+      const found = [];
+      for (const code of towns) found.push(...await crossRoadsInTown({ county, town: code, road: name }));
+      if (found.length) return found;
+    }
+    return [];
   }
 
   for (const [projectId, spec] of Object.entries(specs)) {
@@ -384,10 +404,10 @@ async function refineOfficialIntersections(locations, projects) {
   for (const project of projects) {
     if (!retryableLocationMethods.has(locations[project.id]?.method)) continue;
     const county = admin.counties?.[project.city];
-    const town = admin.towns?.[project.city]?.[project.district];
-    if (!county || !town) continue;
+    const towns = townCodes(project.city, project.district, project.address, admin.towns?.[project.city]?.[project.district]);
+    if (!county || !towns.length) continue;
     for (const road of declaredRoadQueries(cleanDeclaredAddress(project.address, project.city, project.district))) {
-      const extent = roadExtent(await crossRoadsFor({ county, town, road }));
+      const extent = roadExtent(await crossRoadsFor({ county, towns, road }));
       if (!extent) continue;
       if (extent.radiusMeters > ROAD_EXTENT_MAX_RADIUS_METERS) {
         roadTooLong += 1;
@@ -406,6 +426,8 @@ async function refineOfficialIntersections(locations, projects) {
       break;
     }
   }
+  // 記下查過但查不到，下次自動更新不用重查；重跑完整定位時仍會再試。
+  for (const project of projects) if (retryableLocationMethods.has(locations[project.id]?.method)) locations[project.id] = { ...locations[project.id], officialLookup: "no-match" };
   console.log(`NLSC 道路概略位置：新增 ${roadMatched} 案；${roadTooLong} 案道路太長無法判斷位置，維持未確認`);
   return locations;
 }
@@ -629,26 +651,58 @@ function gradeFor(score) {
   return "機能較少";
 }
 
+// 位置和最近設施都沒變時沿用上次的路線時間，更新才不用把全部建案重算一次。
+export function carryOverRoutes(previous, location, nearest, costcoStoresUnchanged) {
+  const same = previous?.location && previous.location.latitude === location.latitude && previous.location.longitude === location.longitude;
+  if (!same || location.confidence === "estimated") return nearest;
+  return Object.fromEntries(Object.entries(nearest).map(([category, poi]) => {
+    const before = previous.nearest?.[category];
+    if (!poi || !before?.routes?.walking) return [category, poi];
+    if (category === "costco") return [category, costcoStoresUnchanged && before.chosenBy === "peak-driving" ? before : poi];
+    const unchanged = before.id === poi.id && before.latitude === poi.latitude && before.longitude === poi.longitude;
+    return [category, unchanged ? { ...poi, routes: before.routes } : poi];
+  }));
+}
+
+/** 已評估過、位置沒變的建案，直接沿用；分數由 enrich-route-times 依既有路線重新加總。 */
+export function reusableAmenity(previous, location) {
+  if (!previous || previous.scoreReliability === "unavailable" || location.confidence === "estimated") return null;
+  if (previous.location.latitude !== location.latitude || previous.location.longitude !== location.longitude) return null;
+  if (!Object.values(previous.nearest).every((poi) => !poi || (poi.routes?.walking && poi.routes?.driving && poi.routes?.peakDriving))) return null;
+  return { ...previous, location, score: previous.distanceScore, rawScore: previous.distanceScore, grade: gradeFor(previous.distanceScore) };
+}
+
 async function main() {
+  const newOnly = process.argv.includes("--new-only");
   await mkdir(cacheDirectory, { recursive: true });
   const projectDataset = await readJson(projectsPath, null);
   const previousDataset = await readJson(outputPath, { projects: {} });
   const { locationProjects, scoredProjects } = splitAmenityWork(projectDataset.projects);
   const geocoded = await geocodeProjects(locationProjects, previousDataset.projects || {});
-  const locations = await applyManualOverrides(await refineOfficialIntersections(geocoded, locationProjects));
+  const locations = await applyManualOverrides(await refineOfficialIntersections(geocoded, locationProjects, newOnly));
   const outside = locationProjects.filter((project) => locations[project.id].confidence !== "estimated" && !insideAmenityBounds(locations[project.id]));
   if (outside.length) throw new Error(`建案位置超出設施查詢範圍：${outside.map((project) => project.name).join("、")}`);
-  const pois = normalizePois(await loadOverpass());
+  const reused = new Map(newOnly ? scoredProjects.flatMap((project) => {
+    const previous = reusableAmenity(previousDataset.projects?.[project.id], locations[project.id]);
+    return previous ? [[project.id, previous]] : [];
+  }) : []);
+  const toEvaluate = scoredProjects.filter((project) => !reused.has(project.id) && !(newOnly && locations[project.id].confidence === "estimated"));
+  const refreshPois = !newOnly || toEvaluate.length > 0;
+  const pois = refreshPois ? normalizePois(await loadOverpass()) : previousDataset.pois;
   const poisByCategory = Object.groupBy(pois, (poi) => poi.category);
-  const scoredProjectIds = new Set(scoredProjects.map((project) => project.id));
+  const evaluatedIds = new Set(toEvaluate.map((project) => project.id));
   const projects = Object.fromEntries(locationProjects
-    .filter((project) => !scoredProjectIds.has(project.id))
-    .map((project) => [project.id, unavailableAmenityProject(locations[project.id])]));
+    .filter((project) => !evaluatedIds.has(project.id))
+    .map((project) => [project.id, reused.get(project.id) || unavailableAmenityProject(locations[project.id])]));
   const mapPoiIds = new Set();
+  const costcoKey = (items) => (items || []).filter((poi) => poi.category === "costco").map((poi) => `${poi.id}:${poi.latitude}:${poi.longitude}`).sort().join("|");
+  const costcoStoresUnchanged = costcoKey(previousDataset.pois) === costcoKey(pois);
 
-  for (const project of scoredProjects) {
+  for (const { nearest } of reused.values()) Object.values(nearest).forEach((poi) => poi && mapPoiIds.add(poi.id));
+  for (const project of toEvaluate) {
     const location = locations[project.id];
-    const nearest = Object.fromEntries(Object.keys(categories).map((category) => [category, nearestPoi(location, poisByCategory[category] || [], category)]));
+    const measured = Object.fromEntries(Object.keys(categories).map((category) => [category, nearestPoi(location, poisByCategory[category] || [], category)]));
+    const nearest = carryOverRoutes(previousDataset.projects?.[project.id], location, measured, costcoStoresUnchanged);
     // 附近數量用完整設施清單計算；網頁只帶各建案最近的設施，避免檔案過大。
     const nearbyCounts = Object.fromEntries(Object.keys(categories).map((category) => [
       category,
@@ -673,7 +727,9 @@ async function main() {
       nearbyCounts,
     };
   }
-  const mapPois = pois.filter((poi) => mapPoiIds.has(poi.id));
+  // 沿用的建案可能指到這次圖資已改掉的設施，地圖要繼續找得到它
+  const knownPoiIds = new Set(pois.map((poi) => poi.id));
+  const mapPois = [...pois, ...(reused.size ? (previousDataset.pois || []).filter((poi) => !knownPoiIds.has(poi.id)) : [])].filter((poi) => mapPoiIds.has(poi.id));
 
   const payload = {
     generatedAt,
@@ -695,10 +751,11 @@ async function main() {
       scoreDisclaimer: "官方路口位置的分數標為可信；道路概略位置的分數標為估算；位置未確認的建案不顯示分數。",
       poiBounds: overpassBounds,
       scoreRules,
+      ...(previousDataset.methodology?.routing ? { routing: previousDataset.methodology.routing } : {}),
     },
     categories,
-    poiCount: pois.length,
-    poiCountsByCategory: Object.fromEntries(Object.keys(categories).map((category) => [category, (poisByCategory[category] || []).length])),
+    poiCount: refreshPois ? pois.length : previousDataset.poiCount,
+    poiCountsByCategory: refreshPois ? Object.fromEntries(Object.keys(categories).map((category) => [category, (poisByCategory[category] || []).length])) : previousDataset.poiCountsByCategory,
     mapPoiCount: mapPois.length,
     pois: mapPois,
     projects,
@@ -706,7 +763,7 @@ async function main() {
 
   await writeFile(outputPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
   const counts = Object.keys(categories).map((category) => `${categories[category].label} ${(poisByCategory[category] || []).length}`).join("、");
-  console.log(`完成：定位 ${locationProjects.length} 個建案，機能評估 ${scoredProjects.length} 個建案，${pois.length} 個設施（${counts}），地圖保留 ${mapPois.length} 個`);
+  console.log(`完成：定位 ${locationProjects.length} 個建案，機能評估 ${toEvaluate.length} 個建案（沿用 ${reused.size} 個），${pois.length} 個設施（${counts}），地圖保留 ${mapPois.length} 個`);
   console.log(`輸出：${outputPath}`);
 }
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-18",
+  "generatedAt": "2026-12-25",
   "methodology": {
     "publishRule": "僅刊登 A 級可直接核對資料，或至少兩個互相獨立來源構成的 B 級資料；C 級線索不形成品質結論。",
     "noEventDisclaimer": "0 件已刊登事件只代表目前沒有資料通過刊登門檻，不代表建案沒有漏水或施工問題。",
@@ -63,15 +63,15 @@
     }
   ],
   "summary": {
-    "projectCount": 2391,
+    "projectCount": 2414,
     "publishedEventCount": 7,
     "defectEventCount": 0,
     "contractEventCount": 7,
-    "queuedCount": 2349,
+    "queuedCount": 2372,
     "reviewedCount": 42,
-    "verifiedLocationCount": 393,
-    "approximateLocationCount": 1093,
-    "awaitingParcelCount": 905
+    "verifiedLocationCount": 405,
+    "approximateLocationCount": 1231,
+    "awaitingParcelCount": 778
   },
   "projects": {
     "林口-01-097315": {
@@ -4764,9 +4764,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -5349,9 +5349,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -6259,9 +6259,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -6519,9 +6519,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -7234,9 +7234,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -7299,9 +7299,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -9379,9 +9379,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -11069,9 +11069,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -13214,9 +13214,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -15099,9 +15099,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -16659,9 +16659,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -19915,9 +19915,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -19980,9 +19980,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -21410,9 +21410,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -22255,9 +22255,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -26037,9 +26037,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -26297,9 +26297,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -27402,9 +27402,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -28182,9 +28182,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -31757,9 +31757,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -32472,9 +32472,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -33122,9 +33122,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -35462,9 +35462,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -38062,9 +38062,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -39167,9 +39167,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -39622,9 +39622,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -42807,9 +42807,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -43392,9 +43392,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -46258,9 +46258,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -47233,9 +47233,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -47363,9 +47363,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -47428,9 +47428,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -50838,9 +50838,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -52995,9 +52995,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -53125,9 +53125,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -53385,9 +53385,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -53580,9 +53580,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -54945,9 +54945,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -55335,9 +55335,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -56180,9 +56180,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -59170,9 +59170,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -60021,9 +60021,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -60281,9 +60281,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -60931,9 +60931,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -62491,9 +62491,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -63082,9 +63082,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -63147,9 +63147,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -64589,9 +64589,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -65629,9 +65629,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -66409,9 +66409,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -70120,9 +70120,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -70250,9 +70250,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -71420,9 +71420,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
         "parcel": null
       },
       "events": []
@@ -71485,9 +71485,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
         "parcel": null
       },
       "events": []
@@ -72070,9 +72070,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -72915,9 +72915,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -73305,9 +73305,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -73695,9 +73695,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -74215,9 +74215,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -76750,9 +76750,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -77270,9 +77270,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -77335,9 +77335,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -77465,9 +77465,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -78570,9 +78570,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -78700,9 +78700,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -80272,9 +80272,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -81903,9 +81903,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -82943,9 +82943,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -83008,9 +83008,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -83138,9 +83138,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -85561,9 +85561,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -85691,9 +85691,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -89609,9 +89609,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -93840,9 +93840,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -95666,9 +95666,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -95926,9 +95926,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -95991,9 +95991,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -96511,9 +96511,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
         "parcel": null
       },
       "events": []
@@ -96966,9 +96966,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -98532,9 +98532,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -98662,9 +98662,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -99383,9 +99383,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -99779,9 +99779,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -100104,9 +100104,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -102320,9 +102320,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -102385,9 +102385,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -102840,9 +102840,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -106043,9 +106043,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -106888,9 +106888,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -107018,9 +107018,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -108123,9 +108123,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -111911,9 +111911,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -113211,9 +113211,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -113276,9 +113276,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -114647,9 +114647,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
         "parcel": null
       },
       "events": []
@@ -116207,9 +116207,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
         "parcel": null
       },
       "events": []
@@ -116272,9 +116272,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -118163,9 +118163,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -119788,9 +119788,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -121419,9 +121419,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -122069,9 +122069,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -122134,9 +122134,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -122530,10 +122530,16 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
-        "parcel": null
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
+        "parcel": {
+          "sectionName": "力行段",
+          "sectionCode": "0466",
+          "parcelNumber": "116",
+          "parcelCode": "046601160000",
+          "officialMapUrl": "https://maps.nlsc.gov.tw/goland/F/046601160000"
+        }
       },
       "events": []
     },
@@ -123446,9 +123452,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
         "parcel": null
       },
       "events": []
@@ -128782,9 +128788,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -129893,9 +129899,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -130484,9 +130490,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -130744,9 +130750,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -131134,9 +131140,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -133610,9 +133616,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -134656,9 +134662,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -135306,9 +135312,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -136086,9 +136092,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -136801,9 +136807,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -138042,9 +138048,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -139094,9 +139100,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -139354,9 +139360,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -140205,9 +140211,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -140270,9 +140276,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -140991,9 +140997,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -141186,9 +141192,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -141251,9 +141257,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -141446,9 +141452,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
         "parcel": null
       },
       "events": []
@@ -144253,9 +144259,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -149453,9 +149459,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -149518,9 +149524,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -149583,9 +149589,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -149778,9 +149784,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -149973,9 +149979,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -150493,9 +150499,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -152443,9 +152449,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -156225,10 +156231,16 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
-        "parcel": null
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
+        "parcel": {
+          "sectionName": "力行段",
+          "sectionCode": "0466",
+          "parcelNumber": "295",
+          "parcelCode": "046602950000",
+          "officialMapUrl": "https://maps.nlsc.gov.tw/goland/F/046602950000"
+        }
       },
       "events": []
     },
@@ -156420,9 +156432,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -156485,9 +156497,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -156550,9 +156562,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -156683,6 +156695,1513 @@
         "status": "awaiting-parcel-check",
         "label": "等待地號核對",
         "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-883c0c2045": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "岩美柏蔚",
+        "岩美開發建設有限公司",
+        "115桃市都建執照字第會壢00724號",
+        "三座屋段三座屋小段1471-4地號"
+      ],
+      "defectSearchTerms": [
+        "岩美柏蔚 漏水",
+        "岩美柏蔚 壁癌",
+        "岩美柏蔚 磁磚脫落",
+        "岩美柏蔚 地下室積水",
+        "岩美柏蔚 電梯",
+        "岩美柏蔚 隔音",
+        "岩美柏蔚 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "岩美柏蔚"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-be8382661b": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "巧琢·拾六",
+        "丞懋建設股份有限公司 負責:劉知諭 等如附表",
+        "桃市都建執照字第會楊00308-01號",
+        "楊富段1319地號"
+      ],
+      "defectSearchTerms": [
+        "巧琢·拾六 漏水",
+        "巧琢·拾六 壁癌",
+        "巧琢·拾六 磁磚脫落",
+        "巧琢·拾六 地下室積水",
+        "巧琢·拾六 電梯",
+        "巧琢·拾六 隔音",
+        "巧琢·拾六 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "巧琢·拾六"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-city-633afed2eb": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "稑森",
+        "昌禾開發建設股份有限公司",
+        "(115)府都建字第00079號",
+        "光武段846地號"
+      ],
+      "defectSearchTerms": [
+        "稑森 漏水",
+        "稑森 壁癌",
+        "稑森 磁磚脫落",
+        "稑森 地下室積水",
+        "稑森 電梯",
+        "稑森 隔音",
+        "稑森 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "稑森"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-county-65ee0599b0": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "新祐大極",
+        "新祐建設股份有限公司",
+        "（115）府建字第00263號",
+        "竹東段竹東小段45-27地號"
+      ],
+      "defectSearchTerms": [
+        "新祐大極 漏水",
+        "新祐大極 壁癌",
+        "新祐大極 磁磚脫落",
+        "新祐大極 地下室積水",
+        "新祐大極 電梯",
+        "新祐大極 隔音",
+        "新祐大極 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "新祐大極"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-bdd5a8932e": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "大亮富鈺",
+        "大亮建築股份有限公司",
+        "115桃市都建執照字第會園00802號",
+        "青山段408地號"
+      ],
+      "defectSearchTerms": [
+        "大亮富鈺 漏水",
+        "大亮富鈺 壁癌",
+        "大亮富鈺 磁磚脫落",
+        "大亮富鈺 地下室積水",
+        "大亮富鈺 電梯",
+        "大亮富鈺 隔音",
+        "大亮富鈺 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "大亮富鈺"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "linkou-c75ff01018": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "御上麗境",
+        "大堅建設股份有限公司",
+        "115林建字第00243號",
+        "國宅段62-2地號"
+      ],
+      "defectSearchTerms": [
+        "御上麗境 漏水",
+        "御上麗境 壁癌",
+        "御上麗境 磁磚脫落",
+        "御上麗境 地下室積水",
+        "御上麗境 電梯",
+        "御上麗境 隔音",
+        "御上麗境 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "御上麗境"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "linkou-e6016f49cf": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "寶徠大用",
+        "寶徠建設股份有限公司",
+        "115林建字第00143號",
+        "力行段754地號"
+      ],
+      "defectSearchTerms": [
+        "寶徠大用 漏水",
+        "寶徠大用 壁癌",
+        "寶徠大用 磁磚脫落",
+        "寶徠大用 地下室積水",
+        "寶徠大用 電梯",
+        "寶徠大用 隔音",
+        "寶徠大用 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "寶徠大用"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
+        "parcel": {
+          "sectionName": "力行段",
+          "sectionCode": "0466",
+          "parcelNumber": "754",
+          "parcelCode": "046607540000",
+          "officialMapUrl": "https://maps.nlsc.gov.tw/goland/F/046607540000"
+        }
+      },
+      "events": []
+    },
+    "linkou-012605bd69": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "盛德正",
+        "盛德建設股份有限公司",
+        "115林建字第00274號",
+        "麗林段437地號"
+      ],
+      "defectSearchTerms": [
+        "盛德正 漏水",
+        "盛德正 壁癌",
+        "盛德正 磁磚脫落",
+        "盛德正 地下室積水",
+        "盛德正 電梯",
+        "盛德正 隔音",
+        "盛德正 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "盛德正"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
+        "parcel": {
+          "sectionName": "麗林段",
+          "sectionCode": "0465",
+          "parcelNumber": "437",
+          "parcelCode": "046504370000",
+          "officialMapUrl": "https://maps.nlsc.gov.tw/goland/F/046504370000"
+        }
+      },
+      "events": []
+    },
+    "taoyuan-f438d9f417": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "富來首席",
+        "富來建設股份有限公司",
+        "113桃市都建執照字第會平00037號",
+        "三興段29地號"
+      ],
+      "defectSearchTerms": [
+        "富來首席 漏水",
+        "富來首席 壁癌",
+        "富來首席 磁磚脫落",
+        "富來首席 地下室積水",
+        "富來首席 電梯",
+        "富來首席 隔音",
+        "富來首席 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "富來首席"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-05b8240d1f": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "達和MIT",
+        "達和建設股份有限公司",
+        "桃市都建執照字第會龍02139-01號",
+        "八德段295地號"
+      ],
+      "defectSearchTerms": [
+        "達和MIT 漏水",
+        "達和MIT 壁癌",
+        "達和MIT 磁磚脫落",
+        "達和MIT 地下室積水",
+        "達和MIT 電梯",
+        "達和MIT 隔音",
+        "達和MIT 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "達和MIT"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-fdf85a2e5f": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "站前賞",
+        "弘茂建設股份有限公司",
+        "桃市都建執照字第會壢00126-02號",
+        "豐興段277地號"
+      ],
+      "defectSearchTerms": [
+        "站前賞 漏水",
+        "站前賞 壁癌",
+        "站前賞 磁磚脫落",
+        "站前賞 地下室積水",
+        "站前賞 電梯",
+        "站前賞 隔音",
+        "站前賞 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "站前賞"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-5ff56c28ec": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "合遠澐邸",
+        "合遠建設股份有限公司",
+        "桃市都建執照字第會壢00380-02號",
+        "豐興段349地號"
+      ],
+      "defectSearchTerms": [
+        "合遠澐邸 漏水",
+        "合遠澐邸 壁癌",
+        "合遠澐邸 磁磚脫落",
+        "合遠澐邸 地下室積水",
+        "合遠澐邸 電梯",
+        "合遠澐邸 隔音",
+        "合遠澐邸 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "合遠澐邸"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-10789209ec": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "禾沐山居社區",
+        "東傑建設開發股份有限公司",
+        "114桃市都建執照字第會龍829-01號",
+        "金龍段2192地號"
+      ],
+      "defectSearchTerms": [
+        "禾沐山居社區 漏水",
+        "禾沐山居社區 壁癌",
+        "禾沐山居社區 磁磚脫落",
+        "禾沐山居社區 地下室積水",
+        "禾沐山居社區 電梯",
+        "禾沐山居社區 隔音",
+        "禾沐山居社區 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "禾沐山居社區"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-e10794c320": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "璟都寶閣麗",
+        "信都建設股份有限公司",
+        "115桃市都建執照字第會桃01032號",
+        "新埔段183地號"
+      ],
+      "defectSearchTerms": [
+        "璟都寶閣麗 漏水",
+        "璟都寶閣麗 壁癌",
+        "璟都寶閣麗 磁磚脫落",
+        "璟都寶閣麗 地下室積水",
+        "璟都寶閣麗 電梯",
+        "璟都寶閣麗 隔音",
+        "璟都寶閣麗 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "璟都寶閣麗"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-0c7afe390f": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "昭揚大睿",
+        "昭揚開發股份有限公司",
+        "115桃市都建執照字第會壢01021號",
+        "中運段162地號"
+      ],
+      "defectSearchTerms": [
+        "昭揚大睿 漏水",
+        "昭揚大睿 壁癌",
+        "昭揚大睿 磁磚脫落",
+        "昭揚大睿 地下室積水",
+        "昭揚大睿 電梯",
+        "昭揚大睿 隔音",
+        "昭揚大睿 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "昭揚大睿"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-7785247f3f": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "昭揚藝文",
+        "昭揚開發股份有限公司",
+        "(115)桃市都建執照字第會桃00988",
+        "同安段1181-1地號"
+      ],
+      "defectSearchTerms": [
+        "昭揚藝文 漏水",
+        "昭揚藝文 壁癌",
+        "昭揚藝文 磁磚脫落",
+        "昭揚藝文 地下室積水",
+        "昭揚藝文 電梯",
+        "昭揚藝文 隔音",
+        "昭揚藝文 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "昭揚藝文"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-ea597d32ef": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "溪福里岸",
+        "溪福建設股份有限公司",
+        "113八建字第00161號",
+        "臺北港段61地號"
+      ],
+      "defectSearchTerms": [
+        "溪福里岸 漏水",
+        "溪福里岸 壁癌",
+        "溪福里岸 磁磚脫落",
+        "溪福里岸 地下室積水",
+        "溪福里岸 電梯",
+        "溪福里岸 隔音",
+        "溪福里岸 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "溪福里岸"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-4d3fb072d0": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "宏利發SUN PARK",
+        "宏利發建設股份有限公司",
+        "114重建字第00267號",
+        "富貴段433地號"
+      ],
+      "defectSearchTerms": [
+        "宏利發SUN PARK 漏水",
+        "宏利發SUN PARK 壁癌",
+        "宏利發SUN PARK 磁磚脫落",
+        "宏利發SUN PARK 地下室積水",
+        "宏利發SUN PARK 電梯",
+        "宏利發SUN PARK 隔音",
+        "宏利發SUN PARK 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "宏利發SUN PARK"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-b0c19bc4f5": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "宸熙丰璽",
+        "臺億建築經理股份有限公司",
+        "115莊建字第00081號",
+        "全安段784地號"
+      ],
+      "defectSearchTerms": [
+        "宸熙丰璽 漏水",
+        "宸熙丰璽 壁癌",
+        "宸熙丰璽 磁磚脫落",
+        "宸熙丰璽 地下室積水",
+        "宸熙丰璽 電梯",
+        "宸熙丰璽 隔音",
+        "宸熙丰璽 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "宸熙丰璽"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-d3c9cbaad8": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "茂德詠河",
+        "中德建設股份有限公司",
+        "115永建字第00281號",
+        "永成段2地號"
+      ],
+      "defectSearchTerms": [
+        "茂德詠河 漏水",
+        "茂德詠河 壁癌",
+        "茂德詠河 磁磚脫落",
+        "茂德詠河 地下室積水",
+        "茂德詠河 電梯",
+        "茂德詠河 隔音",
+        "茂德詠河 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "茂德詠河"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-e5154be9c0": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "武泰臻藏",
+        "武泰建設股份有限公司",
+        "115泰建字00277號",
+        "同榮段244地號"
+      ],
+      "defectSearchTerms": [
+        "武泰臻藏 漏水",
+        "武泰臻藏 壁癌",
+        "武泰臻藏 磁磚脫落",
+        "武泰臻藏 地下室積水",
+        "武泰臻藏 電梯",
+        "武泰臻藏 隔音",
+        "武泰臻藏 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "武泰臻藏"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-2a2f1ca094": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "敦陽擎天",
+        "敦陽國際開發股份有限公司",
+        "115中建字第00260號",
+        "民利段117地號"
+      ],
+      "defectSearchTerms": [
+        "敦陽擎天 漏水",
+        "敦陽擎天 壁癌",
+        "敦陽擎天 磁磚脫落",
+        "敦陽擎天 地下室積水",
+        "敦陽擎天 電梯",
+        "敦陽擎天 隔音",
+        "敦陽擎天 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "敦陽擎天"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-city-c2bbb13b27": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "冀晨",
+        "御品開發實業有限公司",
+        "(115)府都建字第00105號",
+        "民主段1696地號"
+      ],
+      "defectSearchTerms": [
+        "冀晨 漏水",
+        "冀晨 壁癌",
+        "冀晨 磁磚脫落",
+        "冀晨 地下室積水",
+        "冀晨 電梯",
+        "冀晨 隔音",
+        "冀晨 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "冀晨"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "道路位置估算",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []

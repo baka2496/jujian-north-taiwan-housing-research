@@ -40,6 +40,12 @@ const amenities = await readJson(amenitiesPath);
 const signature = hubs.map((hub) => `${hub.id}:${pointKey(hub)}`).join("|");
 let cache = await readJson(cachePath, { signature, minutes: {} });
 if (cache.signature !== signature) cache = { signature, minutes: {} };
+// 乾淨環境沒有快取：位置和目的地都沒變的建案，直接沿用上次輸出的分鐘數
+const previousOutput = await readJson(outputPath, { hubs: [], minutes: {} });
+if (previousOutput.hubs.map((hub) => `${hub.id}:${pointKey(hub)}`).join("|") === signature) for (const [id, minutes] of Object.entries(previousOutput.minutes)) {
+  const point = previousOutput.points?.[id];
+  if (point) cache.minutes[point] ??= minutes;
+}
 
 const located = Object.entries(amenities.projects).filter(([, project]) => project.location.confidence !== "estimated");
 const pending = [...new Map(located.map(([, project]) => [pointKey(project.location), project.location])).entries()].filter(([key]) => !cache.minutes[key]);
@@ -60,7 +66,8 @@ const output = {
   method: "Valhalla 依 OpenStreetMap 道路網估算的開車時間，沒有計入塞車、停車與步行；只用來先排除明顯太遠的建案。",
   source: { name: "Valhalla／OpenStreetMap", url: "https://valhalla.github.io/valhalla/api/matrix/api-reference/" },
   hubs: hubs.map(({ id, name, latitude, longitude, osm }) => ({ id, name, latitude, longitude, osm })),
+  points: Object.fromEntries(located.map(([id, project]) => [id, pointKey(project.location)])),
   minutes: Object.fromEntries(located.map(([id, project]) => [id, cache.minutes[pointKey(project.location)]])),
 };
-await writeFile(outputPath, `${JSON.stringify(output).replaceAll('],"', '],\n"')}\n`);
+await writeFile(outputPath, `${JSON.stringify(output).replaceAll('],"', '],\n"').replaceAll('","', '",\n"')}\n`);
 console.log(`通勤車程完成：${Object.keys(output.minutes).length} 案`);

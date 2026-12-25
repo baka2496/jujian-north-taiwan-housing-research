@@ -9,6 +9,8 @@ import {
   findCrossRoad,
   ROAD_EXTENT_MAX_RADIUS_METERS,
   roadExtent,
+  roadNameVariants,
+  townCodes,
 } from "../scripts/nlsc-intersections.mjs";
 
 const amenities = JSON.parse(await readFile(new URL("../data/processed/amenities.json", import.meta.url), "utf8"));
@@ -18,6 +20,26 @@ const regions = JSON.parse(await readFile(new URL("../data/regions.json", import
 test("declared addresses are cleaned before matching official road names", () => {
   assert.equal(cleanDeclaredAddress("桃園市觀音區富貴一街與富貴一街113巷交界", "桃園市", "觀音區"), "富貴一街與富貴一街113巷交界");
   assert.deepEqual(extractIntersectionRoads(cleanDeclaredAddress("15米文昌五街與15米復興南路交叉口")), ["文昌五街", "復興南路"]);
+});
+
+// 2026-12：新竹市只查了東區，北區與香山區的路全部查不到，171 案因此沒有位置。
+test("Hsinchu City roads are looked up in all three official districts", () => {
+  assert.deepEqual(townCodes("新竹市", "新竹市", "金雅路", "O01"), ["O01", "O02", "O03"]);
+  assert.deepEqual(townCodes("新竹市", "新竹市", "香山區牛埔南路142巷8弄", "O01"), ["O03"]);
+  assert.deepEqual(townCodes("新竹市", "新竹市", "新竹市北區警光路", "O01"), ["O02"]);
+  assert.deepEqual(townCodes("桃園市", "中壢區", "青埔路", "H03"), ["H03"]);
+  assert.deepEqual(declaredRoadQueries(cleanDeclaredAddress("香山區牛埔南路142巷8弄", "新竹市", "新竹市")), ["牛埔南路142巷8弄", "牛埔南路142巷", "牛埔南路"]);
+  const hsinchu = Object.entries(amenities.projects).filter(([id]) => id.startsWith("hsinchu-city"));
+  assert.ok(hsinchu.length > 200);
+  assert.ok(hsinchu.filter(([, project]) => project.location.confidence !== "estimated").length / hsinchu.length > 0.7, "新竹市應有七成以上建案有位置");
+});
+
+test("official road spellings are tried without changing the meaning", () => {
+  assert.deepEqual(declaredRoadQueries("內厝11路旁邊"), ["內厝十一路"]);
+  assert.ok(roadNameVariants("新臺五路二段").includes("新台五路二段"));
+  assert.ok(roadNameVariants("舊佳里中山北路五段").includes("中山北路五段"));
+  assert.deepEqual(roadNameVariants("八德路"), ["八德路"]);
+  assert.deepEqual(roadNameVariants("霄里路"), ["霄里路"]);
 });
 
 test("a road named without its section only matches when exactly one section crosses", () => {
