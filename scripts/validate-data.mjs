@@ -26,6 +26,8 @@ fail(sourceKeys.every(Boolean) && new Set(sourceKeys).size === sourceKeys.length
 fail(JSON.stringify(Object.keys(amenities.projects).sort()) === JSON.stringify(expectedIds), "生活機能資料與建案目錄不同步");
 fail(JSON.stringify(Object.keys(quality.projects).sort()) === JSON.stringify(expectedIds), "品質資料與建案目錄不同步");
 fail(report.summary.catalogueAfter === projects.projects.length, "更新報告的建案數不同步");
+// 2026-12：用途篩選寫太窄，臺北市 638 筆只收 85 案，資料檢查卻一直通過
+for (const [city, { officialRows, catalogue }] of Object.entries(report.coverage || {})) fail(catalogue / officialRows > 0.85, `${city}官方檔有 ${officialRows} 筆，目錄只收 ${catalogue} 案，請檢查匯入條件`);
 fail(projects.priceCoverage.totalProjects === projects.projects.length, "價格涵蓋率的建案數不同步");
 // 2026-11：只用本期快照時僅 13% 建案有價格；改用完整歷史後約 82%。低於 70% 代表歷史季度沒有讀到。
 fail(projects.priceCoverage.pricedProjects / projects.projects.length >= 0.7, `價格涵蓋率過低（${projects.priceCoverage.pricedProjects}/${projects.projects.length}），可能沒有讀到歷史季度成交`);

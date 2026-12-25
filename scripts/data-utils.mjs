@@ -58,8 +58,13 @@ export function parseCsv(text, options) {
     .filter((record) => !["TOWN", "The villages and towns urban district"].includes(record.鄉鎮市區));
 }
 
+// 官方檔案遇到罕用字會變成「?」；用□標示缺字，不猜原本是哪個字。
+export function markMissingCharacters(value = "") {
+  return value.replace(/[?\uFFFD]/gu, "□");
+}
+
 export function normalizeName(value = "") {
-  return value.replace(/[\s\-—–・．.（）()第期]/gu, "").toUpperCase();
+  return markMissingCharacters(value).replace(/[\s\-—–・．.（）()第期]/gu, "").toUpperCase();
 }
 
 export function normalizeIdentity(value = "") {

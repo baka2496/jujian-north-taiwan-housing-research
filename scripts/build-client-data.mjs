@@ -1,4 +1,5 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { displayBuilder } from "../app/catalogue.ts";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { blockRings, borderDistance } from "../app/map-blocks.ts";
@@ -43,7 +44,7 @@ for (const project of dataset.projects) {
   const shard = shardOf(project.id);
   list.push({
     id: project.id, shard, name: project.name, region: project.region, city: project.city, district: project.district,
-    builder: project.builder, households: project.households, address: project.address, declaredDate: project.declaredDate,
+    builder: displayBuilder(project.builder), households: project.households, address: project.address, declaredDate: project.declaredDate,
     firstRegistrationDate: project.firstRegistrationDate, price: project.price,
     priceEvidence: { status: project.priceEvidence.status, statusLabel: project.priceEvidence.statusLabel, sourceUrl: project.priceEvidence.sourceUrl },
     parking: project.parking ?? null, building: project.building ?? null, housePrice: project.housePrice ?? null,
