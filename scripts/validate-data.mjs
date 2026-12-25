@@ -12,6 +12,7 @@ const quality = await readJson("quality-evidence.json");
 const report = await readJson("update-report.json");
 const regionalSupply = await readJson("regional-supply.json");
 const commute = await readJson("commute.json");
+const sales = await readJson("sales.json");
 const qualityAudits = await readManualJson("quality-audits.json");
 const regionalSupplySource = await readManualJson("regional-supply-source.json");
 const errors = [];
@@ -68,6 +69,22 @@ for (const [region, mapping] of Object.entries(regionalSupplySource.regionMappin
   fail(regionalSupply.regions?.[region]?.units === expected?.units, `${region} 的區域供給戶數沒有依來源檔產生`);
   fail(regionalSupply.regions?.[region]?.sourceLevel === (district ? "district" : "county"), `${region} 的區域供給層級標示錯誤`);
 }
+
+// 逐筆成交和中位數必須來自同一批資料，否則同一頁會出現兩種互相矛盾的行情
+const saleMedian = (records) => { const units = records.map((record) => record[3]).sort((a, b) => a - b); return (units[Math.floor((units.length - 1) / 2)] + units[Math.floor(units.length / 2)]) / 2; };
+for (const project of projects.projects) {
+  const records = sales.projects[project.id];
+  const expected = project.price && project.building?.kind !== "townhouse" ? project.price.count : 0;
+  fail((records?.length ?? 0) === expected, `${project.name} 逐筆成交 ${records?.length ?? 0} 筆，和行情的 ${expected} 筆不同步`);
+  if (records?.length === expected && expected) fail(Math.abs(saleMedian(records) - project.price.median) < 0.11, `${project.name} 逐筆成交的中位數和行情不一致`);
+}
+fail(Object.keys(sales.projects).every((id) => ids.includes(id)), "逐筆成交包含不存在的建案 ID");
+const allSales = Object.values(sales.projects).flat();
+fail(allSales.filter((record) => record[1] !== null).length >= allSales.length * 0.95, "超過二十分之一的成交讀不出樓層，官方欄位可能改了寫法");
+
+fail(allSales.filter((record) => record[2] > 0).length >= allSales.length * 0.95, "超過二十分之一的成交讀不出坪數，官方欄位可能改了名稱");
+fail(allSales.every((record) => record[2] === null || record[2] > 0), "逐筆成交的坪數只能是正數，或 null（未確認）");
+fail(allSales.every((record) => /^\d{4}-\d{2}-\d{2}$/u.test(record[0] ?? "") && Number.isFinite(record[3]) && record[3] > 0), "逐筆成交有缺日期或單價不是正數的紀錄");
 
 const validAmount = (value) => value.median > 0 && value.low > 0 && value.low <= value.median && value.count > 0;
 const parkingMedians = projects.projects.flatMap((project) => project.parking ? [project.parking.median] : []).sort((a, b) => a - b);

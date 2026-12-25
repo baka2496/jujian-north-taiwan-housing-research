@@ -1,5 +1,5 @@
 export type Needs = { budget: number; indoor: number; maxAge: number; elevator: boolean; parking?: boolean; destinationA: string; destinationB: string; commute: number };
-export type Visit = { unit?: string; asking?: string; area?: string; parkingPrice?: string; indoor?: string; completed?: string; elevator?: string; minutesA?: string; minutesB?: string; destinationA?: string; destinationB?: string; availability?: string; source?: string; date?: string; notes?: string; checked?: string[]; decision?: string };
+export type Visit = { unit?: string; asking?: string; area?: string; parkingPrice?: string; floor?: string; indoor?: string; completed?: string; elevator?: string; minutesA?: string; minutesB?: string; destinationA?: string; destinationB?: string; availability?: string; source?: string; date?: string; notes?: string; checked?: string[]; decision?: string };
 export type Check = { key: string; label: string; state: 'pass' | 'fail' | 'unknown'; detail: string };
 type Amount = { median: number; low: number; count: number };
 export type ProjectFacts = {
