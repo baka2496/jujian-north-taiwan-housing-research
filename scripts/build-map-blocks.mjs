@@ -7,7 +7,7 @@ import { insideRings, poleOfInaccessibility, ringArea, simplifyLine } from "../a
 // 2026-12 使用者：「幫我畫成區塊，一個區塊一個房價，這樣比較直觀」
 // 把官方村里界合併成地圖區塊，輸出 data/map-blocks.json。
 //
-// 為什麼不直接用「里」：一半以上的建案只有道路參考位置（誤差 100～500 公尺），市區一個里常常只有 300 公尺寬，
+// 為什麼不直接用「里」：一半以上的建案只有門牌或道路參考位置（誤差 100～500 公尺），市區一個里常常只有 300 公尺寬，
 // 直接對到里會放錯格。所以把相鄰的里合併，直到每塊至少 1 平方公里、至少 3 個有成交價的建案；不跨行政區。
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceDirectory = path.join(root, "data", "source", "village-boundaries");

@@ -748,7 +748,7 @@ export default function Home() {
           tools={<details className="map-tools-control">
               <summary>圖層與說明</summary>
               <div className="map-tools-panel">
-                <section><strong>怎麼看地圖</strong><p>一個區塊一個房價，顏色越深越貴。拉近會從縣市、行政區變成更小的區塊，點區塊就能看裡面的建案。</p><p>房價是區塊內各建案歷史成交單價的中位數，不是開價，也不會因為篩選而改變；沒有符合條件建案的區塊會變灰。</p><p>小區塊由相鄰的里合併而成，以建案最多的里命名，只計入有道路定位的建案。界線：內政部國土測繪中心。</p></section>
+                <section><strong>怎麼看地圖</strong><p>一個區塊一個房價，顏色越深越貴。拉近會從縣市、行政區變成更小的區塊，點區塊就能看裡面的建案。</p><p>房價是區塊內各建案歷史成交單價的中位數，不是開價，也不會因為篩選而改變；沒有符合條件建案的區塊會變灰。</p><p>小區塊由相鄰的里合併而成，以建案最多的里命名，只計入有參考位置的建案。界線：內政部國土測繪中心。</p></section>
                 <section><strong>定位資料</strong><p>{mapReferenceCount.toLocaleString("zh-TW")} 案有門牌、道路或路口參考點，並非確認的建案入口。門牌座標：五縣市政府開放資料。其餘建案可從「位置未確認」清單查看。</p></section>
                 {amenityLayerCoverageCount > 0 && <section><strong>生活機能圖層</strong><p>{amenityLayerCoverageCount} 案完成設施定位。設施資料 © OpenStreetMap。</p><div className="map-tools-layers">{amenityEntries.map(([category, meta]) => <button type="button" key={category} className={amenityLayers.includes(category) ? "active" : ""} onClick={(event) => { event.preventDefault(); toggleAmenityLayer(category); }}><i className={`poi-${category}`}>{meta.symbol}</i>{meta.label}</button>)}</div></section>}
               </div>

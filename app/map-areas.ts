@@ -41,7 +41,7 @@ export function buildAreas(file: MapBlocksFile, projects: AreaProject[]): MapAre
     if (level === "city") return project.city;
     const district = `${project.city}::${project.district}`;
     if (level === "district") return district;
-    // 整個行政區只有一塊時，沒有道路定位的建案也確定在這一塊
+    // 整個行政區只有一塊時，沒有參考位置的建案也確定在這一塊
     const blocks = blocksIn.get(district);
     const block = project.block ?? (blocks?.length === 1 ? blocks[0].index : null);
     return block === null ? null : `block:${block}`;

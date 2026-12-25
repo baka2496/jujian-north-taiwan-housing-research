@@ -186,6 +186,6 @@ test("roads once mistaken for short streets no longer claim a tiny range", () =>
 // 2026-12-25 本機檢查抓到：用門牌定位的建案，機能頁還寫「道路位置估算」
 test("the amenity score does not call a house-number location a road estimate", async () => {
   const home = await readFile(new URL("../app/Home.tsx", import.meta.url), "utf8");
-  assert.ok(!home.includes("道路位置估算"));
+  assert.ok(!/道路位置估算|有道路定位/.test(home));
   assert.ok(home.includes("概略位置估算"));
 });

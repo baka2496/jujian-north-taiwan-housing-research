@@ -54,7 +54,7 @@ export type Project = ProjectFacts & {
   id: string; shard: number; name: string; region: string; city: string; district: string; builder: string; households: number; address: string;
   declaredDate: string | null; firstRegistrationDate: string | null; price: PriceSummary | null; priceEvidence: PriceEvidence;
   latitude: number; longitude: number; amenity: ListAmenity; quality: ListQuality;
-  /** 所屬的地圖區塊；沒有道路定位的建案是 null */
+  /** 所屬的地圖區塊；沒有參考位置的建案是 null */
   block: number | null;
 };
 /** 只有打開詳細頁或比較表時才需要的欄位 */

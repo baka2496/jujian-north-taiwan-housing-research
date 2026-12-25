@@ -22,7 +22,7 @@ const walkOnly = (poi) => poi ? { name: poi.name, routes: { walking: poi.routes?
 const coordinate = (value) => Math.round(value * 1e6) / 1e6;
 const shardOf = (id) => parseInt(stableHash(id, 8), 16) % SHARD_COUNT;
 
-// 地圖區塊：有定位的建案對到所屬區塊。定位是道路參考點，少數會落在隔壁行政區，一律以官方申報的行政區為準，取最近的區塊
+// 地圖區塊：有定位的建案對到所屬區塊。定位是門牌或道路參考點，少數會落在隔壁行政區，一律以官方申報的行政區為準，取最近的區塊
 const mapBlocks = JSON.parse(await readFile(path.join(root, "data", "map-blocks.json"), "utf8"));
 const ringsOf = blockRings(mapBlocks);
 const blocksByDistrict = Map.groupBy(mapBlocks.block.map((block, index) => ({ index, key: `${block.city}::${block.district}`, rings: ringsOf(block) })), (block) => block.key);
