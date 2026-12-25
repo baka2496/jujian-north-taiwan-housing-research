@@ -112,10 +112,10 @@
 .decision-dialog{margin:auto}
 .quote-check .quote-sales,.decision-dialog .quote-sales{margin:8px 0 0;padding:0;border:1px solid var(--ui-border);border-radius:var(--ui-radius-sm);font-size:13px;color:var(--ui-text)}
 .quote-sales summary{display:flex;align-items:center;min-height:44px;padding:0 14px;font-weight:600;color:var(--ui-accent-ink);cursor:pointer}
-.quote-sales table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.quote-sales div{overflow-x:auto}.quote-sales table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .quote-sales th,.quote-sales td{padding:8px 4px;border-bottom:1px solid var(--ui-border);text-align:right;font-size:13px;white-space:nowrap}
 .quote-sales th{font-weight:600;color:var(--ui-sub)}.quote-sales :is(th,td):first-child{padding-left:14px;text-align:left}.quote-sales :is(th,td):last-child{padding-right:14px}
-.quote-sales table+p{margin:0;padding:10px 14px;font-size:12px;line-height:1.7;color:var(--ui-sub)}
+.quote-sales div+p{margin:0;padding:10px 14px;font-size:12px;line-height:1.7;color:var(--ui-sub)}
 .quote-hint{margin:10px 0 0;font-size:12px;line-height:1.7;color:var(--ui-sub)}
 .decision-card .decision-quote{padding-top:8px;font-size:13px;font-weight:600;line-height:1.7}
 @media(max-width:640px){.quote-check{padding:16px}.quote-fields{grid-template-columns:1fr}.quote-result>strong{font-size:20px}}

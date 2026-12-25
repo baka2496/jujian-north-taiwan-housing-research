@@ -383,7 +383,7 @@ export default function Home() {
   const locationFilterActive = city !== "全部" || district !== "全部" || region !== "全部";
   const advancedFilterCount = Number(locationFilterActive) + Number(stageFilter !== "all") + Number(budgetFilter !== "all") + Number(priceOnly) + Number(minHouseholds > 0) + Number(amenityFilter !== "all") + Number(qualityFilter !== "all");
   const visibleFilterCount = advancedFilterCount + Number(Boolean(query.trim()));
-  const { details, failedId, retry } = useProjectDetails([...new Set([...(detailOpen ? [active.id] : []), ...(compareOpen ? compareIds : [])])]);
+  const { details, failedIds, retry } = useProjectDetails([...new Set([...(detailOpen ? [active.id] : []), ...(compareOpen ? compareIds : [])])]);
   const detail = details[active.id] ?? null;
   const activeNearestPois = active.amenity.score === null || !detail
     ? []
@@ -404,7 +404,7 @@ export default function Home() {
   const activeConfidence = dataConfidence(active);
   const estimateFor = (project: Project): Prescreen | null => buyer ? prescreenCandidate(buyer.needs, project, buyer.today, commuteHubs) : null;
   const activeEstimate = estimateFor(active);
-  const detailPending = failedId === active.id
+  const detailPending = failedIds.includes(active.id)
     ? <div className="drawer-empty" role="alert"><strong>細節沒有載入成功</strong><p>可能是網路不穩。</p><button type="button" className="detail-retry" onClick={retry}>再試一次</button></div>
     : <p className="detail-loading" role="status">載入中…</p>;
   const activeRegionalSupply = regionalSupplyData.regions[active.region];
@@ -874,7 +874,7 @@ export default function Home() {
               <section>
                 <h3>成交行情</h3>
                 {activeEstimate?.budget.total && <div className={`price-estimate estimate-${activeEstimate.budget.level}`}><span>估計總價</span><strong>{activeEstimate.budget.total}</strong><p>{activeEstimate.budget.detail}。這是歷史成交估算，不是開價。</p></div>}
-                {buyer && <AskingPrice key={active.id} project={active} saved={buyer.visits[active.id]} today={buyer.today} sales={detail?.sales ?? (failedId === active.id ? null : undefined)} />}
+                {buyer && <AskingPrice key={active.id} project={active} saved={buyer.visits[active.id]} today={buyer.today} sales={detail?.sales ?? (failedIds.includes(active.id) ? null : undefined)} />}
                 {active.price ? <>
                   <div className="drawer-price"><span>中位單價</span><strong>{active.price.median}</strong><small>萬／坪</small><p>{active.price.low}–{active.price.high} 萬／坪</p></div>
                   <div className="region-benchmark"><span>{benchmarkName(active)}中位數</span><strong>{activeRegionMedian ?? "待補"} 萬／坪</strong><b>{priceComparison(active)}</b></div>

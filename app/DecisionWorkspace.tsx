@@ -114,8 +114,8 @@ export default function DecisionWorkspace({ onHistory, onNeeds }: { onHistory: (
   const withinCount = screened.filter(s => s.prescreen.level === 'within').length;
   const selected = projects.filter(p => plan.saved.includes(p.id));
   // 有填開價和坪數的紀錄才需要逐筆成交；下載失敗時會說明不能比較，不會一直停在讀取中
-  const { details, failedId } = useProjectDetails([...new Set([...Object.entries(plan.visits).filter(([, visit]) => visit.asking && visit.area).map(([id]) => id), ...(active ? [active.id] : [])])]);
-  const salesOf = (id: string) => details[id]?.sales ?? (failedId ? null : undefined);
+  const { details, failedIds } = useProjectDetails([...new Set([...Object.entries(plan.visits).filter(([, visit]) => visit.asking && visit.area).map(([id]) => id), ...(active ? [active.id] : [])])]);
+  const salesOf = (id: string) => details[id]?.sales ?? (failedIds.includes(id) ? null : undefined);
   const quoteOf = (p: Project) => { const visit = plan.visits[p.id]; return visit?.asking ? checkQuote(visit, p, today, salesOf(p.id)) : null; };
   const assess = (p: Project) => assessCandidate(plan.needs, plan.visits[p.id] || {}, today, p, commuteHubs);
   const needs = plan.needs;

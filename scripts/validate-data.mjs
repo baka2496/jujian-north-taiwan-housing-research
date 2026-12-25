@@ -82,6 +82,9 @@ fail(Object.keys(sales.projects).every((id) => ids.includes(id)), "逐筆成交�
 const allSales = Object.values(sales.projects).flat();
 fail(allSales.filter((record) => record[1] !== null).length >= allSales.length * 0.95, "超過二十分之一的成交讀不出樓層，官方欄位可能改了寫法");
 
+fail(allSales.filter((record) => record[2] > 0).length >= allSales.length * 0.95, "超過二十分之一的成交讀不出坪數，官方欄位可能改了名稱");
+fail(allSales.every((record) => /^\d{4}-\d{2}-\d{2}$/u.test(record[0] ?? "") && Number.isFinite(record[3]) && record[3] > 0), "逐筆成交有缺日期或單價不是正數的紀錄");
+
 const validAmount = (value) => value.median > 0 && value.low > 0 && value.low <= value.median && value.count > 0;
 const parkingMedians = projects.projects.flatMap((project) => project.parking ? [project.parking.median] : []).sort((a, b) => a - b);
 const parkingMiddle = parkingMedians[Math.floor(parkingMedians.length / 2)];

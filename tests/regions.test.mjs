@@ -76,14 +76,14 @@ test("offline pipeline is repeatable, preserves evidence and rolls back invalid 
     await writeFile(`${fixture}/data/source/lvr_landcsv/${region.file.replace("buildcase", "land_b")}`, "建案名稱,鄉鎮市區,單價元平方公尺,編號,解約情形,交易年月日\n");
   }
   // 歷史季度成交：每個建案一筆市場交易，另加一筆親友交易，確認特殊交易不會進入價格
-  const historyHeader = "鄉鎮市區,交易年月日,單價元平方公尺,備註,編號,建案名稱,解約情形,移轉層次,建物移轉總面積平方公尺";
+  const historyHeader = "鄉鎮市區,交易年月日,單價元平方公尺,備註,編號,建案名稱,解約情形,移轉層次,建物移轉總面積平方公尺,車位移轉總面積平方公尺";
   const historyFiles = new Map();
   await mkdir(`${fixture}/data/source/presale-history`, { recursive: true });
   for (const region of regionConfig.regions) {
     const letter = region.file[0].toUpperCase();
     const rows = before.projects.filter((p) => p.city === region.city).flatMap((p, index) => [
-      [p.district, "1150101", "600000", "", `${p.id}-market`, p.name, "", "八層", "99.17355"],
-      [p.district, "1150102", "100000", "親友、員工、共有人或其他特殊關係間之交易；", `${p.id}-relative-${index}`, p.name, "", "八層", "99.17355"],
+      [p.district, "1150101", "600000", "", `${p.id}-market`, p.name, "", "八層", "129.17355", "30"],
+      [p.district, "1150102", "100000", "親友、員工、共有人或其他特殊關係間之交易；", `${p.id}-relative-${index}`, p.name, "", "八層", "129.17355", "30"],
     ]);
     const path = `${fixture}/data/source/presale-history/115S1_${letter}_lvr_land_B.csv`;
     const csv = [historyHeader, ...rows.map((row) => row.map(cell).join(","))].join("\n");
