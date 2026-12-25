@@ -13,9 +13,21 @@ export function latestTransactions(rows, { serial = "編號", cancellation = "�
 
 // 官方「備註」標示的非常規交易（親友員工、特殊關係、急買急賣等）通常偏離市價，
 // 不納入行情，避免把歷史最低價拉低。
-const nonMarketRemark = /親友|員工|共有人|特殊關係|債權債務|急買急賣|瑕疵|凶宅|政府機關標|法拍|含增建/u;
+// 2026-12 補上兩種：政府安置住宅（航空城每坪約 18 萬，一般人買不到）、建商和地主之間的交易（閱讀台灣每坪 29 萬，市場價 60 萬）。
+const nonMarketRemark = /親友|員工|共有人|特殊關係|債權債務|急買急賣|瑕疵|凶宅|政府機關標|法拍|含增建|安置住宅|建商與地主|與地主土地買賣/u;
+export const isResettlementSale = (row, remark = "備註") => /安置住宅/u.test(String(row[remark] || ""));
 export function isMarketSale(row, remark = "備註") {
   return !nonMarketRemark.test(String(row[remark] || ""));
+}
+
+/** 哪些成交算行情；五縣市和林口／A7 兩支價格程式共用同一句說明，才不會一邊改了另一邊沒改 */
+export const SALE_SCOPE = "只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易";
+
+/** 有成交但都不是一般住宅的市場價時，說明是哪一種；不能寫成「沒有成交」。兩支價格程式共用，excluded 是被排除的成交。 */
+export function specialSaleLabel(excluded = []) {
+  if (!excluded.length) return null;
+  if (excluded.some((row) => isResettlementSale(row))) return "只有政府安置住宅成交";
+  return excluded.some((row) => !isMarketSale(row)) ? "只有親友或地主等特殊成交" : "只有店面或辦公室成交";
 }
 
 // 2026-12：同一個建案的店面、辦公室、廠辦成交會把「住宅單價」拉高或拉低（新井澤+ 曾從 38 被拉到 80 萬／坪），

@@ -48,6 +48,9 @@ export function comparableProjects<T extends Geography & { price: { median: numb
   return projects.filter((item) => item.city === project.city && item.district === project.district && item.region === project.region && item.price !== null);
 }
 
+/** 官方有成交，但只有店面、安置住宅或親友等特殊交易；不能說成「沒有成交」 */
+export const onlySpecialSales = (project: { price: unknown; priceEvidence: { statusLabel: string } }) => !project.price && project.priceEvidence.statusLabel.startsWith("只有");
+
 export function priceSampleLabel(price: { count: number; earliestDate?: string | null; latestDate: string | null } | null) {
   if (!price) return "尚無可核對的成交樣本";
   const range = price.earliestDate && price.latestDate

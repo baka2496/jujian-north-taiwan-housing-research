@@ -1,6 +1,7 @@
 import raw from './generated/index';
 import type { ProjectFacts } from './decision';
 import type { SaleRecord } from './asking-price';
+import type { PriceChange } from './price-change';
 import type { MapBlocksFile } from './map-blocks';
 
 // 首頁只帶清單需要的欄位；每個建案的細節由 loadProjectDetail 點開時才下載。
@@ -56,6 +57,8 @@ export type Project = ProjectFacts & {
   latitude: number; longitude: number; amenity: ListAmenity; quality: ListQuality;
   /** 所屬的地圖區塊；沒有參考位置的建案是 null */
   block: number | null;
+  /** 同樣的房子和以前比；能比的成交不到 3 筆就沒有這個欄位 */
+  priceChange?: PriceChange;
 };
 /** 只有打開詳細頁或比較表時才需要的欄位 */
 export type ProjectDetail = {
