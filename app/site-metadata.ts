@@ -11,7 +11,7 @@ export async function shareMetadata(title: string, description: string, shareDes
   const image = `${protocol}://${host}/og.png`;
   return {
     title, description,
-    openGraph: { title, description: shareDescription, type: 'website', images: [{ url: image, width: 1536, height: 1024, alt: '居鑑北台灣建案履歷' }] },
+    openGraph: { title, description: shareDescription, type: 'website', images: [{ url: image, width: 1536, height: 1024, alt: '居鑑：依預算、室內坪數與車程篩選北北桃竹新建案' }] },
     twitter: { card: 'summary_large_image', title, description: shareDescription, images: [image] },
   };
 }

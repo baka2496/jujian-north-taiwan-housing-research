@@ -68,6 +68,14 @@ function nextWeekday(dateText) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(date);
 }
 
+// 「平日 08:00」是固定的參考日，不是即時路況。每次更新都換日期會讓一千多案全部重算，
+// 所以沿用上次的參考日，超過半年才換新的。
+export const PEAK_DATE_MAX_AGE_DAYS = 180;
+export function referencePeakDate(previous, today) {
+  const age = (Date.parse(today) - Date.parse(previous || "")) / 86_400_000;
+  return Number.isFinite(age) && age <= PEAK_DATE_MAX_AGE_DAYS ? previous : nextWeekday(today);
+}
+
 function matrixSignature(project, categories, peakDate) {
   const targets = categories.map((category) => {
     const poi = project.nearest[category];
@@ -135,6 +143,8 @@ export function fastestStore(stores, results) {
 
 async function chooseCostco(project, stores, peakDate, cache) {
   if (!stores.length || !project.nearest.costco) return false;
+  // enrich-amenities 已確認位置與分店都沒變，沿用上次實測的結果
+  if (project.nearest.costco.chosenBy === "peak-driving") return false;
   let fetched = false;
   const signature = [project.location.latitude.toFixed(6), project.location.longitude.toFixed(6), peakDate, ...stores.map((store) => store.id)].join("|");
   let minutes = cache.costco?.[signature];
@@ -155,10 +165,15 @@ async function chooseCostco(project, stores, peakDate, cache) {
   return fetched;
 }
 
+const complete = (routes) => Boolean(routes?.walking && routes?.driving && routes?.peakDriving);
+
 async function routeProject(project, categories, peakDate) {
+  // 沿用已有完整路線的設施，只查有變動的
+  const known = Object.fromEntries(categories.filter((category) => complete(project.nearest[category]?.routes)).map((category) => [category, project.nearest[category].routes]));
   const targetEntries = categories
     .map((category) => [category, project.nearest[category]])
-    .filter(([, poi]) => poi);
+    .filter(([category, poi]) => poi && !known[category]);
+  if (!targetEntries.length) return known;
   const targets = targetEntries.map(([, poi]) => poi);
   const peakDateTime = `${peakDate}T08:00`;
   const walking = await fetchMatrix(project.location, targets, "pedestrian");
@@ -168,11 +183,11 @@ async function routeProject(project, categories, peakDate) {
   const peakDriving = await fetchMatrix(project.location, targets, "auto", peakDateTime);
   await sleep(250);
 
-  return Object.fromEntries(targetEntries.map(([category], index) => [category, {
+  return { ...known, ...Object.fromEntries(targetEntries.map(([category], index) => [category, {
     walking: normalizeRoute(walking[index], "pedestrian"),
     driving: normalizeRoute(driving[index], "auto"),
     peakDriving: normalizeRoute(peakDriving[index], "auto", peakDateTime),
-  }]));
+  }])) };
 }
 
 function scoreForRoute(routes, rule) {
@@ -225,7 +240,7 @@ async function main() {
   const amenities = await readJson(amenitiesPath, null);
   const cache = await readJson(routeCachePath, { version: 1, projects: {} });
   const categories = Object.keys(amenities.categories);
-  const peakDate = nextWeekday(generatedAt);
+  const peakDate = referencePeakDate(amenities.methodology.routing?.peakDate, generatedAt);
   let routedProjects = 0;
   let fetchedSinceSave = 0;
 
@@ -345,4 +360,4 @@ async function main() {
   console.log(`路線完成：${routedProjects} 個可定位建案，${categories.length} 類生活設施`);
 }
 
-await main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

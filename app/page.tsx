@@ -11,7 +11,7 @@ type PageProps = { searchParams: Promise<Record<string, string | string[] | unde
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const { project } = await searchParams;
   const entry = typeof project === 'string' && Object.hasOwn(directory, project) ? directory[project] : null;
-  if (!entry) return shareMetadata(SITE_TITLE, '整合建案品質證據、建商售後、生活機能與環境風險的買房研究工具。', '設定買房底線，確認證據缺口，帶著問題去看屋。');
+  if (!entry) return shareMetadata(SITE_TITLE, '用官方實價登錄估算總價，依預算、室內坪數、車位與車程篩選北北桃竹新建案；查不到的資料寫「未確認」。', '填好預算、室內坪數與上班地點，先排除不適合的新建案，再去看屋。');
   const [name, city, district] = entry;
   return shareMetadata(`${name}｜${city}${district}｜居鑑`, `${name}的歷史成交價、估計總價、生活機能與官方資料查核。`);
 }
