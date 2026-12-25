@@ -5,7 +5,11 @@ import { rocToIso } from "./data-utils.mjs";
 // 由算中位數的程式順便寫出，兩邊一定是同一批成交；validate-data 會再核對筆數與中位數。
 const PING = 3.305785;
 const DIGITS = "一二三四五六七八九";
-export const SALE_FIELDS = ["成交日", "樓層", "坪數（不含車位）", "每坪萬元"];
+export const SALE_FIELDS = ["成交日", "樓層", "坪數（不含車位）", "每坪萬元", "特別條件：1 含裝潢家電、2 毛胚、4 露臺或約定專用，可相加；沒有就省略"];
+
+// 官方備註裡會影響單價的條件：含裝潢家電、有露臺的約貴 4%，毛胚約便宜 6%。比「同樣的房子」時，條件不同的不能互相比。
+const TERMS = [[1, /裝潢|裝修|家電|[傢家][俱具飾]|冷氣/u], [2, /毛[胚坯胎]/u], [4, /露[臺台]|約定專用/u]];
+export const saleTerms = (remark) => TERMS.reduce((sum, [code, pattern]) => sum + (pattern.test(String(remark ?? "")) ? code : 0), 0);
 
 /** 「十二層」→ 12。樓中樓、整棟、地下室等不是單一樓層的寫法回傳 null，不拿來比樓層。 */
 export function floorNumber(value) {
@@ -23,7 +27,8 @@ const round = (value, digits) => Math.round(value * 10 ** digits) / 10 ** digits
 export function saleRecords(rows) {
   return rows.map((row) => {
     const area = (Number(row.建物移轉總面積平方公尺) - (Number(row.車位移轉總面積平方公尺) || 0)) / PING;
-    return [rocToIso(row.交易年月日), floorNumber(row.移轉層次), area > 0 ? round(area, 1) : null, round(Number(row.單價元平方公尺) * PING / 10_000, 2)];
+    const terms = saleTerms(row.備註);
+    return [rocToIso(row.交易年月日), floorNumber(row.移轉層次), area > 0 ? round(area, 1) : null, round(Number(row.單價元平方公尺) * PING / 10_000, 2), ...(terms ? [terms] : [])];
   }).sort((a, b) => (a[0] ?? "").localeCompare(b[0] ?? "") || (a[1] ?? 0) - (b[1] ?? 0) || a[3] - b[3]);
 }
 

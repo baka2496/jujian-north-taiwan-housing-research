@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { blockRings, borderDistance } from "../app/map-blocks.ts";
 import { stableHash } from "./data-utils.mjs";
+import { priceChange } from "../app/price-change.ts";
 import { sizePrices } from "./size-prices.mjs";
 
 // 2026-12：原本整份資料（18 MB）都塞進首頁程式，手機要先下載完才能用。
@@ -34,6 +35,12 @@ const blockOf = (project, location) => {
   return candidates.map((block) => ({ index: block.index, distance: distance(block) })).reduce((best, next) => (next.distance > best.distance ? next : best)).index;
 };
 
+// 看不出漲跌的建案不帶這個欄位，減少首頁要下載的資料
+const changeOf = (id) => {
+  const change = priceChange(sales.projects[id] ?? [], dataset.generatedAt.slice(0, 10));
+  return change ? { priceChange: change } : {};
+};
+
 const shards = Array.from({ length: SHARD_COUNT }, () => ({}));
 const list = [];
 for (const project of dataset.projects) {
@@ -49,7 +56,7 @@ for (const project of dataset.projects) {
     priceEvidence: { status: project.priceEvidence.status, statusLabel: project.priceEvidence.statusLabel, sourceUrl: project.priceEvidence.sourceUrl },
     parking: project.parking ?? null, building: project.building ?? null, housePrice: project.housePrice ?? null,
     sizePrices: sizePrices(sales.projects[project.id] ?? [], dataset.generatedAt.slice(0, 10)),
-    commute: commute.minutes[project.id] ?? null, block: blockOf(project, location),
+    ...changeOf(project.id), commute: commute.minutes[project.id] ?? null, block: blockOf(project, location),
     amenity: {
       score: amenity.score, scoreReliability: amenity.scoreReliability,
       location: {

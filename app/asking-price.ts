@@ -2,8 +2,8 @@ import { MIN_PRICE_SAMPLES, type ProjectFacts } from './decision.ts';
 
 /** 使用者抄下的報價，單位都是萬、坪；欄位沿用看屋紀錄，存的是輸入框裡的文字 */
 export type Quote = { asking?: string; area?: string; parkingPrice?: string; floor?: string };
-/** 一筆成交：成交日、樓層（樓中樓或整棟為 null）、不含車位坪數、每坪萬元 */
-export type SaleRecord = [date: string | null, floor: number | null, area: number | null, unit: number];
+/** 一筆成交：成交日、樓層（樓中樓或整棟為 null）、不含車位坪數、每坪萬元、特別條件（見 scripts/sale-records.mjs，沒有就省略） */
+export type SaleRecord = [date: string | null, floor: number | null, area: number | null, unit: number, terms?: number];
 export type QuoteProject = Omit<ProjectFacts, 'price'> & {
   price?: { median: number; low: number; count: number; high?: number; earliestDate?: string | null; latestDate?: string | null } | null;
 };
@@ -16,9 +16,9 @@ export type QuoteCheck =
 export const SIMILAR_RATIO = 0.03;
 // 換算後離成交中位數太遠，多半是單位或欄位填錯（例如把「元」填成「萬」），先請使用者核對，不下結論。
 const SUSPICIOUS_RATIO = 2.5;
-const STALE_DAYS = 365;
+export const STALE_DAYS = 365;
 // 上下 3 層、坪數差兩成以內、最近 10 筆。拿官方成交回測過：誤差中位數約 25 萬，和全案中位數比則約 40 萬。
-const FLOOR_RANGE = 3;
+export const FLOOR_RANGE = 3;
 export const AREA_RATIO = 0.2;
 export const MAX_COMPARABLES = 10;
 const parkingScope = { project: '本案', district: '同區', city: '同縣市' } as const;
@@ -30,8 +30,8 @@ const positive = (value?: string) => {
   return value?.trim() && Number.isFinite(number) && number > 0 ? number : null;
 };
 const period = (from?: string | null, to?: string | null) => (!to ? '' : from && from !== to ? `（${from} 到 ${to}）` : `（${to}）`);
-const daysBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86400000;
-const median = (values: number[]) => {
+export const daysBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86400000;
+export const median = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
   return (sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.floor(sorted.length / 2)]) / 2;
 };

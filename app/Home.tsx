@@ -2,10 +2,12 @@
 
 import { useMemo, useState, useRef, useEffect, type CSSProperties, type ReactNode } from "react";
 import regionConfig from "@/data/regions.json";
-import { matchesGeography, toggleComparison, comparableProjects, priceSampleLabel, paginateProjects, regionAfterMapNavigation, displayBuilder, isMinorListing, medianValue, missingDataLabels, matchesSearch, hasMissingCharacter, sameBuilder } from "./catalogue";
+import { matchesGeography, toggleComparison, comparableProjects, priceSampleLabel, paginateProjects, regionAfterMapNavigation, displayBuilder, isMinorListing, medianValue, missingDataLabels, matchesSearch, hasMissingCharacter, onlySpecialSales, sameBuilder } from "./catalogue";
 import InteractiveMap, { type MapCamera } from "./InteractiveMap";
 import MapExplorer from "./MapExplorer";
 import AskingPrice from "./AskingPrice";
+import PriceChangePanel from "./PriceChange";
+import { priceChangeRank, priceChangeText } from "./price-change";
 import DecisionWorkspace from "./DecisionWorkspace";
 import ThemeToggle from "./ThemeToggle";
 import { commuteHubs, loadAmenityPois, projectById, projects, site, type AmenityCategory, type AmenityPoi, type AmenityProfileKey, type AmenityWeights, type FullQuality, type NearestAmenity, type Project, type ProjectDetail, type SupplyChange } from "./site-data";
@@ -28,7 +30,7 @@ function InterfaceIcon({ name }: { name: InterfaceIconName }) {
 
 type ViewMode = "map" | "list";
 type DetailTab = "summary" | "builder" | "price" | "cost" | "quality" | "amenity";
-type SortKey = "recentSale" | "newest" | "priceLow" | "priceHigh" | "households" | "quality";
+type SortKey = "recentSale" | "newest" | "cheaper" | "priceLow" | "priceHigh" | "households" | "quality";
 type StageFilter = "all" | "presale" | "completed";
 type BudgetFilter = "all" | "under50" | "50to60" | "60plus";
 type AmenityFilter = "all" | "score80" | "convenience500" | "pxmart1000" | "station1200";
@@ -64,6 +66,7 @@ function clampNumber(value: number, minimum: number, maximum: number) {
 
 function priceText(project: Project) {
   if (project.price) return `${project.price.median} 萬／坪`;
+  if (onlySpecialSales(project)) return "沒有市場行情";
   return project.priceEvidence.status === "official-no-match" ? "官方尚無成交" : "價格待補";
 }
 
@@ -350,6 +353,7 @@ export default function Home() {
       if (sortBy === "households") return b.households - a.households;
       if (sortBy === "priceLow") return (a.price?.median ?? Infinity) - (b.price?.median ?? Infinity);
       if (sortBy === "priceHigh") return (b.price?.median ?? -1) - (a.price?.median ?? -1);
+      if (sortBy === "cheaper") return priceChangeRank(a.priceChange) - priceChangeRank(b.priceChange) || (b.price?.latestDate || "").localeCompare(a.price?.latestDate || "");
       if (sortBy === "quality") return qualityRank(b) - qualityRank(a) || (b.declaredDate || "").localeCompare(a.declaredDate || "");
       return (b.declaredDate || "").localeCompare(a.declaredDate || "");
     });
@@ -730,7 +734,7 @@ export default function Home() {
       {viewMode === "list" && <section className="results-toolbar" aria-label="搜尋結果">
         <div className="results-summary"><h1>{scopeTitle}歷史建案履歷</h1><p><strong>{filtered.length.toLocaleString("zh-TW")}</strong> 筆備查資料 <span>不代表目前在售 · {pricedCount.toLocaleString("zh-TW")} 案有歷史成交資料</span></p>{(minorHiddenCount > 0 || showMinor) && <p className="minor-listing-note">{showMinor ? "已顯示少於 10 戶與地號命名的小案" : `另有 ${minorHiddenCount} 個少於 10 戶或地號命名的小案已收起`} <button type="button" onClick={() => setShowMinor((value) => !value)}>{showMinor ? "收起" : "顯示"}</button></p>}</div>
         <div className="results-actions">
-          <label className="sort-control"><span>排序</span><select aria-label="建案排序" value={sortBy} onChange={(event) => setSortBy(event.target.value as SortKey)}><option value="recentSale">最近有成交</option><option value="newest">最新備查</option><option value="priceLow">單價低到高</option><option value="priceHigh">單價高到低</option><option value="households">戶數多到少</option><option value="quality">品質查核結果</option></select></label>
+          <label className="sort-control"><span>排序</span><select aria-label="建案排序" value={sortBy} onChange={(event) => setSortBy(event.target.value as SortKey)}><option value="recentSale">最近有成交</option><option value="newest">最新備查</option><option value="cheaper">比以前便宜最多</option><option value="priceLow">單價低到高</option><option value="priceHigh">單價高到低</option><option value="households">戶數多到少</option><option value="quality">品質查核結果</option></select></label>
           <div className="view-switch" aria-label="檢視模式">
             <button type="button" className="active" aria-pressed="true" onClick={() => switchView("list")}><InterfaceIcon name="list" />列表</button>
             <button type="button" aria-pressed="false" onClick={() => switchView("map")}><InterfaceIcon name="map" />地圖</button>
@@ -763,7 +767,7 @@ export default function Home() {
                   {!hasMapReferencePoint(active) && <p role="status">位置待核對，地圖未標示此案</p>}
                 </header>
                 <div className="map-preview-summary">
-                  <div><span>歷史成交價格</span><strong>{priceText(active)}</strong><small>{priceComparison(active)}</small></div>
+                  <div><span>歷史成交價格</span><strong>{priceText(active)}</strong><small>{onlySpecialSales(active) ? active.priceEvidence.statusLabel : priceComparison(active)}</small>{active.priceChange && <small className={`change-text-${active.priceChange.level}`}>同樣的房子{priceChangeText(active.priceChange)}</small>}</div>
                   <div className={activeDefectEvents.length || activeQualityAttention ? "attention" : active.quality.status === "reviewed" ? "clear" : "missing"}><span>有沒有問題</span><strong>{activeQualityHeadline}</strong></div>
                   <div className={activeAmenityScore === null ? "missing" : "clear"}><span>附近方便嗎</span><strong>{activeAmenityScore === null ? "資料待補" : `${activeAmenityScore} 分`}</strong>{activeAmenityScore !== null && <small>{amenityReliabilityText(active)} · 距離＋數量</small>}</div>
                   {activeEstimate && <div><span>估計總價</span><strong>{activeEstimate.budget.total ?? "無法估算"}</strong><small>{activeEstimate.budget.total ? estimateScope(activeEstimate) : activeEstimate.budget.short}</small></div>}
@@ -794,6 +798,7 @@ export default function Home() {
                         <p>{displayBuilder(project.builder)}</p>
                         <p className="card-location">{project.address || "坐落地址待補"}</p>
                         {project.price && <div className="card-price"><strong>{priceText(project)}</strong><span>{project.price.count} 筆歷史成交樣本</span></div>}
+                        {project.priceChange && project.priceChange.level !== "same" && <p className={`card-change change-text-${project.priceChange.level}`}>同樣的房子{priceChangeText(project.priceChange)}</p>}
                         <dl><div><dt>戶數</dt><dd>{project.households > 0 ? `${project.households} 戶` : "—"}</dd></div><div><dt>備查</dt><dd>{formatDate(project.declaredDate)}</dd></div>{project.amenity.score !== null && <div><dt>生活機能</dt><dd>{amenityScoreText(project, amenityWeights)}</dd></div>}</dl>
                         {missingDataLabels(project).length > 0 && <small className={confidence.covered === 4 ? "card-data-note complete" : "card-data-note"}>尚缺：{missingDataLabels(project).join("、")}</small>}
                       </div>
@@ -829,7 +834,7 @@ export default function Home() {
                     <span>估計總價</span><strong>{activeEstimate.budget.total ?? "無法估算"}</strong><small>{activeEstimate.budget.total ? `${estimateScope(activeEstimate)} · 你的預算 ${formatCurrency(buyer.needs.budget)} 萬` : activeEstimate.budget.detail}</small><b>怎麼算 ›</b>
                   </button>}
                   <button type="button" className="price" onClick={() => setDetailTab("price")}>
-                    <span>成交價格</span><strong>{priceText(active)}</strong><small>{active.price ? `${priceComparison(active)} · ${active.price.count} 筆成交` : active.priceEvidence.statusLabel}</small><b>查看 ›</b>
+                    <span>成交價格</span><strong>{priceText(active)}</strong><small>{active.price ? `${priceComparison(active)} · ${active.price.count} 筆成交` : active.priceEvidence.statusLabel}{active.priceChange && <span className={`change-text-${active.priceChange.level}`}>同樣的房子{priceChangeText(active.priceChange)}</span>}</small><b>查看 ›</b>
                   </button>
                   <button type="button" className={activeDefectEvents.length || activeQualityAttention ? "attention" : active.quality.status === "reviewed" ? "clear" : "unavailable"} onClick={() => setDetailTab("quality")}>
                     <span>房屋品質</span><strong>{activeQualityHeadline}</strong><small>{activeContractEvents.length ? `另有 ${activeContractEvents.length} 筆官方合約抽查` : active.quality.status === "reviewed" ? "官方資料已查過一輪" : "尚未完成官方資料查核"}</small><b>查看 ›</b>
@@ -874,12 +879,13 @@ export default function Home() {
                 <h3>成交行情</h3>
                 {activeEstimate && <div className={`price-estimate estimate-${activeEstimate.budget.level}`}><span>估計總價</span><strong>{activeEstimate.budget.total ?? "無法估算"}</strong><p>{activeEstimate.budget.detail}。{activeEstimate.budget.total && "這是歷史成交估算，不是開價。"}</p></div>}
                 {buyer && <AskingPrice key={active.id} project={active} saved={buyer.visits[active.id]} today={buyer.today} sales={detail?.sales ?? (failedIds.includes(active.id) ? null : undefined)} />}
+                {active.price && <PriceChangePanel key={`change-${active.id}`} project={active} today={site.generatedAt.slice(0, 10)} sales={detail?.sales ?? (failedIds.includes(active.id) ? null : undefined)} />}
                 {active.price ? <>
                   <div className="drawer-price"><span>中位單價</span><strong>{active.price.median}</strong><small>萬／坪</small><p>{active.price.low}–{active.price.high} 萬／坪</p></div>
                   <div className="region-benchmark"><span>{benchmarkName(active)}中位數</span><strong>{activeRegionMedian ?? "待補"} 萬／坪</strong><b>{priceComparison(active)}</b></div>
                   <div className="drawer-facts two"><div><span>有效樣本</span><strong>{active.price.count} 筆</strong></div><div><span>最新交易</span><strong>{formatDate(active.price.latestDate)}</strong></div></div>
                   <p className="drawer-note">{priceSampleLabel(active.price)}。{active.price.count < 10 ? "少於 10 筆，個別樓層就可能影響中位數。" : ""}這是歷史成交，不是目前開價。來源：{active.price.source}。</p>
-                </> : <div className="drawer-empty price-unavailable"><span>{active.priceEvidence.statusLabel}</span><strong>{active.priceEvidence.status === "official-no-match" ? "目前沒有可安全歸戶的官方成交" : "成交資料尚待配對"}</strong><p>{active.priceEvidence.status === "official-no-match" ? "已核對官方已發布資料；這不代表建案沒有銷售，近期交易可能尚未申報或公開。" : "目前來源未成功配對，不代表沒有交易。"}</p>{detail && <small>查核更新 {formatDate(detail.priceEvidence.lastCheckedAt)} · {detail.priceEvidence.matchMethod}</small>}<a href={active.priceEvidence.sourceUrl} target="_blank" rel="noreferrer">查看官方資料入口 ↗</a></div>}
+                </> : <div className="drawer-empty price-unavailable"><span>{active.priceEvidence.statusLabel}</span><strong>{onlySpecialSales(active) ? "官方有成交，但不是一般住宅的市場價" : active.priceEvidence.status === "official-no-match" ? "目前沒有可安全歸戶的官方成交" : "成交資料尚待配對"}</strong><p>{onlySpecialSales(active) ? "安置住宅、親友或地主的交易，以及店面和辦公室，價格和一般買方買住宅不同，所以不拿來當行情。" : active.priceEvidence.status === "official-no-match" ? "已核對官方已發布資料；這不代表建案沒有銷售，近期交易可能尚未申報或公開。" : "目前來源未成功配對，不代表沒有交易。"}</p>{detail && <small>查核更新 {formatDate(detail.priceEvidence.lastCheckedAt)} · {detail.priceEvidence.matchMethod}</small>}<a href={active.priceEvidence.sourceUrl} target="_blank" rel="noreferrer">查看官方資料入口 ↗</a></div>}
                 {activeRegionalSupply && (
                   <details className="regional-supply-card" aria-label="區域待售新成屋">
                     <summary>區域新屋供給：{activeRegionalSupply.geography} {activeRegionalSupply.units === null ? "待補" : `${formatCurrency(activeRegionalSupply.units)} 宅`}</summary>
@@ -1094,6 +1100,7 @@ export default function Home() {
             <div className="table-scroll"><table><thead><tr><th>項目</th>{compareProjects.map((p) => <th key={p.id}>{p.name}<small>{p.city}{p.district} · {p.region} · {projectStageText(p)}</small></th>)}</tr></thead><tbody>
               <tr><th>歷史成交中位單價</th>{compareProjects.map((p) => <td key={p.id}><strong>{priceText(p)}</strong><small>{p.price ? `${priceSampleLabel(p.price)} · ${p.price.source}` : p.priceEvidence.statusLabel}</small></td>)}</tr>
               {buyer && <tr><th>估計總價（室內至少 {buyer.needs.indoor} 坪）</th>{compareProjects.map((p) => { const estimate = estimateFor(p); return <td key={p.id}><strong>{estimate?.budget.total ?? "無法估算"}</strong><small>{estimate?.budget.total ? estimateScope(estimate) : estimate?.budget.detail}</small></td>; })}</tr>}
+              <tr><th>同樣的房子和以前比</th>{compareProjects.map((p) => <td key={p.id}>{p.priceChange ? <><strong className={`change-text-${p.priceChange.level}`}>{priceChangeText(p.priceChange)}</strong><small>近一年 {p.priceChange.count} 筆成交可以比</small></> : "能比的成交不到 3 筆"}</td>)}</tr>
               <tr><th>區域價格比較</th>{compareProjects.map((p) => <td key={p.id}>{priceComparison(p)}</td>)}</tr>
               <tr><th>品質紀錄</th>{compareProjects.map((p) => <td key={p.id}>{shortQualityText(p)}<small>{p.quality.contractEventCount ? `另有 ${p.quality.contractEventCount} 件契約查核` : p.quality.status === "reviewed" ? "官方來源已完成首輪查核" : "品質尚未查核"}</small></td>)}</tr>
               <tr><th>生活機能</th>{compareProjects.map((p) => { const score = amenityScoreFor(p, amenityWeights); return <td key={p.id}><strong>{amenityScoreText(p, amenityWeights)}</strong><small>{amenityGrade(score)}{p.amenity.walk.station?.routes.walking ? ` · 車站步行 ${p.amenity.walk.station.routes.walking.durationMinutes} 分` : ""}</small></td>; })}</tr>
@@ -1106,7 +1113,7 @@ export default function Home() {
         </div>
       )}
 
-      {methodOpen && <div className="modal-layer" role="presentation" onMouseDown={() => setMethodOpen(false)}><section className="method-modal" role="dialog" aria-modal="true" onMouseDown={(event) => event.stopPropagation()}><button className="modal-close" type="button" onClick={() => setMethodOpen(false)}>×</button><h2>資料怎麼看？</h2>      <details className="regional-coverage"><summary>桃園・新竹・雙北｜{projects.length} 案 · {regionConfig.regions.length} 分區 · 完整匯入範圍與待補資料</summary><p>目前使用{site.sourceMode === "download" ? "官方下載資料" : "本機官方快照"}，匯入日期 {formatDate(site.generatedAt)} 不代表來源發布日期。已取消數量、戶數與申報日期門檻；現有來源中可安全辨識的住宅建案全部列入。另有 {updateReport.summary.ambiguousCount} 筆身分歧義待核對。來源仍不涵蓋所有既有社區。切換分區後仍可保留最多 3 案跨區比較。</p><p><strong>狀態口徑：</strong>這份名錄是 2021 年 7 月起的預售屋備查歷史，不是全區住宅存量，也不是目前仍在銷售的清單。{projects.filter((project) => project.firstRegistrationDate).length.toLocaleString("zh-TW")} 案已有首次登記日期；其餘 {(projects.length - projects.filter((project) => project.firstRegistrationDate).length).toLocaleString("zh-TW")} 案只代表官方欄位尚無首次登記資料，不能直接判定仍是預售屋。</p><p className="source-calendar">官方更新節奏：<a href="https://data.gov.tw/dataset/176351" target="_blank" rel="noreferrer">建案備查每月 1 日產製 ↗</a>；<a href="https://lvr.land.moi.gov.tw/jsp/index.jsp" target="_blank" rel="noreferrer">成交資料每月 1／11／21 日更新 ↗</a>。這是來源排程，不表示本目錄已取得最新一期；交易揭露有時間落差。</p></details><div><article><span>官方</span><strong>建案基本身分</strong><p>起造人、戶數、基地、建照與申報日期。</p></article><article><span className="coral">成交</span><strong>歷史季度＋本期實價樣本</strong><p>顯示筆數、區間與中位數；排除解約並去除重複，不代表目前開價。</p></article><article><span>機能</span><strong>十類設施＋道路路線時間</strong><p>以 OpenStreetMap 道路網估算步行、開車及平日 08:00 時間，並可依生活方式調整權重；不是即時導航。</p></article><article><span className="gray">品質</span><strong>實際瑕疵與契約查核分開</strong><p>只有能確認建案、問題與發生事實的證據才列入瑕疵履歷；契約違規不會被當成漏水證據。</p></article><article><span>維護</span><strong>安全更新已啟用</strong><p>更新於 {formatDate(updateReport.generatedAt)}。新案會自動加入；既有案不自動刪除，歧義資料不覆蓋。目前另保留 {updateReport.summary.historicalBacklogCount} 案歷史候選。</p></article></div><footer>{site.sources.map((source) => <a href={source.url} target="_blank" rel="noreferrer" key={source.url}>{source.name} ↗</a>)}{amenityData.methodology.locationSources.filter((source) => !site.sources.some((known) => known.url === source.url)).map((source) => <a href={source.url} target="_blank" rel="noreferrer" key={source.url}>{source.name} ↗</a>)}<a href={amenityData.source.url} target="_blank" rel="noreferrer">OpenStreetMap ↗</a><a href={amenityData.methodology.routing.providerUrl} target="_blank" rel="noreferrer">Valhalla 路線矩陣 ↗</a><a href="https://judgment.judicial.gov.tw/readme.aspx?ot=in" target="_blank" rel="noreferrer">司法院裁判查詢 ↗</a><a href="https://maps.google.com/help/terms_maps.html" target="_blank" rel="noreferrer">Google 地圖服務條款 ↗</a><a href="https://policies.google.com/privacy?hl=zh-TW" target="_blank" rel="noreferrer">Google 隱私權政策 ↗</a></footer></section></div>}
+      {methodOpen && <div className="modal-layer" role="presentation" onMouseDown={() => setMethodOpen(false)}><section className="method-modal" role="dialog" aria-modal="true" onMouseDown={(event) => event.stopPropagation()}><button className="modal-close" type="button" onClick={() => setMethodOpen(false)}>×</button><h2>資料怎麼看？</h2>      <details className="regional-coverage"><summary>桃園・新竹・雙北｜{projects.length} 案 · {regionConfig.regions.length} 分區 · 完整匯入範圍與待補資料</summary><p>目前使用{site.sourceMode === "download" ? "官方下載資料" : "本機官方快照"}，匯入日期 {formatDate(site.generatedAt)} 不代表來源發布日期。已取消數量、戶數與申報日期門檻；現有來源中可安全辨識的住宅建案全部列入。另有 {updateReport.summary.ambiguousCount} 筆身分歧義待核對。來源仍不涵蓋所有既有社區。切換分區後仍可保留最多 3 案跨區比較。</p><p><strong>狀態口徑：</strong>這份名錄是 2021 年 7 月起的預售屋備查歷史，不是全區住宅存量，也不是目前仍在銷售的清單。{projects.filter((project) => project.firstRegistrationDate).length.toLocaleString("zh-TW")} 案已有首次登記日期；其餘 {(projects.length - projects.filter((project) => project.firstRegistrationDate).length).toLocaleString("zh-TW")} 案只代表官方欄位尚無首次登記資料，不能直接判定仍是預售屋。</p><p className="source-calendar">官方更新節奏：<a href="https://data.gov.tw/dataset/176351" target="_blank" rel="noreferrer">建案備查每月 1 日產製 ↗</a>；<a href="https://lvr.land.moi.gov.tw/jsp/index.jsp" target="_blank" rel="noreferrer">成交資料每月 1／11／21 日更新 ↗</a>。這是來源排程，不表示本目錄已取得最新一期；交易揭露有時間落差。</p></details><div><article><span>官方</span><strong>建案基本身分</strong><p>起造人、戶數、基地、建照與申報日期。</p></article><article><span className="coral">成交</span><strong>歷史季度＋本期實價樣本</strong><p>顯示筆數、區間與中位數；排除官方已標示的解約並去除重複；檔案公布後才解約的，可能還算在裡面。不代表目前開價。</p></article><article><span>機能</span><strong>十類設施＋道路路線時間</strong><p>以 OpenStreetMap 道路網估算步行、開車及平日 08:00 時間，並可依生活方式調整權重；不是即時導航。</p></article><article><span className="gray">品質</span><strong>實際瑕疵與契約查核分開</strong><p>只有能確認建案、問題與發生事實的證據才列入瑕疵履歷；契約違規不會被當成漏水證據。</p></article><article><span>維護</span><strong>安全更新已啟用</strong><p>更新於 {formatDate(updateReport.generatedAt)}。新案會自動加入；既有案不自動刪除，歧義資料不覆蓋。目前另保留 {updateReport.summary.historicalBacklogCount} 案歷史候選。</p></article></div><footer>{site.sources.map((source) => <a href={source.url} target="_blank" rel="noreferrer" key={source.url}>{source.name} ↗</a>)}{amenityData.methodology.locationSources.filter((source) => !site.sources.some((known) => known.url === source.url)).map((source) => <a href={source.url} target="_blank" rel="noreferrer" key={source.url}>{source.name} ↗</a>)}<a href={amenityData.source.url} target="_blank" rel="noreferrer">OpenStreetMap ↗</a><a href={amenityData.methodology.routing.providerUrl} target="_blank" rel="noreferrer">Valhalla 路線矩陣 ↗</a><a href="https://judgment.judicial.gov.tw/readme.aspx?ot=in" target="_blank" rel="noreferrer">司法院裁判查詢 ↗</a><a href="https://maps.google.com/help/terms_maps.html" target="_blank" rel="noreferrer">Google 地圖服務條款 ↗</a><a href="https://policies.google.com/privacy?hl=zh-TW" target="_blank" rel="noreferrer">Google 隱私權政策 ↗</a></footer></section></div>}
     </main>
   );
 }
