@@ -243,9 +243,9 @@ GitHub Actions 的「自動更新資料」每月 3、13、23 日清晨執行同�
 
 雙擊 `更新建案資料.cmd` 可手動執行日常更新。手動更新不會自行發布網站；確認資料無誤後執行 `npm run deploy` 發布到 Cloudflare Workers（https://jujian-north-taiwan.baka9881.workers.dev，首次需 `npx wrangler login`）。`--snapshot` 使用 `data/source/lvr_buildcasecsv/` 與 `data/source/lvr_landcsv/`；一般下載使用 `current-buildcases/` 與 `current-transactions/`。CSV 需為官方 UTF-8 格式並保留原始欄名（建案名稱、鄉鎮市區、編號等），不接受自行猜測欄位的試算表。缺檔、無效欄位或驗證失敗均中止並還原 processed。請一次只執行一個更新程序；處理中的檔案不是可發布版本，應等 `pipeline.status=complete` 後才建置發布。
 
-每次更新都掃描來源中全部具名住宅建案，舊日期、同日補登、少量戶數與缺少日期不會被排除。能用備查編號、建照或名稱＋基地安全識別者直接納入；身分重複、衝突或缺乏識別資料保留於 `changes.ambiguous`。`--accept` 保留相容性，但已不需要用它逐筆加入舊案，也不會繞過歧義檢查。
+每次更新都掃描來源中全部具名住宅建案（主要用途寫「住宅」「住家用」「住商用」「集合住宅」都收，旅館、廠房與純辦公不收；官方檔案缺少的罕用字以「□」標示，不猜原字），舊日期、同日補登、少量戶數與缺少日期不會被排除。能用備查編號、建照或名稱＋基地安全識別者直接納入；身分重複、衝突或缺乏識別資料保留於 `changes.ambiguous`。`--accept` 保留相容性，但已不需要用它逐筆加入舊案，也不會繞過歧義檢查。
 
-既有案不因來源消失而刪除；請查看 `changes.added`、`updated`、`missing` 和 `ambiguous`。重跑相同來源不重複新增。住宅以外用途與名稱無法辨識的來源不列為可搜尋建案；這仍是官方預售屋備查來源的涵蓋範圍，不是所有歷年建成社區的全集。
+既有案不因來源消失而刪除；請查看 `changes.added`、`updated`、`missing` 和 `ambiguous`。重跑相同來源不重複新增。住宅以外用途與沒有名稱的來源不列為可搜尋建案；這仍是官方預售屋備查來源的涵蓋範圍，不是所有歷年建成社區的全集。
 
 ### 補齊品質、建商與生活機能
 

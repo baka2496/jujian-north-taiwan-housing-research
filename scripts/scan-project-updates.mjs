@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   cleanBuilder,
   fetchBytes,
-  householdCount,
+  householdCount, markMissingCharacters,
   normalizeIdentity,
   normalizeName,
   rocToIso,
@@ -33,15 +33,20 @@ function validValue(value) {
   return value && value !== "未提供";
 }
 
+// 各縣市寫法不同：桃園寫「集合住宅」，臺北市多寫「住家用」「住商用」，新竹縣多寫「住家用」。
+// H2 的正式名稱是「供特定人長期住宿之場所」；「供不特定人士休息住宿」是旅館，不收。
+export function isResidentialUse(use = "") {
+  return /住宅|住家|住商|集合住|供特定人[^、，,]*住宿/u.test(use);
+}
+
 function eligible(row, spec) {
-  const name = row.建案名稱 || "";
-  if (!name || /\?|�/u.test(name) || !String(row.主要用途 || "").includes("住宅")) return false;
+  if (!markMissingCharacters(row.建案名稱 || "").replaceAll("□", "").trim() || !isResidentialUse(row.主要用途)) return false;
   return resolveRegion(spec.city, row.鄉鎮市區, row.坐落街道, row.坐落基地)?.id === spec.id;
 }
 
 function officialProject(row, spec) {
   const project = {
-    name: row.建案名稱.trim(),
+    name: markMissingCharacters(row.建案名稱.trim()),
     region: spec.region,
     city: spec.city,
     district: row.鄉鎮市區.trim(),

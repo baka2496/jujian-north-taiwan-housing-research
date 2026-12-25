@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { commuteHubs, projects, site, type Project } from './site-data';
 import { assessCandidate, compareByPrescreen, prescreenCandidate, ASSUMED_PUBLIC_RATIO, type Needs, type OverReason, type Visit } from './decision';
-import { isMinorListing } from './catalogue';
+import { isMinorListing, matchesSearch } from './catalogue';
 import ProjectMiniMap from './ProjectMiniMap';
 import './decision.css';
 
@@ -94,7 +94,7 @@ export default function DecisionWorkspace({ onHistory, onNeeds }: { onHistory: (
   const districts = [...new Set(projects.filter(p => p.city === plan.city).map(p => p.district))].sort();
   const screened = useMemo(() => projects.filter(p =>
     (tab === 'saved' ? plan.saved.includes(p.id) : (plan.city === '全部' || p.city === plan.city) && (plan.district === '全部' || p.district === plan.district)) &&
-    (!query || `${p.name}${p.district}${p.address}${p.builder}`.includes(query.trim()))
+    matchesSearch(p.name, [p.city, p.district, p.address, p.builder], query)
   ).map(project => ({ project, prescreen: prescreenCandidate(plan.needs, project, today, commuteHubs) })).sort(compareByPrescreen), [plan.city, plan.district, plan.saved, plan.needs, query, tab, today]);
   // 少於 10 戶或用地號當名稱的備查資料先收起；搜尋或「我的清單」時照常顯示
   const hideMinor = tab === 'discover' && !query.trim() && !showMinor;
