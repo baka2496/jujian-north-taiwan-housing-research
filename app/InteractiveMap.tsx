@@ -210,7 +210,7 @@ export default function InteractiveMap({
         if (items.length === 1) {
           const project = items[0];
           const caption = captionOf(project);
-          const label = `查看 ${project.name}，${project.price ? `${caption}／坪` : "成交資料待補"}，${project.amenity?.location.label || "道路參考位置"}`;
+          const label = `查看 ${project.name}，${project.price ? `${caption}／坪` : "成交資料待補"}，${project.amenity?.location.label || "概略參考位置"}`;
           addMarker(projectPoint(project, districtCenters), `<span class="map-pin ${selected ? "is-selected" : ""} ${project.price ? "" : "no-price"}">${escapeHtml(caption)}</span>`, "map-pin-host", pinWidth(group.ids), label, () => callbacksRef.current.onSelect?.(project.id), selected);
         } else {
           // Geographic centroid is stable and independent of screen offsets.

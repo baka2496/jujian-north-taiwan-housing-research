@@ -1,4 +1,5 @@
 import { regionFor } from "./regions.mjs";
+import { houseMethodNames } from "./locate-by-houses.mjs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,7 +52,7 @@ fail(["market", "park", "pharmacy", "parking"].every((category) => amenityCatego
 fail(amenities.routeCoverage?.routedProjects === Object.values(amenities.projects).filter((project) => project.score !== null).length, "道路路線時間涵蓋數異常");
 fail(report.pipeline?.individualLocationProjects === individualLocationProjects, "更新報告的個別定位數不同步");
 fail(report.pipeline?.verifiedLocationProjects === verifiedLocationProjects, "更新報告的可信定位數不同步");
-fail(report.pipeline?.approximateLocationProjects === approximateLocationProjects, "更新報告的道路估算數不同步");
+fail(report.pipeline?.approximateLocationProjects === approximateLocationProjects, "更新報告的概略位置案數不同步");
 fail(report.pipeline?.districtOnlyLocationProjects === districtOnlyLocationProjects, "更新報告的行政區彙整數不同步");
 fail(report.pipeline?.amenityScoredProjects === amenities.routeCoverage?.routedProjects, "更新報告的機能評估數不同步");
 fail(Object.keys(amenities.methodology?.profiles || {}).length === 4, "生活機能評分情境不完整");
@@ -111,10 +112,10 @@ for (const project of projects.projects) {
   const amenity = amenities.projects[project.id];
   fail(Number.isFinite(amenity?.location?.latitude) && Number.isFinite(amenity?.location?.longitude), `${project.name} 缺少有效座標`);
   fail(amenity?.location?.confidence !== "estimated" || amenity.score === null, `${project.name} 的估算位置不應顯示機能分數`);
-  if (amenity?.location?.method === "nlsc-road-extent") {
+  if (amenity?.location?.officialReference?.radiusMeters || amenity?.location?.method === "nlsc-road-extent" || houseMethodNames.has(amenity?.location?.method)) {
     const radius = amenity.location.officialReference?.radiusMeters;
-    fail(radius > 0 && radius <= 500 && amenity.location.label.includes(`${radius} 公尺`), `${project.name} 的道路概略位置未標明誤差範圍`);
-    fail(amenity.scoreReliability !== "verified", `${project.name} 的道路概略位置不可標為已核對`);
+    fail(radius > 0 && radius <= 500 && amenity.location.label.includes(`${radius} 公尺`), `${project.name} 的概略位置未標明誤差範圍`);
+    fail(amenity.scoreReliability !== "verified", `${project.name} 的概略位置不可標為已核對`);
   }
   fail(Object.keys(amenity?.categoryScores || {}).length === 10, `${project.name} 的生活機能分類分數不完整`);
   fail(Object.keys(amenity?.routeScores || {}).length === 10, `${project.name} 的生活機能路線分數不完整`);

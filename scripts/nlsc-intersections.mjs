@@ -80,6 +80,11 @@ export function parseCrossRoads(xml) {
     .filter((item) => Number.isFinite(item.longitude) && Number.isFinite(item.latitude));
 }
 
+/** 點位查詢的地段名稱；山區或水域可能沒有地段。 */
+export function parseSectionName(xml) {
+  return decodeXml(xml.match(/<sectName>([^<]*)<\/sectName>/u)?.[1] || "").trim();
+}
+
 export function findCrossRoad(crossRoads, targetRoad) {
   const target = normalizeRoadName(targetRoad);
   if (!target) return null;
