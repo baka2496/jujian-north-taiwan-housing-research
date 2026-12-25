@@ -1,4 +1,4 @@
-import { isMarketSale, isResidentialSale, latestTransactions, saleFacts, specialSaleLabel } from "./transaction-records.mjs";
+import { SALE_SCOPE, isMarketSale, isResidentialSale, latestTransactions, saleFacts, specialSaleLabel } from "./transaction-records.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -129,14 +129,14 @@ async function refreshPrices(missing) {
     sales.set(project.id, saleRecords(rows));
     if (rows.length) {
       project.price = summarize(rows, { unitPrice: "單價元平方公尺", date: "交易年月日" }, OFFICIAL_LABEL);
-      project.priceEvidence = matchedEvidence(project, rows, checkedAt, sourceUrl, "土地位置建物門牌", "建案名稱正規化完全相符");
+      project.priceEvidence = matchedEvidence(project, rows, checkedAt, sourceUrl, "土地位置建物門牌", `建案名稱正規化完全相符；${SALE_SCOPE}`);
       project.dataCompleteness = Math.max(project.dataCompleteness || 0, 90);
       regionStats[project.region].matched += 1;
     } else {
       project.price = null;
       project.priceEvidence = unmatchedEvidence(checkedAt, sourceUrl);
       const special = specialSaleLabel(source.excluded.get(normalizeName(project.name)));
-      if (special) project.priceEvidence.statusLabel = special;
+      if (special) Object.assign(project.priceEvidence, { statusLabel: special, matchMethod: `建案名稱正規化完全相符；${SALE_SCOPE}` });
       if (ambiguousName) { project.priceEvidence.status = "source-no-match"; project.priceEvidence.statusLabel = "同名建案待人工歸戶"; }
       project.dataCompleteness = Math.min(project.dataCompleteness || 70, 70);
       regionStats[project.region].unmatched += 1;

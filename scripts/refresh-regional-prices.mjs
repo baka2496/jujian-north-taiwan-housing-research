@@ -1,4 +1,4 @@
-import { isMarketSale, isResidentialSale, specialSaleLabel, latestTransactions, parkingAmounts, saleFacts, summarizeAmounts, MIN_PARKING_SAMPLES } from "./transaction-records.mjs";
+import { SALE_SCOPE, isMarketSale, isResidentialSale, specialSaleLabel, latestTransactions, parkingAmounts, saleFacts, summarizeAmounts, MIN_PARKING_SAMPLES } from "./transaction-records.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { regions } from "./regions.mjs";
 import { parseCsv, normalizeName, rocToIso, todayTaipei } from "./data-utils.mjs";
@@ -100,7 +100,7 @@ for (const project of dataset.projects) {
   project.priceEvidence = {
     status: prices.length ? "matched" : ambiguous ? "source-no-match" : "official-no-match",
     statusLabel: prices.length ? "官方成交已配對" : ambiguous ? "同名建案待人工歸戶" : noMarketLabel,
-    matchMethod: `同縣市＋行政區＋正規化建案名稱唯一配對；${seasonList[0] || FIRST_SEASON} 起歷史季度＋過去各期＋本期，只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易`,
+    matchMethod: `同縣市＋行政區＋正規化建案名稱唯一配對；${seasonList[0] || FIRST_SEASON} 起歷史季度＋過去各期＋本期，${SALE_SCOPE}`,
     addressCorroborated: null, addressTokens: [], lastCheckedAt: todayTaipei(), sourceUrl: source.url,
   };
 }

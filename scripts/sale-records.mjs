@@ -9,8 +9,11 @@ export const SALE_FIELDS = ["成交日", "樓層", "坪數（不含車位）", "
 
 // 官方備註裡會影響單價的條件：含裝潢家電、有露臺的約貴 4%，毛胚約便宜 6%。比「同樣的房子」時，條件不同的不能互相比。
 const TERMS = [[1, /裝潢|裝修|家電|[傢家][俱具飾]|冷氣/u], [2, /毛[胚坯胎]/u], [4, /露[臺台]|約定專用/u]];
+// 「不含露台」「不附傢俱、家電」「無裝潢」不是有；只拿掉否定詞後面緊接的那幾項，「不含車位、含裝潢費」的裝潢要留著，「無法拆分含裝潢」也不是否定
+const TERM = TERMS.map(([, pattern]) => pattern.source).join("|");
+const NEGATED = new RegExp(`(?:(?:不包?含|未包?含|[不未]附)[^，,；;。、\\s含附有]{0,6}?|無(?!法))(?:${TERM})(?:[、及和與或]?(?:${TERM}))*`, "gu");
 export const saleTerms = (remark) => {
-  const text = String(remark ?? "").replace(/(?:不含|未含|不附|未附|不包含|未包含)[^，,；;。]*/gu, ""); // 「不含露台」不是有露台
+  const text = String(remark ?? "").replace(NEGATED, "");
   return TERMS.reduce((sum, [code, pattern]) => sum + (pattern.test(text) ? code : 0), 0);
 };
 

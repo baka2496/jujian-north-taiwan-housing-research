@@ -129,8 +129,10 @@ test('official remarks that change the price are recorded on the sale', () => {
   assert.equal(saleTerms('交易總價含下列非屬預售屋價格之費用:含傢俱設備費；'), 1);
   assert.equal(saleTerms('內含一間標配衛浴毛胚屋；'), 2);
   assert.equal(saleTerms('含裝潢費；露臺戶'), 5);
-  for (const remark of ['不含裝潢', '未含露台', '不附傢俱、家電', '不包含冷氣']) assert.equal(saleTerms(remark), 0, remark);
-  assert.equal(saleTerms('不含露台；含裝潢費'), 1);
+  for (const remark of ['不含裝潢', '未含露台', '不附傢俱、家電', '不包含冷氣', '無裝潢', '無家電及傢俱', '不含車位及裝潢']) assert.equal(saleTerms(remark), 0, remark);
+  for (const remark of ['不含露台；含裝潢費', '不含車位、含裝潢費', '不含車位 含裝潢']) assert.equal(saleTerms(remark), 1, remark);
+  assert.equal(saleTerms('不含車位、毛胚交屋'), 2);
+  assert.equal(saleTerms('1.無隔間，依毛胚屋交屋。'), 2);
   assert.equal(saleTerms('無法拆分含裝潢'), 1); // 官方真的有這樣寫，意思是價格含裝潢
   const row = { 交易年月日: '1151029', 移轉層次: '八層', 建物移轉總面積平方公尺: '99.17355', 車位移轉總面積平方公尺: '0', 單價元平方公尺: '153823' };
   assert.deepEqual(saleRecords([{ ...row, 備註: '毛胚屋；' }, row]).map((record) => record.length), [5, 4]);
@@ -196,7 +198,7 @@ test('every place that shows prices also shows the change, and none of them call
   // 切到「我的清單」要關掉篩選，否則清單有 3 個卻顯示 0 個
   assert.match(workspace, /setTab\('saved'\); setQuery\(''\); setOnlyCheaper\(false\)/);
   // 林口、A7 由另一支程式處理，說明要一致
-  for (const name of ['refresh-regional-prices', 'refresh-project-prices']) assert.match(await read(`scripts/${name}.mjs`), /specialSaleLabel\(/);
+  for (const name of ['refresh-regional-prices', 'refresh-project-prices']) assert.match(await read(`scripts/${name}.mjs`), /specialSaleLabel\([\s\S]*\$\{SALE_SCOPE\}|\$\{SALE_SCOPE\}[\s\S]*specialSaleLabel\(/);
   // 清單和詳細頁要用同一個日期、同一套計算
   assert.match(client, /priceChange\(sales\.projects\[id\] \?\? \[\], dataset\.generatedAt\.slice\(0, 10\)\)/);
   assert.match(home, /<PriceChangePanel [^>]*today=\{site\.generatedAt\.slice\(0, 10\)\}/);

@@ -38,7 +38,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "中山路"
@@ -95,7 +95,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "吉祥路"
@@ -152,7 +152,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化二路二段與吉祥路"
@@ -209,7 +209,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "惠民街30巷"
@@ -266,7 +266,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "仁愛路一段與新生街路"
@@ -323,7 +323,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化二路二段與中華路"
@@ -380,7 +380,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "林口路"
@@ -437,7 +437,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "過崙街"
@@ -494,7 +494,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化三路二段與中山路"
@@ -551,7 +551,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化三路"
@@ -608,7 +608,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "中山路"
@@ -665,7 +665,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "八德路500巷"
@@ -722,7 +722,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化三路二段211巷"
@@ -779,7 +779,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化三路617巷"
@@ -836,7 +836,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "松柏路"
@@ -893,7 +893,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "八德路與三民路"
@@ -950,7 +950,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "民享路"
@@ -1007,7 +1007,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "竹林一路與民享路路"
@@ -1064,7 +1064,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -1119,7 +1119,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "南勢三街及南勢三街138巷交叉路"
@@ -1176,7 +1176,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文桃路"
@@ -1233,7 +1233,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "樂學路與長慶三街"
@@ -1333,7 +1333,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -1388,7 +1388,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文桃路476巷"
@@ -1445,7 +1445,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -1500,7 +1500,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "樂善二路與文化二路"
@@ -1557,7 +1557,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "樂善二路與牛角坡路"
@@ -1614,7 +1614,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "長慶一街與長慶二街"
@@ -1671,7 +1671,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文桃路跟牛角坡路交叉路"
@@ -1728,7 +1728,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "樂善二路",
@@ -1786,7 +1786,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文禾路"
@@ -1843,7 +1843,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -1898,7 +1898,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文達路"
@@ -1955,7 +1955,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -2010,7 +2010,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -2065,7 +2065,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "樂善二路與文化二路"
@@ -2122,7 +2122,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "樂善一路",
@@ -2180,7 +2180,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化二路與樂善二路"
@@ -2237,7 +2237,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -2288,7 +2288,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "民有街"
@@ -2345,7 +2345,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化二路"
@@ -18009,7 +18009,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "東湖路55巷"
@@ -19785,7 +19785,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "竹林路309巷"
@@ -32384,7 +32384,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "忠孝路604巷"
@@ -36503,7 +36503,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文林街"
@@ -38103,7 +38103,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化北路二段550巷"
@@ -38533,7 +38533,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文林四街"
@@ -38708,7 +38708,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化北路"
@@ -38765,7 +38765,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "惠民街88巷"
@@ -40350,7 +40350,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "仁愛路一段335巷"
@@ -40674,7 +40674,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "南勢六街及過崙街交叉路"
@@ -41116,7 +41116,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化三路一段與仁愛二路"
@@ -42520,7 +42520,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "民權路"
@@ -43559,7 +43559,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "忠孝路"
@@ -48275,7 +48275,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化三路一段39巷"
@@ -49420,7 +49420,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "民族路"
@@ -51076,7 +51076,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "中山路與民權路路"
@@ -51747,7 +51747,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化三路二段與文化三路二段41巷"
@@ -51969,7 +51969,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "信義路與吉祥路"
@@ -55279,7 +55279,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -56113,7 +56113,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "佳林路"
@@ -59976,7 +59976,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文光街及文康街"
@@ -60308,7 +60308,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "八德路500巷"
@@ -62472,7 +62472,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -64251,7 +64251,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "東湖路75巷"
@@ -64312,7 +64312,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "忠孝路"
@@ -64538,7 +64538,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "南勢一街"
@@ -64980,7 +64980,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化二路"
@@ -66102,7 +66102,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "麗園二街89巷"
@@ -66501,7 +66501,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "寶林路",
@@ -67993,7 +67993,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "民享路"
@@ -68384,7 +68384,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化二路一段309巷"
@@ -68661,7 +68661,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "南勢三街1巷"
@@ -69083,7 +69083,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "中山路",
@@ -69471,7 +69471,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化北路"
@@ -70118,7 +70118,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "興林路151巷"
@@ -71259,7 +71259,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "樂善二路"
@@ -72781,7 +72781,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "中山路",
@@ -76500,7 +76500,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -77148,7 +77148,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "民權路"
@@ -79846,7 +79846,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "民權路與文化三路二段41巷"
@@ -81278,7 +81278,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "民族路",
@@ -81611,7 +81611,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化三路一段555巷"
@@ -82882,7 +82882,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "長慶二街及樂學路"
@@ -85390,7 +85390,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "仁愛路"
@@ -86213,7 +86213,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "牛角坡路和樂善二路"
@@ -86604,7 +86604,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "仁愛二路"
@@ -86991,7 +86991,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化三路二段41巷"
@@ -89286,7 +89286,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "樂學三路與樂學二路"
@@ -89665,7 +89665,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "南勢一街17巷"
@@ -89832,7 +89832,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化一路一段135巷",
@@ -91902,7 +91902,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "民權路"
@@ -92230,7 +92230,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化一路"
@@ -93430,7 +93430,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化二路"
@@ -93868,7 +93868,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -95670,7 +95670,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化二路"
@@ -97079,7 +97079,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化北路二段550巷"
@@ -98964,7 +98964,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文青二路"
@@ -100612,7 +100612,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "富貴路"
@@ -101329,7 +101329,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -101596,7 +101596,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -102044,7 +102044,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "信義路"
@@ -104286,7 +104286,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化三路二段41巷"
@@ -105946,7 +105946,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化三路"
@@ -106232,7 +106232,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化一路"
@@ -106289,7 +106289,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "仁愛二路"
@@ -107501,7 +107501,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -108180,7 +108180,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "仁愛一路",
@@ -110278,7 +110278,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "民族路"
@@ -110335,7 +110335,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "忠孝一路"
@@ -112148,7 +112148,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -113751,7 +113751,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "樂學一路",
@@ -114084,7 +114084,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -114458,7 +114458,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "惠民街"
@@ -115717,7 +115717,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "竹林路606巷"
@@ -115889,7 +115889,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -117653,7 +117653,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -117708,7 +117708,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化三路"
@@ -117765,7 +117765,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "吉祥路"
@@ -117822,7 +117822,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -125641,7 +125641,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文青路與文青二路"
@@ -130223,7 +130223,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "樂善二路"
@@ -135557,7 +135557,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化三路"
@@ -157043,7 +157043,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "富貴路"
@@ -165677,7 +165677,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -169233,7 +169233,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": null,
         "addressTokens": [],
         "lastCheckedAt": "2026-12-25",
@@ -171513,7 +171513,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化一路與文桃路"
@@ -174843,7 +174843,7 @@
       "priceEvidence": {
         "status": "matched",
         "statusLabel": "官方成交已配對",
-        "matchMethod": "建案名稱正規化完全相符",
+        "matchMethod": "建案名稱正規化完全相符；只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易",
         "addressCorroborated": true,
         "addressTokens": [
           "文化三路二段41巷"

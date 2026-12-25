@@ -20,6 +20,9 @@ export function isMarketSale(row, remark = "備註") {
   return !nonMarketRemark.test(String(row[remark] || ""));
 }
 
+/** 哪些成交算行情；五縣市和林口／A7 兩支價格程式共用同一句說明，才不會一邊改了另一邊沒改 */
+export const SALE_SCOPE = "只計住宅，排除官方已標示解約、親友員工、安置住宅與地主等特殊交易";
+
 /** 有成交但都不是一般住宅的市場價時，說明是哪一種；不能寫成「沒有成交」。兩支價格程式共用，excluded 是被排除的成交。 */
 export function specialSaleLabel(excluded = []) {
   if (!excluded.length) return null;
