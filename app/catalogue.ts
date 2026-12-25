@@ -20,6 +20,26 @@ export function matchesGeography(project: Geography, filters: Geography) {
 export function regionAfterMapNavigation(region: string, city: string, district: string, regions: ReadonlyArray<{ label: string; city: string }>) {
   return district !== "全部" && regions.some((item) => item.label === region && item.city === city) ? region : "全部";
 }
+/** 官方檔案遇到罕用字會缺字，建案名稱以「□」標示。 */
+export const MISSING_CHARACTER = "□";
+export function hasMissingCharacter(name: string) {
+  return name.includes(MISSING_CHARACTER);
+}
+/**
+ * 搜尋文字，不分大小寫。名稱有缺字時，□ 可以對上任何一個字，讓人用完整名稱也找得到；
+ * 只對上部分名稱時至少要有兩個字真的相同，避免搜尋「新店」跑出「站前新□」。
+ */
+export function matchesSearch(name: string, otherFields: string[], query: string) {
+  const needle = query.trim().toLowerCase();
+  if (!needle || [name, ...otherFields].join(" ").toLowerCase().includes(needle)) return true;
+  if (!hasMissingCharacter(name)) return false;
+  const letters = [...name.toLowerCase()];
+  const wanted = [...needle];
+  const required = wanted.length === letters.length ? 1 : 2;
+  return letters.some((_, start) => start + wanted.length <= letters.length
+    && wanted.every((letter, index) => letters[start + index] === letter || letters[start + index] === MISSING_CHARACTER)
+    && wanted.filter((letter, index) => letters[start + index] === letter).length >= required);
+}
 export function toggleComparison(ids: string[], id: string, maximum = 3): string[] {
   if (ids.includes(id)) return ids.filter((current) => current !== id);
   return ids.length < maximum ? [...ids, id] : ids;
@@ -36,12 +56,19 @@ export function priceSampleLabel(price: { count: number; earliestDate?: string |
   return `${price.count} 筆 · ${range}${price.count < 10 ? " · 少量樣本" : ""}`;
 }
 
-/** 官方建商欄位常夾帶起造人、代理人或負責人姓名；畫面只顯示公司名稱。 */
+export const INDIVIDUAL_BUILDER = "個人起造";
+/** 官方建商欄位常夾帶起造人、代理人或負責人姓名；只留公司或機關名稱，個人起造的案子不顯示姓名。 */
 export function displayBuilder(builder: string) {
-  const text = (builder || "").trim();
-  const company = text.match(/^.*公司/u)?.[0];
-  if (company) return company.trim();
-  return text.split(/[:：]|\s+(?:起造人|代理人|負責)/u)[0].trim() || text;
+  const text = (builder || "").replace(/[（(][^（()）]*(?:董事長|負責|代表|代理|[:：])[^（()）]*[）)]/gu, "").trim();
+  const company = text.match(/^.*公司/u)?.[0].trim();
+  if (company) return /[（(][^）)]*$/u.test(company) ? `${company}）` : company;
+  const name = text.split(/[:：]|\s+(?:起造人|代理人|負責)/u)[0].trim().replace(/(局|處|府|中心)(?:局長|處長|市長|主任|執行長).*$/u, "$1");
+  if (!name || name === "未提供") return "未提供";
+  return /公$|有限公|\(股\)|（股）|建設|開發|營造|建築|興業|實業|銀行|法人|基金會|中心|更新會|合作社|企業社|工程|政府|[局處會寺宮]$|中心等|大學/u.test(name) ? name : INDIVIDUAL_BUILDER;
+}
+/** 同一家建商的其他建案；「個人起造」與「未提供」不是同一個人，不可互相歸戶。 */
+export function sameBuilder(first: string, second: string) {
+  return first === second && first !== INDIVIDUAL_BUILDER && first !== "未提供";
 }
 
 export const MIN_LISTING_HOUSEHOLDS = 10;

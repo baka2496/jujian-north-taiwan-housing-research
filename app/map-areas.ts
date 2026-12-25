@@ -112,8 +112,22 @@ export type PlacedLabel = { key: string; mode: "full" | "price"; x: number; y: n
  * blocked 是圖例、按鈕佔住的範圍，標籤會避開，不會被蓋住。
  * 只有房價的標籤不會移出自己的區塊，否則會被看成隔壁的價格；有寫地名的才可以稍微往外移。
  */
-export function placeAreaLabels(labels: AreaLabel[], blocked: Pick<PlacedLabel, "x" | "y" | "width" | "height">[] = []): PlacedLabel[] {
+export function placeAreaLabels(labels: AreaLabel[], blocked: Blocked[] = []): PlacedLabel[] {
   const ordered = labels.filter((label) => label.radius >= 5).sort((a, b) => b.weight - a.weight || (a.key < b.key ? -1 : 1));
+  let best = placeInOrder(ordered, blocked);
+  // 看全部縣市時標籤很少，每個都該有名稱；案數多的先排可能擠掉鄰居，就讓被擠掉的先排再試一次
+  if (ordered.length > FEW_LABELS) return best;
+  const named = (placed: PlacedLabel[]) => placed.filter((label) => label.mode === "full").length;
+  for (const first of ordered) {
+    if (named(best) === ordered.length) break;
+    const next = placeInOrder([first, ...ordered.filter((label) => label !== first)], blocked);
+    if (named(next) > named(best)) best = next;
+  }
+  return best;
+}
+type Blocked = Pick<PlacedLabel, "x" | "y" | "width" | "height">;
+const FEW_LABELS = 6;
+function placeInOrder(ordered: AreaLabel[], blocked: Blocked[]): PlacedLabel[] {
   const placed = new Map<string, PlacedLabel>();
   const place = (label: AreaLabel, mode: PlacedLabel["mode"], shifts: [x: number, y: number][]) => {
     const width = mode === "full" ? Math.max(label.nameWidth, label.priceWidth) : label.priceWidth, height = LABEL_HEIGHT[mode];

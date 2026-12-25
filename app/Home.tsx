@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useRef, useEffect, type CSSProperties, type ReactNode } from "react";
 import regionConfig from "@/data/regions.json";
-import { matchesGeography, toggleComparison, comparableProjects, priceSampleLabel, paginateProjects, regionAfterMapNavigation, displayBuilder, isMinorListing, medianValue, missingDataLabels } from "./catalogue";
+import { matchesGeography, toggleComparison, comparableProjects, priceSampleLabel, paginateProjects, regionAfterMapNavigation, displayBuilder, isMinorListing, medianValue, missingDataLabels, matchesSearch, hasMissingCharacter, sameBuilder } from "./catalogue";
 import InteractiveMap, { type MapCamera } from "./InteractiveMap";
 import MapExplorer from "./MapExplorer";
 import AskingPrice from "./AskingPrice";
@@ -325,14 +325,8 @@ export default function Home() {
   const [landTaxableValue, setLandTaxableValue] = useState(0);
 
   const baseFiltered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
     const result = projects.filter((project) => {
-      const matchesQuery =
-        !needle ||
-        [project.name, project.builder, project.address, project.city, project.district, project.region, project.amenity.walk.station?.name || ""]
-          .join(" ")
-          .toLowerCase()
-          .includes(needle);
+      const matchesQuery = matchesSearch(project.name, [project.builder, project.address, project.city, project.district, project.region, project.amenity.walk.station?.name || ""], query);
       return (
         matchesQuery &&
         matchesGeography(project, { city, district, region }) &&
@@ -342,7 +336,7 @@ export default function Home() {
         amenityFilterMatches(project, amenityFilter, amenityWeights) &&
         qualityFilterMatches(project, qualityFilter) &&
         project.households >= minHouseholds &&
-        (showMinor || Boolean(needle) || !isMinorListing(project))
+        (showMinor || Boolean(query.trim()) || !isMinorListing(project))
       );
     });
 
@@ -374,9 +368,9 @@ export default function Home() {
   const amenityLayerCoverageCount = baseFiltered.filter((project) => project.amenity.score !== null).length;
   const builderProjects = useMemo(
     () => projects
-      .filter((project) => project.builder === active.builder)
+      .filter((project) => project.id === active.id || sameBuilder(project.builder, active.builder))
       .sort((a, b) => (b.declaredDate || "").localeCompare(a.declaredDate || "")),
-    [active.builder],
+    [active.id, active.builder],
   );
   const builderCompletedCount = builderProjects.filter((project) => project.firstRegistrationDate).length;
   const builderPricedCount = builderProjects.filter((project) => project.price).length;
@@ -813,7 +807,7 @@ export default function Home() {
       {detailOpen && (<>
         <button type="button" className="detail-backdrop" aria-label="關閉建案詳情" onClick={() => setDetailOpen(false)} />
         <aside className="detail-drawer" role="dialog" aria-modal="true" aria-label={`${active.name} 詳細資料`}>
-          <header><button type="button" onClick={() => setDetailOpen(false)} aria-label={homeMode === "decision" ? "返回找房清單" : viewMode === "map" ? "返回地圖" : "返回建案結果"}>← {homeMode === "decision" ? "返回清單" : viewMode === "map" ? "返回地圖" : "返回建案"}</button><button type="button" className="drawer-share" onClick={shareProject} aria-live="polite">{shared ? "已複製網址" : "分享"}</button><div className="drawer-header-meta"><span>{active.city}{active.district}</span><b className={projectStage(active)}>{projectStageText(active)}</b></div><h2>{active.name}</h2></header>
+          <header><button type="button" onClick={() => setDetailOpen(false)} aria-label={homeMode === "decision" ? "返回找房清單" : viewMode === "map" ? "返回地圖" : "返回建案結果"}>← {homeMode === "decision" ? "返回清單" : viewMode === "map" ? "返回地圖" : "返回建案"}</button><button type="button" className="drawer-share" onClick={shareProject} aria-live="polite">{shared ? "已複製網址" : "分享"}</button><div className="drawer-header-meta"><span>{active.city}{active.district}</span><b className={projectStage(active)}>{projectStageText(active)}</b></div><h2>{active.name}</h2>{hasMissingCharacter(active.name) && <p className="missing-character-note">□ 是官方檔案缺少的字，完整名稱請向建商確認</p>}</header>
           <nav className="detail-primary-nav">
             <button type="button" className={detailTab === "summary" ? "active" : ""} onClick={() => setDetailTab("summary")}>總覽</button>
             <button type="button" className={detailTab === "price" ? "active" : ""} onClick={() => setDetailTab("price")}>價格</button>

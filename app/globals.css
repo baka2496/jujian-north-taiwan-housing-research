@@ -1379,3 +1379,4 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 /* 街景頁面載入途中會先亮一塊白底，深色模式特別刺眼：載好才淡入，之前維持深底 */
 .project-visual iframe { color-scheme:light; opacity:0; transition:opacity .35s ease .6s; }
 .project-visual iframe[data-ready],.project-visual.interactive iframe { opacity:1; }
+.detail-drawer > header .missing-character-note { margin:6px 0 0; color:var(--ui-sub); font-size:12px; line-height:1.5; }
