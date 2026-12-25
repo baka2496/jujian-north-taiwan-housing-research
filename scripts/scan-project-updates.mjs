@@ -124,6 +124,9 @@ async function downloadSources() {
   }
 }
 
+// 各縣市官方檔的全部列數（不分用途）；拿來對照收錄數，用途篩選寫得太窄時才看得出來
+const officialRows = new Map();
+
 async function readCandidates() {
   const candidates = [];
   for (const spec of sourceSpecs) {
@@ -131,7 +134,9 @@ async function readCandidates() {
     const text = await readFile(path.join(directory, spec.file), "utf8");
     if (!["建案名稱", "鄉鎮市區", "編號", "主要用途"].every((field) => text.split("\n")[0].includes(field))) throw new Error(`${spec.file} 欄位不符，拒絕匯入`);
     sourceManifest.push({ region: spec.region, city: spec.city, file: spec.file, sha256: stableHash(text, 64), publishedAt: null, sourceUrl: `${officialBase}/Download?PayType=saleremark&fileName=${spec.file}` });
-    candidates.push(...parseBuildcaseCsv(text).filter((row) => eligible(row, spec)).map((row) => officialProject(row, spec)));
+    const rows = parseBuildcaseCsv(text);
+    officialRows.set(spec.city, rows.filter((row) => row.建案名稱).length);
+    candidates.push(...rows.filter((row) => eligible(row, spec)).map((row) => officialProject(row, spec)));
   }
   return candidates;
 }
@@ -249,6 +254,7 @@ async function main() {
       "多重匹配或身分歧義不會自動覆蓋",
       "人工確認的定位與品質事件由後續流程保留",
     ],
+    coverage: Object.fromEntries([...officialRows].map(([city, rows]) => [city, { officialRows: rows, catalogue: dataset.projects.filter((project) => project.city === city).length }])),
     changes: { added, updated, ambiguous, missing },
     historicalBacklog: backlog.sort((a, b) => (b.declaredDate || "").localeCompare(a.declaredDate || "")),
     sourceManifest,

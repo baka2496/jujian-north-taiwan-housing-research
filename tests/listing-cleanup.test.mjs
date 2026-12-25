@@ -49,11 +49,14 @@ test("every official wording for housing is included and hotels, offices and fac
   for (const use of ["商業用", "C2作業廠房", "一般事務所", "B4-供不特定人士休息住宿之場所", "旅館", "", undefined]) assert.equal(isResidentialUse(use), false, String(use));
 });
 
-test("every city has a believable number of projects", async () => {
+// 分母是官方檔的全部列數，不看用途；如果拿自己的篩選結果當分母，篩選寫太窄時永遠看不出來
+test("each city's catalogue covers nearly all rows in the official file", async () => {
+  const { coverage } = JSON.parse(await readFile(new URL("../data/processed/update-report.json", import.meta.url), "utf8"));
+  assert.deepEqual(Object.keys(coverage).sort(), ["臺北市", "新北市", "桃園市", "新竹縣", "新竹市"].sort());
+  for (const [city, { officialRows, catalogue }] of Object.entries(coverage)) assert.ok(catalogue / officialRows > 0.85, `${city}官方有 ${officialRows} 筆，網站只收 ${catalogue} 案`);
   const { projects } = JSON.parse(await readFile(new URL("../data/processed/projects.json", import.meta.url), "utf8"));
-  const count = (city) => projects.filter((project) => project.city === city).length;
-  assert.ok(count("臺北市") > 550, `臺北市只有 ${count("臺北市")} 案`);
-  assert.ok(count("新竹縣") > 450, `新竹縣只有 ${count("新竹縣")} 案`);
+  // 四個曾經漏收的大案
+  for (const name of ["宏國大道城B區", "城心曜曜", "大同莊園III", "弘峻理享城"]) assert.ok(projects.some((project) => project.name === name), name);
 });
 
 test("names with characters missing from the official file are marked and still searchable", async () => {
