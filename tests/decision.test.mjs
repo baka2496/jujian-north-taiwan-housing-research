@@ -167,6 +167,16 @@ test('a home up to a fifth larger or smaller is not priced as if it were the wan
   // 差一成以內照樣算坪數相近
   assert.match(prescreenCandidate(needs, only(31, 60), '2026-12-25').budget.source, /坪數相近/);
 });
+test('small-home unit prices are never multiplied by a large home', () => {
+  const small = Array.from({ length: 9 }, (_, index) => saleOf(index + 1, 8, 25, 80));
+  const large = [1, 2, 3, 4, 5].map(month => saleOf(month, 8, 35, 60));
+  // 25 坪每坪 80 萬、35 坪每坪 60 萬：要 29.9 坪時是 35 × 60，不是 35 × 80 = 2,800 萬
+  const { budget } = prescreenCandidate({ ...needs, budget: 5000 }, withSales([...small, ...large]), '2026-12-25');
+  assert.equal(budget.total, '約 2,100 萬');
+  // 只有 1 戶 35 坪時，不能靠小戶湊滿筆數硬算
+  const one = prescreenCandidate({ ...needs, budget: 5000 }, withSales([...small, large[0]]), '2026-12-25');
+  assert.deepEqual([one.budget.total, one.badge], [undefined, '坪數可能太小']);
+});
 test('years-old early prices are not shown as the current low price', () => {
   const early = Array.from({ length: 12 }, (_, index) => [`2020-${String(index + 1).padStart(2, '0')}-01`, 8, 30, 40]);
   const later = Array.from({ length: 10 }, (_, index) => [`2025-${String(index % 9 + 1).padStart(2, '0')}-01`, 8, 30, 80]);

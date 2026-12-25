@@ -2,7 +2,7 @@ export type Needs = { budget: number; indoor: number; maxAge: number; elevator: 
 export type Visit = { unit?: string; asking?: string; area?: string; parkingPrice?: string; floor?: string; indoor?: string; completed?: string; elevator?: string; minutesA?: string; minutesB?: string; destinationA?: string; destinationB?: string; availability?: string; source?: string; date?: string; notes?: string; checked?: string[]; decision?: string };
 export type Check = { key: string; label: string; state: 'pass' | 'fail' | 'unknown'; detail: string };
 type Amount = { median: number; low: number; count: number };
-/** 一種坪數的行情：坪數格、這批成交裡夠大的戶別最小幾坪（權狀）、每坪中位數、每坪最低、筆數（由 scripts/size-prices.mjs 產生，由小到大） */
+/** 一種坪數的行情：坪數格、這批成交裡真的接近這一格的最小坪數（權狀）、每坪中位數、每坪最低、筆數（由 scripts/size-prices.mjs 產生，由小到大） */
 export type SizePrice = [step: number, area: number, median: number, low: number, count: number];
 // 坪數分格：5 坪起，每格大一成，約到 300 坪。回測過，分格和直接用精確坪數的誤差一樣。
 export const SIZE_BASE = 5;
