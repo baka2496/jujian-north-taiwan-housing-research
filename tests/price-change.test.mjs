@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { explainPriceChange, noChangeReason, priceChange, pricePairs, priceChangeRank, priceChangeText } from '../app/price-change.ts';
-import { onlySpecialSales } from '../app/catalogue.ts';
+import { checkQuote } from '../app/asking-price.ts';
+import { missingDataLabels, onlySpecialSales } from '../app/catalogue.ts';
+import { prescreenCandidate } from '../app/decision.ts';
 import { saleRecords, saleTerms } from '../scripts/sale-records.mjs';
 import { isMarketSale, isResettlementSale, specialSaleLabel } from '../scripts/transaction-records.mjs';
 
@@ -108,6 +110,33 @@ test('why there is no answer is stated correctly for each kind of project', () =
   assert.equal(specialSaleLabel([shop]), '只有店面或辦公室成交');
   assert.equal(specialSaleLabel([shop, resettled]), '只有政府安置住宅成交');
   assert.equal(specialSaleLabel([shop, relative]), '只有親友或地主等特殊成交');
+});
+
+test('projects with only special sales are never described as having too few sales', async () => {
+  // 航空城安置住宅曾經同一頁上面寫「成交不到 3 筆」、下面寫「官方有成交，但不是市場價」
+  const { projects } = JSON.parse(await read('data/processed/projects.json'));
+  const special = projects.filter(onlySpecialSales);
+  assert.ok(special.length > 0);
+  const needs = { budget: 2500, indoor: 18, maxAge: 0, elevator: false, parking: true, destinationA: '', destinationB: '', commute: 40 };
+  for (const project of special) {
+    const messages = [prescreenCandidate(needs, project, today).budget.detail, checkQuote({ asking: '1800', area: '30' }, project, today, []).message, noChangeReason(project)];
+    for (const message of messages) {
+      assert.ok(message.includes(project.priceEvidence.statusLabel), `${project.name}：${message}`);
+      assert.doesNotMatch(message, /不到 3 筆|樣本不足|沒有成交/, project.name);
+    }
+    assert.ok(missingDataLabels({ ...project, amenity: { score: null }, quality: { status: '' } }).includes('市場行情'), project.name);
+  }
+  // 真的沒有成交的建案，說法不變
+  const none = projects.find((project) => !project.price && !onlySpecialSales(project));
+  assert.match(prescreenCandidate(needs, none, today).budget.detail, /成交樣本不足/);
+});
+
+test('dates in the explanations do not break across lines', async () => {
+  for (const file of ['AskingPrice', 'PriceChange']) {
+    const source = await read(`app/${file}.tsx`);
+    assert.doesNotMatch(source, /<li key=\{(fact|caution)\}>\{\1\}/, file);
+  }
+  assert.match(await read('app/decision.css'), /\.date-text\{white-space:nowrap\}/);
 });
 
 test('many contracts signed on one day come with a warning', () => {

@@ -1,3 +1,4 @@
+import { onlySpecialSales } from './catalogue.ts';
 import { MIN_PRICE_SAMPLES, type ProjectFacts } from './decision.ts';
 
 /** 使用者抄下的報價，單位都是萬、坪；欄位沿用看屋紀錄，存的是輸入框裡的文字 */
@@ -77,6 +78,7 @@ export function checkQuote(quote: Quote, project: QuoteProject, today: string, s
   const { price, housePrice, parking } = project;
   const townhouse = project.building?.kind === 'townhouse';
   const samples = (townhouse ? housePrice?.count : price?.count) ?? 0;
+  if (onlySpecialSales(project)) return { status: 'no-sales', message: `本案${project.priceEvidence!.statusLabel}，價格和一般買方買住宅不同，不能拿來判斷開價高低。` };
   if (samples < MIN_PRICE_SAMPLES) return { status: 'no-sales', message: `本案政府登錄的成交不到 ${MIN_PRICE_SAMPLES} 筆，還不能判斷開價高低。` };
 
   const asking = positive(quote.asking);
