@@ -1,4 +1,4 @@
-import { isMarketSale, isResidentialSale, latestTransactions, saleFacts } from "./transaction-records.mjs";
+import { isMarketSale, isResidentialSale, latestTransactions, saleFacts, specialSaleLabel } from "./transaction-records.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -62,14 +62,15 @@ async function downloadSources() {
 export function groupSales(rows, district) {
   const local = rows.filter((row) => row.鄉鎮市區 === district);
   const grouped = new Map();
+  const excluded = new Map();
   for (const row of latestTransactions(local)) {
-    if (!isMarketSale(row) || !isResidentialSale(row)) continue;
     const key = normalizeName(row.建案名稱);
     if (!key) continue;
+    if (!isMarketSale(row) || !isResidentialSale(row)) { excluded.set(key, [...(excluded.get(key) ?? []), row]); continue; }
     if (!grouped.has(key)) grouped.set(key, []);
     grouped.get(key).push(row);
   }
-  return { grouped, reviewedCount: new Set(local.map((row) => row.編號)).size };
+  return { grouped, excluded, reviewedCount: new Set(local.map((row) => row.編號)).size };
 }
 
 async function officialRows(letter, city) {
@@ -134,6 +135,8 @@ async function refreshPrices(missing) {
     } else {
       project.price = null;
       project.priceEvidence = unmatchedEvidence(checkedAt, sourceUrl);
+      const special = specialSaleLabel(source.excluded.get(normalizeName(project.name)));
+      if (special) project.priceEvidence.statusLabel = special;
       if (ambiguousName) { project.priceEvidence.status = "source-no-match"; project.priceEvidence.statusLabel = "同名建案待人工歸戶"; }
       project.dataCompleteness = Math.min(project.dataCompleteness || 70, 70);
       regionStats[project.region].unmatched += 1;

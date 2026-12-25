@@ -55,6 +55,13 @@ export function priceChangeText({ level, amount }: PriceChange) {
   return level === 'same' ? '和以前差不多' : `比以前${level === 'cheaper' ? '便宜' : '貴'}約 NT$${money(amount)} 萬`;
 }
 
+/** 看不出漲跌的原因；詳細頁與兩張比較表共用，透天和沒有行情的建案不能說成「成交太少」 */
+export function noChangeReason(project: { price?: unknown; building?: { kind: string } | null; priceEvidence: { statusLabel: string } }) {
+  if (project.building?.kind === 'townhouse') return '透天每戶的地坪和建坪不同，沒有「同樣的房子」可以比';
+  if (!project.price) return project.priceEvidence.statusLabel;
+  return '近一年的成交，找得到以前同樣大小、樓層差不多的不到 3 筆';
+}
+
 /** 排序用：便宜最多的在前，看不出來的在最後 */
 export const priceChangeRank = (change?: PriceChange | null) => (!change ? Number.MAX_SAFE_INTEGER : change.level === 'same' ? 0 : change.amount);
 
@@ -65,10 +72,13 @@ export function explainPriceChange(sales: SaleRecord[], today: string) {
   if (!change) return null;
   const { amount, count, agree, level } = change;
   const dates = pairs.flatMap(pair => pair.before.map(record => record[0]!)).sort();
-  // 舉一個看得懂的例子：樓層最接近，而且差距最接近整體的那一組
-  const example = pairs.flatMap(({ sale, before }) => before.map(old => ({ sale, old, floors: Math.abs(sale[1]! - old[1]!), off: Math.abs((sale[3] - old[3]) * sale[2]! - amount) })))
-    .sort((a, b) => a.floors - b.floors || a.off - b.off)[0];
-  const total = ([, floor, area, unit]: SaleRecord) => `${floor} 樓約 ${money(unit * area!)} 萬`;
+  // 舉一個看得懂的例子：差距最接近整體，樓層和坪數也最接近。方向和標題相反的不能拿來舉例（曾經標題說貴 172 萬，例子卻是變便宜）
+  const price = ([, , area, unit]: SaleRecord) => unit * area!;
+  const example = pairs.flatMap(({ sale, before }) => before.map(old => {
+    const gap = price(sale) - price(old);
+    return { sale, old, gap, off: Math.abs(gap - amount) + Math.abs(sale[1]! - old[1]!) * 10 + Math.abs(sale[2]! - old[2]!) * 50 };
+  })).filter(({ gap }) => level === 'same' || Math.sign(gap) === Math.sign(amount)).sort((a, b) => a.off - b.off)[0];
+  const describe = (record: SaleRecord) => `${record[0]} 成交的 ${record[1]} 樓、${record[2]} 坪約 ${money(price(record))} 萬`;
   const byDay = new Map<string, number>();
   for (const { sale } of pairs) byDay.set(sale[0]!, (byDay.get(sale[0]!) ?? 0) + 1);
   const [busiestDay, sameDay] = [...byDay].sort((a, b) => b[1] - a[1])[0];
@@ -77,8 +87,8 @@ export function explainPriceChange(sales: SaleRecord[], today: string) {
     change, pairs,
     facts: [
       `近一年有 ${count} 筆成交，找得到以前同樣大小、樓層差不多的成交來比，${direction}。`,
-      `以前的成交在 ${dates[0]} 到 ${dates.at(-1)}。`,
-      `例如 ${example.sale[2]} 坪：${example.old[0]} 成交的 ${total(example.old)}，${example.sale[0]} 成交的 ${total(example.sale)}，都不含車位。`,
+      `以前的成交在 ${dates[0]}${dates[0] === dates.at(-1) ? '' : ` 到 ${dates.at(-1)}`}。`,
+      ...(example ? [`例如 ${describe(example.old)}；${describe(example.sale)}，都不含車位。`] : []),
     ],
     cautions: [
       ...(sameDay >= 5 && sameDay >= count / 2 ? [`有 ${sameDay} 筆都在 ${busiestDay} 成交，可能是整批簽約或重新簽約，單獨買一戶不一定有同樣的價格。`] : []),

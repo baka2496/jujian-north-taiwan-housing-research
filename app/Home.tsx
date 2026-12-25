@@ -7,7 +7,7 @@ import InteractiveMap, { type MapCamera } from "./InteractiveMap";
 import MapExplorer from "./MapExplorer";
 import AskingPrice from "./AskingPrice";
 import PriceChangePanel from "./PriceChange";
-import { priceChangeRank, priceChangeText } from "./price-change";
+import { noChangeReason, priceChangeRank, priceChangeText } from "./price-change";
 import DecisionWorkspace from "./DecisionWorkspace";
 import ThemeToggle from "./ThemeToggle";
 import { commuteHubs, loadAmenityPois, projectById, projects, site, type AmenityCategory, type AmenityPoi, type AmenityProfileKey, type AmenityWeights, type FullQuality, type NearestAmenity, type Project, type ProjectDetail, type SupplyChange } from "./site-data";
@@ -1100,7 +1100,7 @@ export default function Home() {
             <div className="table-scroll"><table><thead><tr><th>項目</th>{compareProjects.map((p) => <th key={p.id}>{p.name}<small>{p.city}{p.district} · {p.region} · {projectStageText(p)}</small></th>)}</tr></thead><tbody>
               <tr><th>歷史成交中位單價</th>{compareProjects.map((p) => <td key={p.id}><strong>{priceText(p)}</strong><small>{p.price ? `${priceSampleLabel(p.price)} · ${p.price.source}` : p.priceEvidence.statusLabel}</small></td>)}</tr>
               {buyer && <tr><th>估計總價（室內至少 {buyer.needs.indoor} 坪）</th>{compareProjects.map((p) => { const estimate = estimateFor(p); return <td key={p.id}><strong>{estimate?.budget.total ?? "無法估算"}</strong><small>{estimate?.budget.total ? estimateScope(estimate) : estimate?.budget.detail}</small></td>; })}</tr>}
-              <tr><th>同樣的房子和以前比</th>{compareProjects.map((p) => <td key={p.id}>{p.priceChange ? <><strong className={`change-text-${p.priceChange.level}`}>{priceChangeText(p.priceChange)}</strong><small>近一年 {p.priceChange.count} 筆成交可以比</small></> : "能比的成交不到 3 筆"}</td>)}</tr>
+              <tr><th>同樣的房子和以前比</th>{compareProjects.map((p) => <td key={p.id}>{p.priceChange ? <><strong className={`change-text-${p.priceChange.level}`}>{priceChangeText(p.priceChange)}</strong><small>近一年 {p.priceChange.count} 筆成交可以比</small></> : <>還看不出來<small>{noChangeReason(p)}</small></>}</td>)}</tr>
               <tr><th>區域價格比較</th>{compareProjects.map((p) => <td key={p.id}>{priceComparison(p)}</td>)}</tr>
               <tr><th>品質紀錄</th>{compareProjects.map((p) => <td key={p.id}>{shortQualityText(p)}<small>{p.quality.contractEventCount ? `另有 ${p.quality.contractEventCount} 件契約查核` : p.quality.status === "reviewed" ? "官方來源已完成首輪查核" : "品質尚未查核"}</small></td>)}</tr>
               <tr><th>生活機能</th>{compareProjects.map((p) => { const score = amenityScoreFor(p, amenityWeights); return <td key={p.id}><strong>{amenityScoreText(p, amenityWeights)}</strong><small>{amenityGrade(score)}{p.amenity.walk.station?.routes.walking ? ` · 車站步行 ${p.amenity.walk.station.routes.walking.durationMinutes} 分` : ""}</small></td>; })}</tr>

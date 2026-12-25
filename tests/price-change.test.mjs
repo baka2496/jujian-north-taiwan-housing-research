@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
-import { explainPriceChange, priceChange, pricePairs, priceChangeRank, priceChangeText } from '../app/price-change.ts';
+import { explainPriceChange, noChangeReason, priceChange, pricePairs, priceChangeRank, priceChangeText } from '../app/price-change.ts';
 import { onlySpecialSales } from '../app/catalogue.ts';
 import { saleRecords, saleTerms } from '../scripts/sale-records.mjs';
-import { isMarketSale, isResettlementSale } from '../scripts/transaction-records.mjs';
+import { isMarketSale, isResettlementSale, specialSaleLabel } from '../scripts/transaction-records.mjs';
 
 // 2026-12：同樣的房子現在比以前便宜還是貴。每一項都是實際資料裡遇過、會讓答案變成錯的情況。
 const today = '2026-12-25';
@@ -22,7 +22,7 @@ test('the same home getting cheaper is reported in money, never in percentages',
   const text = [...facts, ...cautions].join('');
   assert.match(text, /近一年有 3 筆成交.*其中 3 筆比較便宜/);
   assert.match(text, /2025-09-01 到 2025-09-09/);
-  assert.match(text, /7 樓約 1,196 萬.*7 樓約 1,040 萬，都不含車位/);
+  assert.match(text, /2025-09-01 成交的 7 樓、26 坪約 1,196 萬；2026-08-01 成交的 7 樓、26 坪約 1,040 萬，都不含車位/);
   assert.match(text, /能比的成交只有 3 筆，參考性較低/);
   assert.match(text, /官方檔案公布後才解約的成交，可能還算在裡面/);
   assert.doesNotMatch(text, /%/);
@@ -69,6 +69,47 @@ test('sales signed on the same day are all used, not just the most expensive one
   assert.equal(priceChange([...opening].reverse().concat(now), today).amount, 0); // 和資料的排列順序無關
 });
 
+test('the size, floor and sample limits are exact', () => {
+  const at = (floor, area) => priceChange([...old.map(([date, , , unit]) => sale(date, 8, 26, unit)), ...cheaper.map(([date, , , unit]) => sale(date, floor, area, unit))], today);
+  assert.ok(at(11, 26) && at(5, 26), '差 3 層要能比');
+  assert.equal(at(12, 26), null, '差 4 層不能比');
+  assert.ok(at(8, 26.7), '26 坪差 3% 以內');
+  assert.equal(at(8, 27), null, '差超過 3%');
+  assert.ok(priceChange([...old.map(([date, floor, , unit]) => sale(date, floor, 8, unit)), ...cheaper.map(([date, floor, , unit]) => sale(date, floor, 8.3, unit))], today), '小坪數至少容許 0.3 坪');
+  // 近一年筆數夠，但以前只有 2 筆，不能下結論
+  assert.equal(priceChange([...old.slice(0, 2), ...cheaper, ...cheaper], today), null);
+});
+
+test('the example never contradicts the headline and states each size', async () => {
+  // 唯一同樓層的那筆以前特別便宜：不能標題說便宜、例子卻變貴
+  const before = [sale('2025-09-01', 8, 26, 35), ...[46, 46, 46, 47].map((unit, index) => sale('2025-09-0' + (index + 2), 9, 26, unit))];
+  const example = explainPriceChange([...before, ...cheaper.map(([date, , area, unit]) => sale(date, 8, area, unit))], today).facts.at(-1);
+  assert.match(example, /9 樓、26 坪約 1,196 萬；.*8 樓、26 坪約 1,040 萬/);
+  const { projects, generatedAt } = JSON.parse(await read('data/processed/projects.json'));
+  const { projects: sales } = JSON.parse(await read('data/processed/sales.json'));
+  for (const { id, name } of projects) {
+    const result = explainPriceChange(sales[id] ?? [], generatedAt.slice(0, 10));
+    const amounts = result?.facts.find((fact) => fact.startsWith('例如'))?.match(/約 ([\d,]+) 萬；.*約 ([\d,]+) 萬/u)?.slice(1).map((value) => Number(value.replaceAll(',', '')));
+    if (!amounts || result.change.level === 'same') continue;
+    assert.ok(result.change.level === 'cheaper' ? amounts[1] <= amounts[0] : amounts[1] >= amounts[0], `${name} 的例子和標題相反`);
+  }
+  // 以前的成交都在同一天時，不寫「某日到同一日」
+  const sameDay = explainPriceChange([...old.map(([, floor, area, unit]) => sale('2025-09-01', floor, area, unit)), ...cheaper], today);
+  assert.ok(sameDay.facts.includes('以前的成交在 2025-09-01。'));
+});
+
+test('why there is no answer is stated correctly for each kind of project', () => {
+  const priceEvidence = { statusLabel: '只有政府安置住宅成交' };
+  assert.match(noChangeReason({ price: {}, building: { kind: 'townhouse' }, priceEvidence }), /透天/);
+  assert.equal(noChangeReason({ price: null, building: null, priceEvidence }), '只有政府安置住宅成交');
+  assert.match(noChangeReason({ price: {}, building: { kind: 'apartment' }, priceEvidence }), /不到 3 筆/);
+  const shop = { 建物型態: '店面(店鋪)', 備註: '' }, resettled = { 建物型態: '住宅大樓', 備註: '1.本交易為安置住宅' }, relative = { 建物型態: '住宅大樓', 備註: '親友、員工間之交易' };
+  assert.equal(specialSaleLabel([]), null);
+  assert.equal(specialSaleLabel([shop]), '只有店面或辦公室成交');
+  assert.equal(specialSaleLabel([shop, resettled]), '只有政府安置住宅成交');
+  assert.equal(specialSaleLabel([shop, relative]), '只有親友或地主等特殊成交');
+});
+
 test('many contracts signed on one day come with a warning', () => {
   // 富宇天湖 2026-11-06 一天有 27 筆，像是整批重新簽約
   const batch = Array.from({ length: 6 }, () => sale('2026-11-06', 8, 26, 40));
@@ -88,6 +129,9 @@ test('official remarks that change the price are recorded on the sale', () => {
   assert.equal(saleTerms('交易總價含下列非屬預售屋價格之費用:含傢俱設備費；'), 1);
   assert.equal(saleTerms('內含一間標配衛浴毛胚屋；'), 2);
   assert.equal(saleTerms('含裝潢費；露臺戶'), 5);
+  for (const remark of ['不含裝潢', '未含露台', '不附傢俱、家電', '不包含冷氣']) assert.equal(saleTerms(remark), 0, remark);
+  assert.equal(saleTerms('不含露台；含裝潢費'), 1);
+  assert.equal(saleTerms('無法拆分含裝潢'), 1); // 官方真的有這樣寫，意思是價格含裝潢
   const row = { 交易年月日: '1151029', 移轉層次: '八層', 建物移轉總面積平方公尺: '99.17355', 車位移轉總面積平方公尺: '0', 單價元平方公尺: '153823' };
   assert.deepEqual(saleRecords([{ ...row, 備註: '毛胚屋；' }, row]).map((record) => record.length), [5, 4]);
 });
@@ -148,6 +192,11 @@ test('every place that shows prices also shows the change, and none of them call
   assert.match(home, /onlySpecialSales\(project\)\) return "沒有市場行情"/);
   assert.match(workspace, /onlySpecialSales\(p\) \? p\.priceEvidence\.statusLabel/);
   assert.match(panel, /都不含車位/);
+  for (const source of [home, workspace, panel]) assert.match(source, /noChangeReason\(/);
+  // 切到「我的清單」要關掉篩選，否則清單有 3 個卻顯示 0 個
+  assert.match(workspace, /setTab\('saved'\); setQuery\(''\); setOnlyCheaper\(false\)/);
+  // 林口、A7 由另一支程式處理，說明要一致
+  for (const name of ['refresh-regional-prices', 'refresh-project-prices']) assert.match(await read(`scripts/${name}.mjs`), /specialSaleLabel\(/);
   // 清單和詳細頁要用同一個日期、同一套計算
   assert.match(client, /priceChange\(sales\.projects\[id\] \?\? \[\], dataset\.generatedAt\.slice\(0, 10\)\)/);
   assert.match(home, /<PriceChangePanel [^>]*today=\{site\.generatedAt\.slice\(0, 10\)\}/);

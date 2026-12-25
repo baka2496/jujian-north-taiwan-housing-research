@@ -1,4 +1,4 @@
-import { isMarketSale, isResettlementSale, isResidentialSale, latestTransactions, parkingAmounts, saleFacts, summarizeAmounts, MIN_PARKING_SAMPLES } from "./transaction-records.mjs";
+import { isMarketSale, isResidentialSale, specialSaleLabel, latestTransactions, parkingAmounts, saleFacts, summarizeAmounts, MIN_PARKING_SAMPLES } from "./transaction-records.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { regions } from "./regions.mjs";
 import { parseCsv, normalizeName, rocToIso, todayTaipei } from "./data-utils.mjs";
@@ -38,14 +38,14 @@ for (const region of regions) {
   const byKey = new Map();
   const parkingByDistrict = new Map();
   const parkingInCity = [];
-  const commercialKeys = new Set();
-  const specialKeys = new Map();
+  const excludedByKey = new Map();
+  const exclude = (key, row) => excludedByKey.set(key, [...(excludedByKey.get(key) ?? []), row]);
   let excluded = 0;
   for (const row of latestTransactions(rows)) {
     const key = `${row.鄉鎮市區}|${normalizeName(row.建案名稱)}`;
-    if (!isMarketSale(row)) { excluded += 1; specialKeys.set(key, specialKeys.get(key) || isResettlementSale(row)); continue; }
+    if (!isMarketSale(row)) { excluded += 1; exclude(key, row); continue; }
     if (!row.建案名稱) continue;
-    if (!isResidentialSale(row)) { commercialKeys.add(key); continue; }
+    if (!isResidentialSale(row)) { exclude(key, row); continue; }
     for (const amount of parkingAmounts([row])) {
       parkingInCity.push(amount);
       if (!parkingByDistrict.has(row.鄉鎮市區)) parkingByDistrict.set(row.鄉鎮市區, []);
@@ -55,7 +55,7 @@ for (const region of regions) {
     byKey.get(key).push(row);
   }
   const areaParking = { city: summarizeAmounts(parkingInCity), districts: new Map([...parkingByDistrict].map(([name, amounts]) => [name, summarizeAmounts(amounts)])) };
-  sources.set(region.city, { byKey, areaParking, commercialKeys, specialKeys, files, excluded, url: `${officialBase}/DownloadOpenData` });
+  sources.set(region.city, { byKey, areaParking, excludedByKey, files, excluded, url: `${officialBase}/DownloadOpenData` });
 }
 
 const seasonList = [...seasonsSeen].sort();
@@ -87,9 +87,7 @@ for (const project of dataset.projects) {
   const source = sources.get(project.city);
   const ambiguous = identityCounts.get(identityOf(project)) > 1 || (officialIdentities.get(`${project.city}:${project.district}:${normalizeName(project.name)}`)?.size || 0) > 1;
   const rows = ambiguous ? [] : source.byKey.get(`${project.district}|${normalizeName(project.name)}`) || [];
-  const key = `${project.district}|${normalizeName(project.name)}`;
-  // 有成交但都不是一般住宅的市場價時要講清楚，不能寫成「沒有成交」
-  const noMarketLabel = source.commercialKeys.has(key) ? "只有店面或辦公室成交" : source.specialKeys.get(key) ? "只有政府安置住宅成交" : source.specialKeys.has(key) ? "只有親友或地主等特殊成交" : "官方尚無可配對成交";
+  const noMarketLabel = specialSaleLabel(source.excludedByKey.get(`${project.district}|${normalizeName(project.name)}`)) ?? "官方尚無可配對成交";
   Object.assign(project, saleFacts(rows));
   sales.set(project.id, saleRecords(rows));
   const prices = rows.map((row) => Number(row.單價元平方公尺) * 3.305785 / 10000).sort((a, b) => a - b);

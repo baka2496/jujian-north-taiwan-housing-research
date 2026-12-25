@@ -1,22 +1,20 @@
 "use client";
 
-import type { ProjectFacts } from './decision';
 import type { SaleRecord } from './asking-price';
-import { explainPriceChange, priceChangeText, type PriceChange } from './price-change';
+import type { Project } from './site-data';
+import { explainPriceChange, noChangeReason, priceChangeText } from './price-change';
 
 const wan = (value: number) => new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 0 }).format(Math.round(value));
 const SHOWN = 20;
 
 /** 詳細頁：同樣的房子和以前比。標題用清單那一份結果，明細下載失敗時仍然看得到結論 */
-export default function PriceChangePanel({ project, sales, today }: { project: ProjectFacts & { priceChange?: PriceChange }; sales: SaleRecord[] | null | undefined; today: string }) {
+export default function PriceChangePanel({ project, sales, today }: { project: Project; sales: SaleRecord[] | null | undefined; today: string }) {
   const change = project.priceChange;
   const detail = change && sales ? explainPriceChange(sales, today) : null;
   const pairs = detail ? [...detail.pairs].reverse() : [];
   return <section className="quote-check" aria-labelledby="change-heading">
     <h4 id="change-heading">同樣的房子，比以前便宜還是貴？</h4>
-    {!change ? <p className="change-empty">{project.building?.kind === 'townhouse'
-      ? '透天每戶的地坪和建坪不同，沒有「同樣的房子」可以比。'
-      : '近一年的成交，找得到以前同樣大小、樓層差不多的不到 3 筆，還看不出變便宜或變貴。'}</p>
+    {!change ? <p className="change-empty">{noChangeReason(project)}，所以看不出變便宜或變貴。</p>
       : <div className={`quote-result change-${change.level}`}>
         <span>近一年成交的房子</span>
         <strong>{priceChangeText(change)}</strong>

@@ -20,6 +20,13 @@ export function isMarketSale(row, remark = "備註") {
   return !nonMarketRemark.test(String(row[remark] || ""));
 }
 
+/** 有成交但都不是一般住宅的市場價時，說明是哪一種；不能寫成「沒有成交」。兩支價格程式共用，excluded 是被排除的成交。 */
+export function specialSaleLabel(excluded = []) {
+  if (!excluded.length) return null;
+  if (excluded.some((row) => isResettlementSale(row))) return "只有政府安置住宅成交";
+  return excluded.some((row) => !isMarketSale(row)) ? "只有親友或地主等特殊成交" : "只有店面或辦公室成交";
+}
+
 // 2026-12：同一個建案的店面、辦公室、廠辦成交會把「住宅單價」拉高或拉低（新井澤+ 曾從 38 被拉到 80 萬／坪），
 // 估算住家總價時只看住宅。沒有這個欄位的來源視為住宅，不丟資料。
 const nonResidential = /店面|辦公商業|廠辦|工廠|倉庫/u;
