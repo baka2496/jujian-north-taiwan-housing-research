@@ -5,6 +5,11 @@ import { checkQuote, type Quote, type QuoteProject, type SaleRecord } from './as
 
 type Sales = SaleRecord[] | null | undefined;
 
+/** 手機上日期不要從中間斷成兩行（曾經出現「2026-03-」換行「26」） */
+export function DateText({ children }: { children: string }) {
+  return children.split(/(\d{4}-\d{2}-\d{2})/).map((part, index) => index % 2 ? <span key={index} className="date-text">{part}</span> : part);
+}
+
 /** 開價和成交紀錄的比較結果；看屋紀錄與詳細頁共用，數字才會一致 */
 export function QuoteResult({ quote, project, today, sales }: { quote: Quote; project: QuoteProject; today: string; sales: Sales }) {
   const result = checkQuote(quote, project, today, sales);
@@ -13,9 +18,9 @@ export function QuoteResult({ quote, project, today, sales }: { quote: Quote; pr
     <span>這個開價</span>
     <strong>{result.headline}</strong>
     <h4>談價時可以拿出來的數字</h4>
-    <ul>{result.facts.map(fact => <li key={fact}>{fact}</li>)}</ul>
+    <ul>{result.facts.map(fact => <li key={fact}><DateText>{fact}</DateText></li>)}</ul>
     <h4>先留意</h4>
-    <ul className="quote-cautions">{result.cautions.map(caution => <li key={caution}>{caution}</li>)}</ul>
+    <ul className="quote-cautions">{result.cautions.map(caution => <li key={caution}><DateText>{caution}</DateText></li>)}</ul>
   </div>
     {result.comparables.length > 0 && <details className="quote-sales"><summary>看這 {result.comparables.length} 筆成交</summary>
       <div><table><thead><tr><th>成交日</th><th>樓層</th><th>坪數</th><th>每坪</th></tr></thead>

@@ -204,6 +204,7 @@ function estimateScope({ budget }: Prescreen) {
 }
 
 function priceComparison(project: Project) {
+  if (onlySpecialSales(project)) return "沒有市場行情，不能和區域比";
   const benchmark = regionMedian(project);
   if (!project.price || benchmark === null) return "區域比較待補";
   // 使用者規則：價差用金額表示，不用百分比

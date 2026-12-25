@@ -1,5 +1,6 @@
 "use client";
 
+import { DateText } from './AskingPrice';
 import type { SaleRecord } from './asking-price';
 import type { Project } from './site-data';
 import { explainPriceChange, noChangeReason, priceChangeText } from './price-change';
@@ -21,9 +22,9 @@ export default function PriceChangePanel({ project, sales, today }: { project: P
         {!detail && <p>{sales === null ? '逐筆成交沒有載入成功，暫時看不到明細。重新整理後可以再試。' : '正在讀取逐筆成交…'}</p>}
         {detail && <>
           <h4>怎麼看出來的</h4>
-          <ul>{detail.facts.map(fact => <li key={fact}>{fact}</li>)}</ul>
+          <ul>{detail.facts.map(fact => <li key={fact}><DateText>{fact}</DateText></li>)}</ul>
           <h4>先留意</h4>
-          <ul className="quote-cautions">{detail.cautions.map(caution => <li key={caution}>{caution}</li>)}</ul>
+          <ul className="quote-cautions">{detail.cautions.map(caution => <li key={caution}><DateText>{caution}</DateText></li>)}</ul>
         </>}
       </div>}
     {pairs.length > 0 && <details className="quote-sales change-sales"><summary>看每一筆怎麼比</summary>

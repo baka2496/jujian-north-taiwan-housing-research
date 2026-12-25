@@ -49,7 +49,7 @@ export function comparableProjects<T extends Geography & { price: { median: numb
 }
 
 /** 官方有成交，但只有店面、安置住宅或親友等特殊交易；不能說成「沒有成交」 */
-export const onlySpecialSales = (project: { price: unknown; priceEvidence: { statusLabel: string } }) => !project.price && project.priceEvidence.statusLabel.startsWith("只有");
+export const onlySpecialSales = (project: { price?: unknown; priceEvidence?: { statusLabel: string } }) => !project.price && Boolean(project.priceEvidence?.statusLabel.startsWith("只有"));
 
 export function priceSampleLabel(price: { count: number; earliestDate?: string | null; latestDate: string | null } | null) {
   if (!price) return "尚無可核對的成交樣本";
@@ -81,9 +81,9 @@ export function isMinorListing(project: { name: string; households: number }) {
 }
 
 /** 卡片上把缺的資料收成一行，不再每一格都寫「待補」。 */
-export function missingDataLabels(project: { price: unknown; amenity: { score: number | null }; quality: { status: string } }) {
+export function missingDataLabels(project: { price: unknown; priceEvidence?: { statusLabel: string }; amenity: { score: number | null }; quality: { status: string } }) {
   const missing: string[] = [];
-  if (!project.price) missing.push("成交價");
+  if (!project.price) missing.push(onlySpecialSales(project) ? "市場行情" : "成交價");
   if (project.amenity.score === null) missing.push("生活機能");
   if (project.quality.status !== "reviewed") missing.push("品質查核");
   return missing;

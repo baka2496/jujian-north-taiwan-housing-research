@@ -1,3 +1,5 @@
+import { onlySpecialSales } from './catalogue.ts';
+
 export type Needs = { budget: number; indoor: number; maxAge: number; elevator: boolean; parking?: boolean; destinationA: string; destinationB: string; commute: number };
 export type Visit = { unit?: string; asking?: string; area?: string; parkingPrice?: string; floor?: string; indoor?: string; completed?: string; elevator?: string; minutesA?: string; minutesB?: string; destinationA?: string; destinationB?: string; availability?: string; source?: string; date?: string; notes?: string; checked?: string[]; decision?: string };
 export type Check = { key: string; label: string; state: 'pass' | 'fail' | 'unknown'; detail: string };
@@ -11,6 +13,7 @@ export const SIZE_STEPS = 44;
 /** 差一成以內才算「夠大」或「坪數相近」；單價可以參考差兩成的成交，總價不行，會算出一間不存在的房子 */
 export const SIZE_TOLERANCE = 0.1;
 export type ProjectFacts = {
+  priceEvidence?: { statusLabel: string };
   sizePrices?: SizePrice[] | null;
   price?: { median: number; low: number; count: number } | null;
   firstRegistrationDate?: string | null;
@@ -56,7 +59,10 @@ const indoorOf = (registeredArea: number) => Math.round(registeredArea * (1 - AS
  * 夠大的戶別成交不到 3 筆時不硬算，寫明坪數可能太小（可能真的只有小戶，也可能只是大戶成交還很少）。
  */
 function estimateTotal(needs: Needs, project: ProjectFacts): Estimate | { missing: string; gap: string } {
-  const noSales = { missing: '成交樣本不足，無法估算總價', gap: '成交樣本不足' };
+  // 官方有成交、只是不算行情的（例如政府安置住宅），不能說成「成交樣本不足」
+  const noSales = onlySpecialSales(project)
+    ? { missing: `${project.priceEvidence!.statusLabel}，不是一般住宅的市場價，無法估算總價`, gap: '沒有市場行情' }
+    : { missing: '成交樣本不足，無法估算總價', gap: '成交樣本不足' };
   if (project.building?.kind === 'townhouse') {
     const house = project.housePrice;
     if (!house || house.count < MIN_PRICE_SAMPLES) return noSales;
