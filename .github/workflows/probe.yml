@@ -1,0 +1,22 @@
+# 暫時用：確認 GitHub 主機連得到各個資料來源，確認後會刪除
+name: source-probe
+on:
+  push:
+    branches: [feat/locations-and-auto-update]
+    paths: [".github/workflows/probe.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          check() { printf '%s => ' "$1"; curl -s -o /tmp/o -m 40 -w '%{http_code} %{size_download} bytes %{time_total}s\n' "$2" || echo "failed $?"; head -c 120 /tmp/o | tr -d '\n'; echo; : > /tmp/o; }
+          check buildcase "https://plvr.land.moi.gov.tw/Download?PayType=saleremark&fileName=o_lvr_buildcase.csv" &
+          wait
+          check season "https://plvr.land.moi.gov.tw/DownloadSeason?season=115S3&fileName=O_lvr_land_B.csv"
+          check ntpc "https://data.ntpc.gov.tw/api/datasets/D46D75A6-9888-44FF-BBF6-451D5279671A/csv/file"
+          check nlsc "https://api.nlsc.gov.tw/other/ListTown1/O"
+          check valhalla "https://valhalla1.openstreetmap.de/status"
+          check overpass "https://overpass-api.de/api/status"
