@@ -3,16 +3,21 @@ import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import { gzipSync } from "node:zlib";
 import { prescreenCandidate } from "../app/decision.ts";
+import { comparableSales } from "../app/asking-price.ts";
 import { miniMapTiles } from "../app/map-geo.ts";
+import { sizePrices } from "../scripts/size-prices.mjs";
 import { isResidentialSale, parkingAmounts, saleFacts, summarizeAmounts } from "../scripts/transaction-records.mjs";
 
 // 2026-12 使用者問「整個 UI 和 UX 能不能做到世界第一」，實測後發現的問題，每一項都在這裡防止再犯。
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
-const { projects } = JSON.parse(await read("data/processed/projects.json"));
+const { projects: catalogue, generatedAt } = JSON.parse(await read("data/processed/projects.json"));
+const { projects: sales } = JSON.parse(await read("data/processed/sales.json"));
+const projects = catalogue.map((project) => ({ ...project, sizePrices: sizePrices(sales[project.id] ?? [], generatedAt.slice(0, 10)) }));
 const commute = JSON.parse(await read("data/processed/commute.json"));
 const hubs = commute.hubs.map((hub) => hub.name);
 const needs = { budget: 2000, indoor: 20, maxAge: 5, elevator: true, parking: true, destinationA: "", destinationB: "", commute: 40 };
 const screen = (change = {}) => projects.map((project) => ({ project, result: prescreenCandidate({ ...needs, ...change }, { ...project, commute: commute.minutes[project.id] ?? null }, "2026-12-22", hubs) }));
+const screenOne = (project) => prescreenCandidate(needs, project, "2026-12-22", hubs);
 const shown = (rows) => rows.filter((row) => row.result.level !== "over").length;
 const within = (rows) => rows.filter((row) => row.result.level === "within").length;
 
@@ -31,8 +36,26 @@ test("nothing shown as a completed home lacks an official first registration", (
 test("nothing labelled within budget exceeds it once parking is included", () => {
   for (const { project, result } of screen()) {
     if (result.level !== "within" || project.building?.kind === "townhouse") continue;
-    assert.ok(project.price.median * (20 / 0.67) + project.parking.median <= 2000, project.name);
+    // 直接用逐筆成交驗證：真的有買得起、又夠大的戶別，不是拿全案均價乘出一間不存在的小戶
+    const affordable = (sales[project.id] ?? []).filter(([, floor, area, unit]) => floor > 1 && area >= (20 / 0.67) * 0.75 && unit * Math.max(area * 0.8, 20 / 0.67 * 0.95) + project.parking.median <= 2000 * 1.05);
+    assert.ok(affordable.length >= 2, `${project.name} 標成在預算內，但沒有對應的成交`);
   }
+});
+
+test("the estimate and the asking-price check quote the same going rate for the same size", () => {
+  // 同一頁不能出現兩種行情；分格最多差 5% 坪數，挑到的成交可能差幾筆，所以比整體而不是逐案
+  const area = 20 / 0.67;
+  let same = 0, compared = 0;
+  for (const project of projects) {
+    const match = project.building?.kind === "townhouse" ? null : comparableSales(sales[project.id] ?? [], null, area, generatedAt.slice(0, 10));
+    const estimate = screenOne(project).budget;
+    if (!match?.sameArea || !estimate.source?.includes("坪數相近")) continue;
+    compared += 1;
+    const units = match.records.map((record) => record[3]).sort((a, b) => a - b);
+    const median = (units[(units.length - 1) >> 1] + units[units.length >> 1]) / 2;
+    if (Math.abs(Number.parseFloat(estimate.source) - median) <= median * 0.03) same += 1;
+  }
+  assert.ok(compared > 1000 && same / compared > 0.95, `${compared} 案中只有 ${same} 案一致`);
 });
 
 test("parking and building facts come from residential government sales", () => {
@@ -88,6 +111,9 @@ test("opening a project has its own address, the back button closes it, and it i
   assert.match(home, /onClick=\{shareProject\}/);
   // 詳細頁、地圖快速資訊與比較表都要有和卡片同一個估計總價
   assert.ok((home.match(/估計總價/g) ?? []).length >= 4);
+  // 沒有坪數相近的成交時會改用更大的戶別，每一處都要寫出實際是幾坪
+  assert.ok((home.match(/estimateScope\(/g) ?? []).length >= 4);
+  assert.doesNotMatch(home, /估計總價<\/span>.*室內 \{buyer/);
 });
 
 test("unreviewed quality is never coloured like a pass", async () => {

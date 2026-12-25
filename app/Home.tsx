@@ -195,6 +195,11 @@ function benchmarkName(project: Project) {
   return !split ? project.district : split.label === project.region ? split.label : `${project.district}（${split.label} 以外）`;
 }
 
+/** 估計總價是用幾坪、含不含車位算的；沒有坪數相近的成交時，會是實際買得到的坪數 */
+function estimateScope({ budget }: Prescreen) {
+  return [budget.size, budget.note === "透天整棟" ? "透天整棟成交價" : budget.note].filter(Boolean).join("、");
+}
+
 function priceComparison(project: Project) {
   const benchmark = regionMedian(project);
   if (!project.price || benchmark === null) return "區域比較待補";
@@ -767,7 +772,7 @@ export default function Home() {
                   <div><span>歷史成交價格</span><strong>{priceText(active)}</strong><small>{priceComparison(active)}</small></div>
                   <div className={activeDefectEvents.length || activeQualityAttention ? "attention" : active.quality.status === "reviewed" ? "clear" : "missing"}><span>有沒有問題</span><strong>{activeQualityHeadline}</strong></div>
                   <div className={activeAmenityScore === null ? "missing" : "clear"}><span>附近方便嗎</span><strong>{activeAmenityScore === null ? "資料待補" : `${activeAmenityScore} 分`}</strong>{activeAmenityScore !== null && <small>{amenityReliabilityText(active)} · 距離＋數量</small>}</div>
-                  {estimateFor(active)?.budget.total && <div><span>估計總價</span><strong>{estimateFor(active)!.budget.total}</strong><small>室內 {buyer!.needs.indoor} 坪 · {estimateFor(active)!.budget.note}</small></div>}
+                  {estimateFor(active)?.budget.total && <div><span>估計總價</span><strong>{estimateFor(active)!.budget.total}</strong><small>{estimateScope(estimateFor(active)!)}</small></div>}
                 </div>
                 <footer>
                   <button type="button" className="map-preview-primary" onClick={() => { setDetailOpen(true); }}>查看建案</button>
@@ -827,7 +832,7 @@ export default function Home() {
               <section className="summary-dashboard">
                 <div className="summary-answer-list">
                   {activeEstimate && buyer && <button type="button" className={`total estimate-${activeEstimate.budget.level}`} onClick={() => setDetailTab("price")}>
-                    <span>估計總價</span><strong>{activeEstimate.budget.total ?? "無法估算"}</strong><small>{activeEstimate.budget.total ? `${activeEstimate.budget.note === "透天整棟" ? "透天整棟成交價" : `室內 ${buyer.needs.indoor} 坪、${activeEstimate.budget.note}`} · 你的預算 ${formatCurrency(buyer.needs.budget)} 萬` : activeEstimate.budget.detail}</small><b>怎麼算 ›</b>
+                    <span>估計總價</span><strong>{activeEstimate.budget.total ?? "無法估算"}</strong><small>{activeEstimate.budget.total ? `${estimateScope(activeEstimate)} · 你的預算 ${formatCurrency(buyer.needs.budget)} 萬` : activeEstimate.budget.detail}</small><b>怎麼算 ›</b>
                   </button>}
                   <button type="button" className="price" onClick={() => setDetailTab("price")}>
                     <span>成交價格</span><strong>{priceText(active)}</strong><small>{active.price ? `${priceComparison(active)} · ${active.price.count} 筆成交` : active.priceEvidence.statusLabel}</small><b>查看 ›</b>
@@ -1094,7 +1099,7 @@ export default function Home() {
             <p className="compare-table-hint">手機上左右滑動表格，可查看其他建案</p>
             <div className="table-scroll"><table><thead><tr><th>項目</th>{compareProjects.map((p) => <th key={p.id}>{p.name}<small>{p.city}{p.district} · {p.region} · {projectStageText(p)}</small></th>)}</tr></thead><tbody>
               <tr><th>歷史成交中位單價</th>{compareProjects.map((p) => <td key={p.id}><strong>{priceText(p)}</strong><small>{p.price ? `${priceSampleLabel(p.price)} · ${p.price.source}` : p.priceEvidence.statusLabel}</small></td>)}</tr>
-              {buyer && <tr><th>估計總價（室內 {buyer.needs.indoor} 坪）</th>{compareProjects.map((p) => { const estimate = estimateFor(p); return <td key={p.id}><strong>{estimate?.budget.total ?? "無法估算"}</strong><small>{estimate?.budget.note ?? "成交樣本不足"}</small></td>; })}</tr>}
+              {buyer && <tr><th>估計總價（室內至少 {buyer.needs.indoor} 坪）</th>{compareProjects.map((p) => { const estimate = estimateFor(p); return <td key={p.id}><strong>{estimate?.budget.total ?? "無法估算"}</strong><small>{estimate?.budget.total ? estimateScope(estimate) : estimate?.budget.detail}</small></td>; })}</tr>}
               <tr><th>區域價格比較</th>{compareProjects.map((p) => <td key={p.id}>{priceComparison(p)}</td>)}</tr>
               <tr><th>品質紀錄</th>{compareProjects.map((p) => <td key={p.id}>{shortQualityText(p)}<small>{p.quality.contractEventCount ? `另有 ${p.quality.contractEventCount} 件契約查核` : p.quality.status === "reviewed" ? "官方來源已完成首輪查核" : "品質尚未查核"}</small></td>)}</tr>
               <tr><th>生活機能</th>{compareProjects.map((p) => { const score = amenityScoreFor(p, amenityWeights); return <td key={p.id}><strong>{amenityScoreText(p, amenityWeights)}</strong><small>{amenityGrade(score)}{p.amenity.walk.station?.routes.walking ? ` · 車站步行 ${p.amenity.walk.station.routes.walking.durationMinutes} 分` : ""}</small></td>; })}</tr>

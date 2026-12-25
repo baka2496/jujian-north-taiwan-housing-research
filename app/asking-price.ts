@@ -43,7 +43,8 @@ function verdict(difference: number, base: number, aboveRecord: boolean, referen
   return { level: difference < 0 ? 'lower' : aboveRecord ? 'record' : 'higher', headline: text, short: `開價${text}` };
 }
 
-export type Comparables = { records: SaleRecord[]; sameFloor: boolean; sameArea: boolean };
+/** lowest 是同一段期間、同樣條件裡最低的每坪單價，不限最近 10 筆 */
+export type Comparables = { records: SaleRecord[]; sameFloor: boolean; sameArea: boolean; lowest: number };
 /**
  * 找出能拿來比的成交，依序放寬：樓層與坪數都相近 → 只有樓層相近 → 只有坪數相近 → 其餘成交；都不到 3 筆回傳 null。
  * 不能直接用全案中位數：它混了不同坪數，會把正常的開價說成貴兩百多萬；也混了一樓，有建案因此差到三百多萬。
@@ -53,7 +54,7 @@ export function comparableSales(sales: SaleRecord[], floor: number | null, area:
   const usable = sales.filter(([date, level]) => date && date <= today && level !== null && (floor === 1 ? level === 1 : level > 1));
   const near = floor ? usable.filter(([, level]) => Math.abs(level! - floor) <= FLOOR_RANGE) : [];
   const similar = (records: SaleRecord[]) => records.filter(([, , size]) => size !== null && Math.abs(size - area) <= area * AREA_RATIO + 1e-9);
-  const steps: Comparables[] = [
+  const steps: Omit<Comparables, 'lowest'>[] = [
     { records: similar(near), sameFloor: true, sameArea: true },
     { records: near, sameFloor: true, sameArea: false },
     { records: similar(usable), sameFloor: false, sameArea: true },
@@ -62,8 +63,9 @@ export function comparableSales(sales: SaleRecord[], floor: number | null, area:
   const step = steps.find(({ records }) => records.length >= MIN_PRICE_SAMPLES);
   if (!step) return null;
   const recent = step.records.filter(([date]) => daysBetween(date!, today) <= STALE_DAYS);
-  const records = [...(recent.length >= MIN_PRICE_SAMPLES ? recent : step.records)].sort((x, y) => x[0]!.localeCompare(y[0]!)).slice(-MAX_COMPARABLES);
-  return { ...step, records };
+  const period = recent.length >= MIN_PRICE_SAMPLES ? recent : step.records;
+  const records = [...period].sort((x, y) => x[0]!.localeCompare(y[0]!)).slice(-MAX_COMPARABLES);
+  return { ...step, records, lowest: Math.min(...period.map(record => record[3])) };
 }
 
 /**

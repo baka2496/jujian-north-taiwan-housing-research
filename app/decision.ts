@@ -2,7 +2,14 @@ export type Needs = { budget: number; indoor: number; maxAge: number; elevator: 
 export type Visit = { unit?: string; asking?: string; area?: string; parkingPrice?: string; floor?: string; indoor?: string; completed?: string; elevator?: string; minutesA?: string; minutesB?: string; destinationA?: string; destinationB?: string; availability?: string; source?: string; date?: string; notes?: string; checked?: string[]; decision?: string };
 export type Check = { key: string; label: string; state: 'pass' | 'fail' | 'unknown'; detail: string };
 type Amount = { median: number; low: number; count: number };
+/** 一種坪數的行情：坪數格、這批成交的權狀坪數、每坪中位數、每坪最低、筆數（由 scripts/size-prices.mjs 產生，由小到大） */
+export type SizePrice = [step: number, area: number, median: number, low: number, count: number];
+// 坪數分格：5 坪起，每格大一成，約到 300 坪。回測過，分格和直接用精確坪數的誤差一樣。
+export const SIZE_BASE = 5;
+export const SIZE_RATIO = 1.1;
+export const SIZE_STEPS = 44;
 export type ProjectFacts = {
+  sizePrices?: SizePrice[] | null;
   price?: { median: number; low: number; count: number } | null;
   firstRegistrationDate?: string | null;
   parking?: (Amount & { basis: 'project' | 'district' | 'city' }) | null;
@@ -15,7 +22,8 @@ export type EstimateLevel = 'within' | 'tight' | 'over' | 'unknown';
 export type OverReason = 'age' | 'budget' | 'elevator' | 'commute';
 export type Prescreen = {
   level: EstimateLevel; rank: number;
-  budget: { level: EstimateLevel; detail: string; short: string; total?: string; note?: string };
+  /** source：單價從哪些成交來；size：總價是用幾坪算的（透天沒有） */
+  budget: { level: EstimateLevel; detail: string; short: string; total?: string; note?: string; source?: string; size?: string };
   age: { level: 'over' | 'unknown'; detail: string; short: string } | null;
   /** 哪些條件明確不符；空的代表沒有 */
   overReasons: OverReason[];
@@ -33,26 +41,51 @@ function wan(value: number) {
   return new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 0 }).format(Math.round(value / 10) * 10);
 }
 
+const TOO_SMALL = '坪數可能太小';
 const parkingBasis = { project: '本案', district: '同區', city: '同縣市' } as const;
 
-/** 估算總價：大樓用「每坪單價 × 權狀坪數 ＋ 車位」，透天用整棟成交價（透天沒有大樓的公設比）。 */
-function estimateTotal(needs: Needs, project: ProjectFacts) {
+type Estimate = { low: number; median: number; note: string; basis: string; source: string; size?: string };
+const one = (value: number) => String(Math.round(value * 10) / 10);
+const indoorOf = (registeredArea: number) => Math.round(registeredArea * (1 - ASSUMED_PUBLIC_RATIO));
+
+/**
+ * 估算總價：大樓用「坪數相近成交的每坪單價 × 權狀坪數 ＋ 車位」，透天用整棟成交價（透天沒有大樓的公設比）。
+ * 使用者要的是「室內至少幾坪」：只賣大戶的建案要用實際買得到的坪數算，不能算出一間不存在的便宜小戶；
+ * 只賣小戶的建案不硬算，寫明坪數可能太小。
+ */
+function estimateTotal(needs: Needs, project: ProjectFacts): Estimate | { missing: string; gap?: string } {
+  const noSales = { missing: '成交樣本不足，無法估算總價' };
   if (project.building?.kind === 'townhouse') {
     const house = project.housePrice;
-    if (!house || house.count < MIN_PRICE_SAMPLES) return null;
-    return { low: house.low, median: house.median, note: '透天整棟', basis: `這是透天厝，用 ${house.count} 筆整棟成交總價估算；每戶坪數不同，需另外確認` };
+    if (!house || house.count < MIN_PRICE_SAMPLES) return noSales;
+    return { low: house.low, median: house.median, note: '透天整棟', source: `整棟成交 ${house.count} 筆`, basis: `這是透天厝，用 ${house.count} 筆整棟成交總價估算；每戶坪數不同，需另外確認` };
   }
-  const price = project.price;
-  if (!price || !(price.count >= MIN_PRICE_SAMPLES) || !(price.median > 0) || !(price.low > 0)) return null;
-  const registeredArea = needs.indoor / (1 - ASSUMED_PUBLIC_RATIO);
-  const area = `室內 ${needs.indoor} 坪約等於權狀 ${Math.round(registeredArea * 10) / 10} 坪（假設公設比 ${Math.round(ASSUMED_PUBLIC_RATIO * 100)}%）`;
+  const sizes = project.sizePrices ?? [];
+  if (!sizes.length) return noSales;
+  const wanted = needs.indoor / (1 - ASSUMED_PUBLIC_RATIO);
+  const step = Math.round(Math.log(wanted / SIZE_BASE) / Math.log(SIZE_RATIO));
+  const match = sizes.find(size => size[0] >= step);
+  const ratio = `假設公設比 ${Math.round(ASSUMED_PUBLIC_RATIO * 100)}%`;
+  if (!match) {
+    const largest = sizes[sizes.length - 1][1];
+    return { missing: `本案成交較大的戶別約權狀 ${one(largest)} 坪（室內約 ${indoorOf(largest)} 坪，${ratio}），比你要的室內 ${needs.indoor} 坪小，無法估算總價`, gap: TOO_SMALL };
+  }
+  const [matchedStep, actual, unit, lowUnit, count] = match;
+  const similar = matchedStep === step;
+  // 沒有坪數相近的成交時，用實際成交的坪數，總價才是真的買得到的價格
+  const area = similar ? wanted : Math.max(actual, wanted);
+  const size = similar ? `室內 ${needs.indoor} 坪` : `最接近的戶別約室內 ${indoorOf(area)} 坪`;
+  const basis = similar
+    ? `室內 ${needs.indoor} 坪約等於權狀 ${one(area)} 坪（${ratio}），用坪數相近的最近 ${count} 筆成交估算，中位數每坪 ${one(unit)} 萬`
+    : `本案沒有室內約 ${needs.indoor} 坪的成交，改用最接近的戶別：權狀約 ${one(area)} 坪（室內約 ${indoorOf(area)} 坪，${ratio}）的最近 ${count} 筆成交，中位數每坪 ${one(unit)} 萬`;
+  const source = `${one(unit)} 萬/坪 · ${similar ? `坪數相近 ${count} 筆成交` : size}`;
   const parking = needs.parking === false ? null : project.parking;
-  if (!parking) return { low: price.low * registeredArea, median: price.median * registeredArea, note: '不含車位', basis: `${area}，未含車位` };
+  if (!parking) return { low: lowUnit * area, median: unit * area, note: '不含車位', source, size, basis: `${basis}，未含車位` };
   return {
-    low: price.low * registeredArea + parking.low,
-    median: price.median * registeredArea + parking.median,
-    note: '含車位',
-    basis: `${area}，已含車位約 ${exact(Math.round(parking.median))} 萬（${parkingBasis[parking.basis]} ${exact(parking.count)} 筆成交）`,
+    low: lowUnit * area + parking.low,
+    median: unit * area + parking.median,
+    note: '含車位', source, size,
+    basis: `${basis}，已含車位約 ${exact(Math.round(parking.median))} 萬（${parkingBasis[parking.basis]} ${exact(parking.count)} 筆成交）`,
   };
 }
 
@@ -62,22 +95,24 @@ function estimateTotal(needs: Needs, project: ProjectFacts) {
  */
 export function prescreenCandidate(needs: Needs, project: ProjectFacts, today: string, hubNames: readonly string[] = []): Prescreen {
   let budget: Prescreen['budget'] = { level: 'unknown', detail: '', short: '' };
+  const gaps: string[] = [];
   if (!(needs.budget > 0 && needs.budget <= 100000 && needs.indoor > 0 && needs.indoor <= 1000)) {
     budget = { level: 'unknown', detail: '先填預算與室內坪數，才能用成交價估算總價', short: '' };
   } else {
     const estimate = estimateTotal(needs, project);
-    if (!estimate) budget = { level: 'unknown', detail: '成交樣本不足，無法估算總價', short: '' };
-    else {
-      const { low, median, note, basis } = estimate;
+    if ('missing' in estimate) {
+      budget = { level: 'unknown', detail: estimate.missing, short: '' };
+      if (estimate.gap) gaps.push(estimate.gap);
+    } else {
+      const { low, median, note, basis, source, size } = estimate;
       const limit = `你的 ${exact(needs.budget)} 萬上限`;
-      if (low > needs.budget) budget = { level: 'over', note, detail: `用歷史低價成交估算約 ${wan(low)} 萬起，已超過${limit}。${basis}`, short: `估算 ${wan(low)} 萬起，超過預算`, total: `${wan(low)} 萬起` };
-      else if (median > needs.budget) budget = { level: 'tight', note, detail: `用歷史成交估算約 ${wan(low)}–${wan(median)} 萬，接近${limit}，可能只剩低樓層或小戶。${basis}`, short: `估算約 ${wan(low)}–${wan(median)} 萬，接近上限`, total: `約 ${wan(low)}–${wan(median)} 萬` };
-      else budget = { level: 'within', note, detail: `用歷史成交中位數估算約 ${wan(median)} 萬，在${limit}內。${basis}`, short: `估算約 ${wan(median)} 萬（${note}）`, total: `約 ${wan(median)} 萬` };
+      if (low > needs.budget) budget = { level: 'over', note, source, size, detail: `用歷史低價成交估算約 ${wan(low)} 萬起，已超過${limit}。${basis}`, short: `估算 ${wan(low)} 萬起，超過預算`, total: `${wan(low)} 萬起` };
+      else if (median > needs.budget) budget = { level: 'tight', note, source, size, detail: `用歷史成交估算約 ${wan(low)}–${wan(median)} 萬，接近${limit}，可能只剩低樓層或小戶。${basis}`, short: `估算約 ${wan(low)}–${wan(median)} 萬，接近上限`, total: `約 ${wan(low)}–${wan(median)} 萬` };
+      else budget = { level: 'within', note, source, size, detail: `用歷史成交中位數估算約 ${wan(median)} 萬，在${limit}內。${basis}`, short: `估算約 ${wan(median)} 萬（${note}）`, total: `約 ${wan(median)} 萬` };
     }
   }
 
   const over: { reason: OverReason; badge: string; detail: string; short: string }[] = [];
-  const gaps: string[] = [];
 
   let age: Prescreen['age'] = null;
   const registered = project.firstRegistrationDate;
@@ -111,7 +146,7 @@ export function prescreenCandidate(needs: Needs, project: ProjectFacts, today: s
 
   const level: EstimateLevel = over.length ? 'over' : budget.level === 'unknown' || gaps.length ? 'unknown' : budget.level;
   const rank = { within: 0, tight: 1, unknown: 2, over: 3 }[level];
-  const badge = over[0]?.badge ?? (budget.level === 'unknown' ? estimateLabels.unknown : gaps[0] ?? estimateLabels[level]);
+  const badge = over[0]?.badge ?? (budget.level === 'unknown' && !gaps.includes(TOO_SMALL) ? estimateLabels.unknown : gaps[0] ?? estimateLabels[level]);
   return { level, rank, budget, age, overReasons: [...new Set(over.map(item => item.reason))], badge, headline: over[0]?.detail ?? budget.detail, short: over[0]?.short ?? budget.short };
 }
 
