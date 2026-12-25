@@ -1066,13 +1066,13 @@
         "reason": "來源身分重複，需人工核對"
       },
       {
-        "sourceKey": "新北其他:fallback:香寓:未提供",
+        "sourceKey": "新北其他:fallback:蒔光:未提供",
         "city": "新北市",
         "district": "五股區",
-        "name": "香寓",
+        "name": "蒔光",
         "region": "新北其他",
-        "builder": "仙都建設有限公司",
-        "households": 70,
+        "builder": "三多立建設開發股份有限公司",
+        "households": 47,
         "declaredDate": "2024-01-26",
         "address": "新城八路",
         "buildingLand": "未提供",
@@ -1081,13 +1081,13 @@
         "reason": "缺少備查編號、建照及基地，無法安全辨識"
       },
       {
-        "sourceKey": "新北其他:fallback:蒔光:未提供",
+        "sourceKey": "新北其他:fallback:香寓:未提供",
         "city": "新北市",
         "district": "五股區",
-        "name": "蒔光",
+        "name": "香寓",
         "region": "新北其他",
-        "builder": "三多立建設開發股份有限公司",
-        "households": 47,
+        "builder": "仙都建設有限公司",
+        "households": 70,
         "declaredDate": "2024-01-26",
         "address": "新城八路",
         "buildingLand": "未提供",
@@ -1342,21 +1342,6 @@
         "reason": "備查編號、建照、名稱或基地變更，需人工核對"
       },
       {
-        "sourceKey": "桃園其他:permit:桃市都建執照字第會龜0150201號",
-        "city": "桃園市",
-        "district": "龜山區",
-        "name": "幸福城市",
-        "region": "桃園其他",
-        "builder": "?鎧國際開發有限公司",
-        "households": 97,
-        "declaredDate": null,
-        "address": "東萬壽路西側",
-        "buildingLand": "塔寮坑段837地號",
-        "permitNo": "桃市都建執照字第會龜01502-01號",
-        "sourceIntegrity": null,
-        "reason": "來源身分重複，需人工核對"
-      },
-      {
         "sourceKey": "桃園其他:permit:桃市都建執照字第會觀00420號",
         "city": "桃園市",
         "district": "觀音區",
@@ -1368,6 +1353,21 @@
         "address": "新村路二段28號旁",
         "buildingLand": "忠孝段958地號",
         "permitNo": "桃市都建執照字第會觀00420號",
+        "sourceIntegrity": null,
+        "reason": "來源身分重複，需人工核對"
+      },
+      {
+        "sourceKey": "桃園其他:permit:桃市都建執照字第會龜0150201號",
+        "city": "桃園市",
+        "district": "龜山區",
+        "name": "幸福城市",
+        "region": "桃園其他",
+        "builder": "?鎧國際開發有限公司",
+        "households": 97,
+        "declaredDate": null,
+        "address": "東萬壽路西側",
+        "buildingLand": "塔寮坑段837地號",
+        "permitNo": "桃市都建執照字第會龜01502-01號",
         "sourceIntegrity": null,
         "reason": "來源身分重複，需人工核對"
       }
@@ -1543,7 +1543,7 @@
   "pipeline": {
     "status": "complete",
     "sourceMode": "download",
-    "amenityMode": "official-intersections-and-enabled-region-routes-refreshed",
+    "amenityMode": "new-projects-only",
     "pricedProjects": 2020,
     "totalProjects": 2414,
     "individualLocationProjects": 1636,
