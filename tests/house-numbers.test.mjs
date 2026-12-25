@@ -182,3 +182,10 @@ test("roads once mistaken for short streets no longer claim a tiny range", () =>
   const house645 = dataset.projects.find((item) => item.address.startsWith("東大路二段645號"));
   assert.equal(amenities.projects[house645.id].location.method, "official-house-number");
 });
+
+// 2026-12-25 本機檢查抓到：用門牌定位的建案，機能頁還寫「道路位置估算」
+test("the amenity score does not call a house-number location a road estimate", async () => {
+  const home = await readFile(new URL("../app/Home.tsx", import.meta.url), "utf8");
+  assert.ok(!home.includes("道路位置估算"));
+  assert.ok(home.includes("概略位置估算"));
+});

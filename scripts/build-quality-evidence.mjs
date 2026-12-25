@@ -175,7 +175,7 @@ async function main() {
 
   await writeFile(outputPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
   console.log(`完成 ${payload.summary.reviewedCount}／${payload.summary.projectCount} 個建案的品質查核，刊登 ${payload.summary.publishedEventCount} 筆官方結果`);
-  console.log(`定位：可信 ${payload.summary.verifiedLocationCount}、道路估算 ${payload.summary.approximateLocationCount}、待地號核對 ${payload.summary.awaitingParcelCount}`);
+  console.log(`定位：可信 ${payload.summary.verifiedLocationCount}、概略位置 ${payload.summary.approximateLocationCount}、待地號核對 ${payload.summary.awaitingParcelCount}`);
 }
 
 await main();

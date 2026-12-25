@@ -52,7 +52,7 @@ fail(["market", "park", "pharmacy", "parking"].every((category) => amenityCatego
 fail(amenities.routeCoverage?.routedProjects === Object.values(amenities.projects).filter((project) => project.score !== null).length, "道路路線時間涵蓋數異常");
 fail(report.pipeline?.individualLocationProjects === individualLocationProjects, "更新報告的個別定位數不同步");
 fail(report.pipeline?.verifiedLocationProjects === verifiedLocationProjects, "更新報告的可信定位數不同步");
-fail(report.pipeline?.approximateLocationProjects === approximateLocationProjects, "更新報告的道路估算數不同步");
+fail(report.pipeline?.approximateLocationProjects === approximateLocationProjects, "更新報告的概略位置案數不同步");
 fail(report.pipeline?.districtOnlyLocationProjects === districtOnlyLocationProjects, "更新報告的行政區彙整數不同步");
 fail(report.pipeline?.amenityScoredProjects === amenities.routeCoverage?.routedProjects, "更新報告的機能評估數不同步");
 fail(Object.keys(amenities.methodology?.profiles || {}).length === 4, "生活機能評分情境不完整");
