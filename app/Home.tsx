@@ -874,7 +874,7 @@ export default function Home() {
               <section>
                 <h3>成交行情</h3>
                 {activeEstimate?.budget.total && <div className={`price-estimate estimate-${activeEstimate.budget.level}`}><span>估計總價</span><strong>{activeEstimate.budget.total}</strong><p>{activeEstimate.budget.detail}。這是歷史成交估算，不是開價。</p></div>}
-                {buyer && <AskingPrice key={active.id} project={active} saved={buyer.visits[active.id]} today={buyer.today} />}
+                {buyer && <AskingPrice key={active.id} project={active} saved={buyer.visits[active.id]} today={buyer.today} sales={detail?.sales ?? (failedId === active.id ? null : undefined)} />}
                 {active.price ? <>
                   <div className="drawer-price"><span>中位單價</span><strong>{active.price.median}</strong><small>萬／坪</small><p>{active.price.low}–{active.price.high} 萬／坪</p></div>
                   <div className="region-benchmark"><span>{benchmarkName(active)}中位數</span><strong>{activeRegionMedian ?? "待補"} 萬／坪</strong><b>{priceComparison(active)}</b></div>

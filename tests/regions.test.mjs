@@ -76,14 +76,14 @@ test("offline pipeline is repeatable, preserves evidence and rolls back invalid 
     await writeFile(`${fixture}/data/source/lvr_landcsv/${region.file.replace("buildcase", "land_b")}`, "建案名稱,鄉鎮市區,單價元平方公尺,編號,解約情形,交易年月日\n");
   }
   // 歷史季度成交：每個建案一筆市場交易，另加一筆親友交易，確認特殊交易不會進入價格
-  const historyHeader = "鄉鎮市區,交易年月日,單價元平方公尺,備註,編號,建案名稱,解約情形";
+  const historyHeader = "鄉鎮市區,交易年月日,單價元平方公尺,備註,編號,建案名稱,解約情形,移轉層次,建物移轉總面積平方公尺";
   const historyFiles = new Map();
   await mkdir(`${fixture}/data/source/presale-history`, { recursive: true });
   for (const region of regionConfig.regions) {
     const letter = region.file[0].toUpperCase();
     const rows = before.projects.filter((p) => p.city === region.city).flatMap((p, index) => [
-      [p.district, "1150101", "600000", "", `${p.id}-market`, p.name, ""],
-      [p.district, "1150102", "100000", "親友、員工、共有人或其他特殊關係間之交易；", `${p.id}-relative-${index}`, p.name, ""],
+      [p.district, "1150101", "600000", "", `${p.id}-market`, p.name, "", "八層", "99.17355"],
+      [p.district, "1150102", "100000", "親友、員工、共有人或其他特殊關係間之交易；", `${p.id}-relative-${index}`, p.name, "", "八層", "99.17355"],
     ]);
     const path = `${fixture}/data/source/presale-history/115S1_${letter}_lvr_land_B.csv`;
     const csv = [historyHeader, ...rows.map((row) => row.map(cell).join(","))].join("\n");
@@ -97,6 +97,9 @@ test("offline pipeline is repeatable, preserves evidence and rolls back invalid 
   const pricedFromHistory = once.projects.filter((p) => !["林口", "A7"].includes(p.region) && p.price);
   assert.ok(pricedFromHistory.length > 0);
   assert.ok(pricedFromHistory.every((p) => p.price.low === 198.3 && p.price.source.includes("歷史季度")), "親友交易不得拉低歷史最低價");
+  // 逐筆成交要和行情用同一批資料：只有市場交易那一筆，樓層與坪數也要帶到
+  const { projects: sales } = JSON.parse(await readFile(`${fixture}/data/processed/sales.json`, "utf8"));
+  for (const p of pricedFromHistory) if (p.building?.kind !== "townhouse") assert.deepEqual(sales[p.id], [["2026-01-01", 8, 30, 198.35]], p.name);
   result = run();
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const twice = JSON.parse(await readFile(`${fixture}/data/processed/projects.json`, "utf8"));
@@ -130,7 +133,7 @@ test("offline pipeline is repeatable, preserves evidence and rolls back invalid 
   const conflictProjects = JSON.parse(await readFile(`${fixture}/data/processed/projects.json`, "utf8"));
   assert.equal(conflictProjects.projects.find((p) => p.id === sample.id).permitNo, sample.permitNo);
   await writeFile(buildFile, originalCsv);
-  const files = ["projects.json", "amenities.json", "quality-evidence.json", "regional-supply.json", "update-report.json"];
+  const files = ["projects.json", "amenities.json", "quality-evidence.json", "regional-supply.json", "update-report.json", "sales.json"];
   const stable = await Promise.all(files.map((name) => readFile(`${fixture}/data/processed/${name}`, "utf8")));
   await writeFile(`${fixture}/data/source/lvr_landcsv/j_lvr_land_b.csv`, "invalid response");
   result = run();
