@@ -329,7 +329,7 @@ GitHub Actions 的「自動更新資料」每月 3、13、23 日清晨執行同�
 - **社會住宅招租**：清單來自住都中心；截止日、分級租金只寫在公告 PDF，讀過後填進 `data/manual/social-housing-openings.json`，過期自動不顯示。有新的招租還沒核對時，網站寫「截止日未確認」，自動更新也會開 issue 提醒。
 - **臺北市包租代管**：依臺北市「政府網站資料開放宣告」取用並註明出處，不使用照片；超過 14 天沒更新就不列單一房子，只留官網連結。桃園市和全國清單沒有查到開放授權，只放連結；591 等民間平台沒有使用。
 - **資格粗估**：依內政部附表一（115 年度）與社會住宅出租辦法第 3 條，只在瀏覽器裡計算，不上傳也不儲存。年度標準改變時要更新 `app/rent-eligibility.ts`。
-- **更新**：跟著每月三次的自動更新；租房來源失敗時沿用上次內容，不影響建案和成交。單獨更新用 `node scripts/build-rent-market.mjs --download` 和 `node scripts/refresh-rent-listings.mjs`。
+- **更新**：跟著每月三次的自動更新；租房來源失敗時沿用上次內容，不影響建案和成交；租約資料連續超過 45 天抓不到，才會停下整個更新並開 issue 通知。單獨更新用 `node scripts/build-rent-market.mjs --download` 和 `node scripts/refresh-rent-listings.mjs`。
 
 ### 深色模式（2026-12）
 

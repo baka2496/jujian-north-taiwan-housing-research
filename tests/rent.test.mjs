@@ -73,7 +73,9 @@ test("thin samples are withheld or marked, and savings are only claimed within o
   for (const city of Object.keys(rents.summary)) {
     const { district, parking } = firstView(rents, city, 4, 0);
     const key = groupKey(4, 0, parking);
-    assert.notEqual(rentGap(rentAnswer(rents, city, district, key, "market"), rentAnswer(rents, city, district, key, "social")), null, `${city}一打開就沒有得比`);
+    // 資料每月更新三次，某縣市可能一時沒有任何一區夠比；有得比的時候，一打開就要看得到
+    const comparable = Object.entries(rents.summary[city]).some(([name, groups]) => name !== WHOLE_CITY && [0, 1].some((option) => ["market", "social"].every((kind) => (groups[groupKey(4, 0, option)]?.[kind]?.[3] ?? 0) >= MIN_RENTS)));
+    if (comparable) assert.notEqual(rentGap(rentAnswer(rents, city, district, key, "market"), rentAnswer(rents, city, district, key, "social")), null, `${city}一打開就沒有得比`);
   }
 });
 
@@ -95,6 +97,8 @@ test("application deadlines count calendar days and closed ones disappear", () =
 
 test("every opening on the site was read from its official notice", () => {
   for (const opening of openings) {
+    // 截止後同一處可能用剩餘戶數重新招租，那是另一份公告
+    if (listings.buildings.fetchedAt > opening.closesAt.slice(0, 10)) continue;
     for (const no of opening.buildings) {
       const official = listings.buildings.items.find((building) => building.no === no);
       if (!official || opening.waitlist) continue;
@@ -145,6 +149,9 @@ test("the rent page states money, sources and limits, and keeps income on the de
   assert.deepEqual([LAYOUTS.length, BUILDINGS.length], [7, 3]);
   const [update, css] = await Promise.all([read("scripts/update-all.mjs"), read("app/globals.css")]);
   for (const name of ["build-rent-market.mjs", "refresh-rent-listings.mjs", "\"rents.json\"", "\"rent-listings.json\""]) assert.ok(update.includes(name), name);
+  // 提醒核對截止日只是通知，開 issue 失敗不能擋下網站發布
+  const workflow = await read(".github/workflows/data-update.yml");
+  assert.match(workflow, /name: 有新的社會住宅招租時，提醒核對截止日\r?\n(?: +#.*\r?\n)+ +continue-on-error: true/);
   // 2026-12：加了第三個分頁後，360px 寬的手機上方超出畫面
   assert.match(css, /@media\(max-width:400px\) \{ \.home-navigation \.nav-long \{ display:none; \}/);
 });
