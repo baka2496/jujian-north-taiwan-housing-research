@@ -7,7 +7,7 @@ import { applyDarkTheme, DAYLIGHT, darken, parseColor, roleOf } from "../build/d
 import { THEME_KEY, themeScript } from "../app/theme.ts";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
-const STYLES = ["app/globals.css", "app/decision.css"];
+const STYLES = ["app/globals.css", "app/decision.css", "app/rent.css"];
 
 function luminance({ rgb }) {
   const [r, g, b] = rgb.map((value) => { const channel = value / 255; return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4; });
@@ -28,7 +28,8 @@ async function themed(path) {
 test("dark mode covers every colour in the stylesheets and leaves light mode untouched", async () => {
   for (const path of STYLES) {
     const { root, tokens } = await themed(path);
-    assert.ok(tokens.size > 50, `${path} 幾乎沒有顏色被換成變數`);
+    // 租房頁的樣式檔很小，本來就沒有那麼多種顏色
+    assert.ok(tokens.size > (path === "app/rent.css" ? 10 : 50), `${path} 幾乎沒有顏色被換成變數`);
     const missed = [];
     root.walkDecls((declaration) => {
       if (!roleOf(declaration.prop) || declaration.parent.selector?.includes("[data-theme")) return;

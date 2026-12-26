@@ -25,9 +25,11 @@ test("opens with buyer requirements, evidence gaps, and historical research", as
   const html = await response.text();
   assert.match(html, /<title>居鑑｜看屋前，先看懂取捨<\/title>/);
   assert.match(html, /少看幾間/);
-  // 2026-11 使用者回報畫面太亂：上方只留兩個分頁，不再有重複的「外部房源」頁
+  // 2026-11 使用者回報畫面太亂：上方不再有重複的「外部房源」頁；2026-12 使用者要求把租房也整合進來，所以是三個分頁
   assert.match(html, /依條件找房/);
-  assert.match(html, /地圖與全部建案/);
+  assert.match(html, /地圖<span class="nav-long">與全部建案<\/span>/);
+  assert.match(html, />租房<\/button>/);
+  assert.equal(html.match(/<nav class="home-navigation"[\s\S]*?<\/nav>/)[0].match(/<button/g).length, 3);
   assert.doesNotMatch(html, /外部房源|查建案履歷|選屋工作台/);
   assert.match(html, /看信義房屋在售物件/);
   assert.match(html, /還不是在售房源/);
@@ -337,7 +339,7 @@ test("project details provide a self-use-only holding cost calculator without tr
 
 // 2026-11 使用者：「整個 UI 很亂」。8–11px 的小字是主因之一，任何樣式都不准再低於 12px。
 test("no stylesheet sets text smaller than 12px", async () => {
-  for (const file of ["../app/globals.css", "../app/decision.css"]) {
+  for (const file of ["../app/globals.css", "../app/decision.css", "../app/rent.css"]) {
     const css = await readFile(new URL(file, import.meta.url), "utf8");
     const tiny = css.match(/font-size:\s*(?:[0-9]|1[01])(?:\.\d+)?px/g) ?? [];
     assert.deepEqual(tiny, [], `${file} 有小於 12px 的字`);

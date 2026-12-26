@@ -23,8 +23,10 @@ const scripts = [
   ["build-quality-evidence.mjs"],
   ["build-regional-supply.mjs"],
 ];
+// 租房資料另外處理：抓不到就沿用上次的，不讓它擋下建案和成交的更新。畫面會寫出資料日期，太舊時資料檢查會擋下。
+const rentScripts = snapshot || relocate ? [] : [["build-rent-market.mjs", "rents.json", "--download"], ["refresh-rent-listings.mjs", "rent-listings.json"]];
 // Preserve the last coherent release if a source, generator or validation fails.
-const backupNames = ["projects.json", "amenities.json", "quality-evidence.json", "regional-supply.json", "update-report.json", "commute.json", "sales.json"];
+const backupNames = ["projects.json", "amenities.json", "quality-evidence.json", "regional-supply.json", "update-report.json", "commute.json", "sales.json", "rents.json", "rent-listings.json"];
 const backups = new Map(await Promise.all(backupNames.map(async (name) => [name, await readFile(path.join(root, "data/processed", name))])));
 
 for (const [script, ...arguments_] of scripts) {
@@ -37,6 +39,15 @@ for (const [script, ...arguments_] of scripts) {
     for (const [name, content] of backups) await writeFile(path.join(root, "data/processed", name), content);
     console.error("更新失敗：已還原所有 processed 資料至更新前版本，下載快取保留供排查。");
     process.exit(result.status ?? 1);
+  }
+}
+
+for (const [script, file, ...arguments_] of rentScripts) {
+  console.log(`\n▶ ${script}`);
+  const result = spawnSync(process.execPath, ["--experimental-strip-types", "--disable-warning=ExperimentalWarning", path.join(root, "scripts", script), ...arguments_], { cwd: root, stdio: "inherit" });
+  if (result.status !== 0) {
+    await writeFile(path.join(root, "data/processed", file), backups.get(file));
+    console.error(`⚠ ${file} 這次沒有更新，沿用上次的內容`);
   }
 }
 

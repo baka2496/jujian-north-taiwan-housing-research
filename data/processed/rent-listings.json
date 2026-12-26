@@ -1,0 +1,310 @@
+{
+ "homes": {
+  "fetchedAt": "2026-12-27",
+  "source": {
+   "name": "臺北市社會住宅包租代管服務網",
+   "url": "https://leasing-and-management.udd.gov.taipei/",
+   "license": "政府網站資料開放宣告"
+  },
+  "items": [
+   {
+    "id": 491,
+    "city": "臺北市",
+    "district": "萬華區",
+    "road": "莒光路",
+    "layout": "三房型以上",
+    "building": "公寓",
+    "area": 31.35,
+    "rent": 22000,
+    "postedAt": "2026-12-23",
+    "url": "https://leasing-and-management.udd.gov.taipei/house/491"
+   },
+   {
+    "id": 470,
+    "city": "臺北市",
+    "district": "信義區",
+    "road": "吳興街",
+    "layout": "三房型以上",
+    "building": "電梯大樓",
+    "area": 29.89,
+    "rent": 32000,
+    "postedAt": "2026-12-07",
+    "url": "https://leasing-and-management.udd.gov.taipei/house/470"
+   },
+   {
+    "id": 466,
+    "city": "臺北市",
+    "district": "松山區",
+    "road": "健康路",
+    "layout": "三房型以上",
+    "building": "公寓",
+    "area": 33.11,
+    "rent": 32000,
+    "postedAt": "2026-12-03",
+    "url": "https://leasing-and-management.udd.gov.taipei/house/466"
+   },
+   {
+    "id": 453,
+    "city": "臺北市",
+    "district": "文山區",
+    "road": "興隆路二段",
+    "layout": "二房型",
+    "building": "電梯大樓",
+    "area": 24.52,
+    "rent": 32300,
+    "postedAt": "2026-11-27",
+    "url": "https://leasing-and-management.udd.gov.taipei/house/453"
+   },
+   {
+    "id": 452,
+    "city": "臺北市",
+    "district": "中山區",
+    "road": "德惠街",
+    "layout": "獨立套房",
+    "building": "電梯大樓",
+    "area": 10.06,
+    "rent": 15000,
+    "postedAt": "2026-11-27",
+    "url": "https://leasing-and-management.udd.gov.taipei/house/452"
+   },
+   {
+    "id": 451,
+    "city": "臺北市",
+    "district": "大安區",
+    "road": "臥龍街",
+    "layout": "三房型以上",
+    "building": "公寓",
+    "area": 24.28,
+    "rent": 32000,
+    "postedAt": "2026-11-26",
+    "url": "https://leasing-and-management.udd.gov.taipei/house/451"
+   },
+   {
+    "id": 450,
+    "city": "臺北市",
+    "district": "中山區",
+    "road": "長安東路1段",
+    "layout": "二房型",
+    "building": "電梯大樓",
+    "area": 21.86,
+    "rent": 32500,
+    "postedAt": "2026-11-26",
+    "url": "https://leasing-and-management.udd.gov.taipei/house/450"
+   },
+   {
+    "id": 438,
+    "city": "臺北市",
+    "district": "大安區",
+    "road": "信義路4段",
+    "layout": "獨立套房",
+    "building": "公寓",
+    "area": 9.47,
+    "rent": 14000,
+    "postedAt": "2026-11-19",
+    "url": "https://leasing-and-management.udd.gov.taipei/house/438"
+   },
+   {
+    "id": 432,
+    "city": "臺北市",
+    "district": "中正區",
+    "road": "中華路2段",
+    "layout": "獨立套房",
+    "building": "公寓",
+    "area": 7.75,
+    "rent": 12000,
+    "postedAt": "2026-11-17",
+    "url": "https://leasing-and-management.udd.gov.taipei/house/432"
+   },
+   {
+    "id": 424,
+    "city": "臺北市",
+    "district": "中山區",
+    "road": "民生東路2段",
+    "layout": "二房型",
+    "building": "公寓",
+    "area": 18.39,
+    "rent": 26000,
+    "postedAt": "2026-11-06",
+    "url": "https://leasing-and-management.udd.gov.taipei/house/424"
+   },
+   {
+    "id": 309,
+    "city": "臺北市",
+    "district": "內湖區",
+    "road": "內湖路1段",
+    "layout": "二房型",
+    "building": "電梯大樓",
+    "area": 39.87,
+    "rent": 39000,
+    "postedAt": "2026-08-27",
+    "url": "https://leasing-and-management.udd.gov.taipei/house/309"
+   },
+   {
+    "id": 302,
+    "city": "臺北市",
+    "district": "大安區",
+    "road": "忠孝東路4段",
+    "layout": "獨立套房",
+    "building": "電梯大樓",
+    "area": 8.98,
+    "rent": 18000,
+    "postedAt": "2026-08-24",
+    "url": "https://leasing-and-management.udd.gov.taipei/house/302"
+   }
+  ]
+ },
+ "buildings": {
+  "fetchedAt": "2026-12-27",
+  "source": {
+   "name": "住都中心安居好室入口網",
+   "url": "https://www.socialhousing.tw/portal/FindGoodHouseBuilding",
+   "license": "只引用公告事實並附連結"
+  },
+  "items": [
+   {
+    "no": "F04",
+    "city": "新北市",
+    "district": "林口區",
+    "name": "世大運選手村A區",
+    "rooms": [
+     {
+      "name": "一房型",
+      "units": 1
+     },
+     {
+      "name": "三房型",
+      "units": 13
+     },
+     {
+      "name": "四房型",
+      "units": 8
+     }
+    ]
+   },
+   {
+    "no": "F05",
+    "city": "新北市",
+    "district": "林口區",
+    "name": "世大運選手村B區",
+    "rooms": [
+     {
+      "name": "一房型",
+      "units": 1
+     },
+     {
+      "name": "二房型",
+      "units": 1
+     },
+     {
+      "name": "三房型",
+      "units": 25
+     },
+     {
+      "name": "四房型",
+      "units": 4
+     }
+    ]
+   },
+   {
+    "no": "F06",
+    "city": "新北市",
+    "district": "林口區",
+    "name": "世大運選手村C區",
+    "rooms": [
+     {
+      "name": "三房型",
+      "units": 19
+     },
+     {
+      "name": "四房型",
+      "units": 2
+     }
+    ]
+   },
+   {
+    "no": "F07",
+    "city": "新北市",
+    "district": "林口區",
+    "name": "世大運選手村D區",
+    "rooms": [
+     {
+      "name": "一房型",
+      "units": 4
+     },
+     {
+      "name": "二房型",
+      "units": 12
+     },
+     {
+      "name": "三房型",
+      "units": 102
+     },
+     {
+      "name": "四房型",
+      "units": 10
+     }
+    ]
+   },
+   {
+    "no": "F11",
+    "city": "新北市",
+    "district": "板橋區",
+    "name": "光環安居",
+    "rooms": [
+     {
+      "name": "套房",
+      "units": 182
+     },
+     {
+      "name": "二房型",
+      "units": 82
+     },
+     {
+      "name": "三房型",
+      "units": 66
+     }
+    ]
+   },
+   {
+    "no": "F12",
+    "city": "新北市",
+    "district": "中和區",
+    "name": "莒光安居",
+    "rooms": [
+     {
+      "name": "套房",
+      "units": 182
+     },
+     {
+      "name": "二房型",
+      "units": 85
+     },
+     {
+      "name": "三房型",
+      "units": 29
+     }
+    ]
+   },
+   {
+    "no": "F13",
+    "city": "新北市",
+    "district": "泰山區",
+    "name": "貴和安居A",
+    "rooms": [
+     {
+      "name": "套房",
+      "units": 398
+     },
+     {
+      "name": "二房型",
+      "units": 130
+     },
+     {
+      "name": "三房型",
+      "units": 32
+     }
+    ]
+   }
+  ]
+ }
+}
