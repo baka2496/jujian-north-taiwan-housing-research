@@ -151,7 +151,9 @@ test("the rent page states money, sources and limits, and keeps income on the de
   for (const name of ["build-rent-market.mjs", "refresh-rent-listings.mjs", "\"rents.json\"", "\"rent-listings.json\""]) assert.ok(update.includes(name), name);
   // 提醒核對截止日只是通知，開 issue 失敗不能擋下網站發布
   const workflow = await read(".github/workflows/data-update.yml");
-  assert.match(workflow, /name: 有新的社會住宅招租時，提醒核對截止日\r?\n(?: +#.*\r?\n)+ +continue-on-error: true/);
+  const reminder = workflow.split("- name: ").find((step) => step.startsWith("有新的社會住宅招租時"));
+  assert.match(reminder, /check-openings\.mjs\) \|\| \{ .+ exit 0; \}/);
+  assert.match(reminder, /gh issue create .+ \|\| echo "::warning::/);
   // 2026-12：加了第三個分頁後，360px 寬的手機上方超出畫面
   assert.match(css, /@media\(max-width:400px\) \{ \.home-navigation \.nav-long \{ display:none; \}/);
 });

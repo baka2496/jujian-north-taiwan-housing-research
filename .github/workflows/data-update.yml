@@ -62,16 +62,15 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - name: 有新的社會住宅招租時，提醒核對截止日
         # 截止日只寫在公告 PDF 裡，要人工讀過才會顯示；沒核對前網站寫「截止日未確認」
-        # 只是提醒，開 issue 失敗不能擋下後面的發布
-        continue-on-error: true
+        # 只是提醒，失敗時寫警告就好，不能擋下後面的發布
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          list=$(node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-openings.mjs)
+          list=$(node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-openings.mjs) || { echo "::warning::沒有查到社會住宅招租是否核對過"; exit 0; }
           if [ -z "$list" ]; then exit 0; fi
           title="有社會住宅招租公告還沒核對截止日"
           if gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json title --jq '.[].title' | grep -qxF "$title"; then exit 0; fi
-          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$list"
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$list" || echo "::warning::提醒核對截止日的 issue 沒有開成"
       - name: 發布到 Cloudflare
         # 還沒設定 CLOUDFLARE_API_TOKEN 時略過，資料仍會進 main，等下次手動發布
         if: steps.publish.outputs.changed == 'true'
