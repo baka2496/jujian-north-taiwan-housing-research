@@ -10,7 +10,7 @@ const regionLabels = ["林口", "A7", "桃園其他", "新北其他", "新竹市
 const seasonText = (season) => { const [, year, quarter] = /^(\d{3})S([1-4])$/u.exec(season); return `${year} 年第 ${quarter} 季`; };
 
 export async function readmePhrases() {
-  const [catalogue, report, quality] = await Promise.all([readJson("projects.json"), readJson("update-report.json"), readJson("quality-evidence.json")]);
+  const [catalogue, report, quality, rents] = await Promise.all(["projects.json", "update-report.json", "quality-evidence.json", "rents.json"].map(readJson));
   const { projects, priceCoverage, generatedAt } = catalogue;
   const { summary, pipeline } = report;
   const total = format(projects.length);
@@ -33,6 +33,7 @@ export async function readmePhrases() {
     `另有 ${format(summary.missingFromCurrentSourceCount)} 筆既有建案在這次來源中找不到`,
     `地圖只把 ${format(pipeline.individualLocationProjects)} 案`,
     `其餘 ${format(pipeline.districtOnlyLocationProjects)} 案以行政區彙整`,
+    `一般租屋 ${format(rents.marketCount)} 筆、社會住宅代管 ${format(rents.socialCount)} 筆（租約資料截至 ${rents.generatedAt}）`,
   ];
 }
 

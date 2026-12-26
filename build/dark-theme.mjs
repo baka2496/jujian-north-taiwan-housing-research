@@ -15,7 +15,7 @@ export const HAND_PICKED = {
   bg: { f6f7f9: "#0c121b", f3f5f5: "#0c121b", f4f5f5: "#0c121b", eef1e8: "#22262d" },
 };
 
-const SOURCES = ["../app/globals.css", "../app/decision.css"];
+const SOURCES = ["../app/globals.css", "../app/decision.css", "../app/rent.css"];
 const LITERAL = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black)\b/gi;
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 

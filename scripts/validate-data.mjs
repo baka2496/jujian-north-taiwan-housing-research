@@ -14,6 +14,9 @@ const report = await readJson("update-report.json");
 const regionalSupply = await readJson("regional-supply.json");
 const commute = await readJson("commute.json");
 const sales = await readJson("sales.json");
+const rents = await readJson("rents.json");
+const rentListings = await readJson("rent-listings.json");
+const { openings } = await readManualJson("social-housing-openings.json");
 const qualityAudits = await readManualJson("quality-audits.json");
 const regionalSupplySource = await readManualJson("regional-supply-source.json");
 const errors = [];
@@ -140,9 +143,34 @@ for (const project of projects.projects) {
   fail(quality.projects[project.id]?.events.every((event) => event.sources?.every((source) => /^https:\/\//.test(source.url))), `${project.name} 的品質事件缺少官方來源連結`);
 }
 
+// 租房：一般租屋和社宅代管要分開，資料不能悄悄變舊，招租公告要有出處
+const cities = ["臺北市", "新北市", "桃園市", "新竹市", "新竹縣"];
+const day = (value) => Date.parse(`${value.slice(0, 10)}T00:00:00Z`) / 86_400_000;
+const rentRows = Object.entries(rents.records);
+fail(cities.every((city) => rents.summary[city]?.["全部"]), "租金行情缺少縣市");
+fail(rents.marketCount > 10_000 && rents.socialCount > 10_000, `租金行情筆數過少（一般 ${rents.marketCount}、社宅 ${rents.socialCount}）`);
+fail(rentRows.reduce((total, [, list]) => total + list.length, 0) === rents.marketCount, "逐筆租約和一般租屋筆數不同步");
+fail(["續租", "社宅包租轉租"].every((reason) => rents.excluded[reason] > 0), "續租或社宅包租沒有排除，一般行情會失真");
+fail(day(projects.generatedAt) - day(rents.generatedAt) <= 45, `租金行情停在 ${rents.generatedAt}，已超過 45 天沒有更新`);
+for (const [key, list] of rentRows) {
+  fail(list.every(([date, layout, building, parking, rent]) => date >= rents.from && date <= rents.to && layout >= 0 && layout < 7 && building >= 0 && building < 3 && (parking === 0 || parking === 1) && rent > 0), `${key} 的租約欄位無效`);
+  // 別人現在住的地方：只能到路段，不能出現巷弄號樓
+  fail(list.every((record) => !record[7] || !/[巷弄號樓]/u.test(record[7])), `${key} 的租約位置寫得太細`);
+}
+fail(rentListings.homes.items.every((home) => home.rent > 0 && /^https:\/\/leasing-and-management\.udd\.gov\.taipei\/house\/\d+$/u.test(home.url)), "臺北市包租代管房源缺少租金或官方連結");
+fail(!/photo|\.jpe?g|\.png/iu.test(JSON.stringify(rentListings)), "包租代管房源帶了照片；照片不在開放授權範圍內");
+fail(new Set(openings.map((opening) => opening.id)).size === openings.length, "社宅招租公告 ID 重複");
+for (const opening of openings) {
+  fail(cities.includes(opening.city) && opening.rooms.length > 0, `${opening.name} 的縣市或房型無效`);
+  fail(Date.parse(opening.opensAt) < Date.parse(opening.closesAt), `${opening.name} 的受理期間無效`);
+  fail(/^https:\/\/www\.socialhousing\.tw\/Portal\/NewsFile\/.+\.pdf$/u.test(opening.source.url) && /^\d{4}-\d{2}-\d{2}$/u.test(opening.checkedAt), `${opening.name} 缺少官方公告或核對日期`);
+  fail(opening.units === null || opening.units === opening.rooms.reduce((total, room) => total + room.units, 0), `${opening.name} 的各房型戶數加起來不等於總戶數`);
+  fail(opening.rooms.every(({ rent: { level1, level2, level3 } }) => [level1, level2, level3].every(([low, high]) => low > 0 && low <= high) && level1[1] < level2[0] && level2[1] <= level3[1] && level2[0] < level3[0]), `${opening.name} 的分級租金順序不對`);
+}
+
 if (errors.length) {
   console.error(errors.map((error) => `- ${error}`).join("\n"));
   process.exitCode = 1;
 } else {
-  console.log(`資料檢查通過：${projects.projects.length} 案、${projects.priceCoverage.pricedProjects} 案有成交、${amenities.poiCount} 個生活設施`);
+  console.log(`資料檢查通過：${projects.projects.length} 案、${projects.priceCoverage.pricedProjects} 案有成交、${amenities.poiCount} 個生活設施、${rents.marketCount} 筆一般租約`);
 }

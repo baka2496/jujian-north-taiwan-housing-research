@@ -1,0 +1,62 @@
+// 官方招租：哪些還在受理、還剩幾天。截止日是人工讀公告填的，過期就自動不顯示。
+
+export type RentRange = [low: number, high: number];
+export type OpeningRoom = {
+  name: string; units: number | null; area: RentRange; minPeople: number;
+  /** level3、level2 是一般家庭的兩級租金，level1 要有低收入戶或中低收入戶證明 */
+  rent: { level3: RentRange; level2: RentRange; level1: RentRange };
+};
+export type Opening = {
+  id: string; buildings: string[]; city: string; district: string; name: string; address: string;
+  opensAt: string; closesAt: string; drawDate: string | null; moveInFrom: string | null;
+  /** 排候補：有人退租才通知，不是現在就有空屋 */
+  waitlist: boolean; units: number | null; level2Below: number; rooms: OpeningRoom[]; notes: string[];
+  source: { title: string; url: string }; applyUrl: string; checkedAt: string;
+};
+export type OpenBuilding = { no: string; city: string; district: string; name: string; rooms: { name: string; units: number | null }[] };
+export type RentHome = { id: number; city: string; district: string; road: string | null; layout: string; building: string; area: number | null; rent: number; postedAt: string; url: string };
+export type Listing<T> = { fetchedAt: string; source: { name: string; url: string; license: string }; items: T[] };
+
+const DAY = 86_400_000;
+/** 房源幾乎每天在變，超過這個天數就不再列出單一房子，只留官方連結 */
+export const LISTING_STALE_DAYS = 14;
+
+const taipeiDay = (date: Date) => Math.floor((date.getTime() + 8 * 3_600_000) / DAY);
+export const daysSince = (day: string, now: Date) => taipeiDay(now) - taipeiDay(new Date(`${day}T00:00:00+08:00`));
+export const isStale = (listing: Pick<Listing<unknown>, 'fetchedAt'>, now: Date) => daysSince(listing.fetchedAt, now) > LISTING_STALE_DAYS;
+
+export function openingState(opening: Pick<Opening, 'opensAt' | 'closesAt'>, now: Date): 'before' | 'open' | 'closed' {
+  if (now < new Date(opening.opensAt)) return 'before';
+  return now <= new Date(opening.closesAt) ? 'open' : 'closed';
+}
+
+/** 用日曆天算，和一般人說「還剩幾天」一樣：12/27 看 12/29 截止是剩 2 天。 */
+export function deadlineText(closesAt: string, now: Date): { text: string; soon: boolean } {
+  const days = taipeiDay(new Date(closesAt)) - taipeiDay(now);
+  return { text: days <= 0 ? '今天截止' : days === 1 ? '明天截止' : `剩 ${days} 天`, soon: days <= 7 };
+}
+
+/**
+ * 某縣市現在能看到的招租：讀過公告的照截止日排；
+ * 官網標示招租中、但沒有讀過公告的，列在 unconfirmed。
+ * 讀過的公告已經截止、官網在截止後仍標示招租中的，列在 ended；官網資料比截止日早就不列，那只是還沒更新。
+ */
+export function currentOpenings(openings: Opening[], buildings: Pick<Listing<OpenBuilding>, 'fetchedAt' | 'items'>, city: string, now: Date) {
+  const listed = openings.filter((opening) => opening.city === city && openingState(opening, now) !== 'closed')
+    .sort((a, b) => a.closesAt.localeCompare(b.closesAt) || (b.units ?? 0) - (a.units ?? 0));
+  const covered = new Set(listed.flatMap((opening) => opening.buildings));
+  const others = buildings.items.filter((building) => building.city === city && !covered.has(building.no));
+  const closedOn = (building: OpenBuilding) => openings.filter((opening) => opening.buildings.includes(building.no)).map((opening) => opening.closesAt.slice(0, 10)).sort().at(-1);
+  return {
+    listed,
+    unconfirmed: others.filter((building) => !closedOn(building)),
+    ended: others.filter((building) => (closedOn(building) ?? '9999') < buildings.fetchedAt),
+  };
+}
+
+/** 「12/29（二）23:59」 */
+export function deadlineLabel(closesAt: string) {
+  const local = new Date(new Date(closesAt).getTime() + 8 * 3_600_000);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${local.getUTCMonth() + 1}/${local.getUTCDate()}（${'日一二三四五六'[local.getUTCDay()]}）${pad(local.getUTCHours())}:${pad(local.getUTCMinutes())}`;
+}

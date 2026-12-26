@@ -1365,6 +1365,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 }
 /* 小手機放不下「居鑑」兩個字，保留方形標誌 */
 @media(max-width:430px) { .site-brand > div { display:none; } }
+/* 2026-12：多了「租房」分頁，360px 寬的手機放不下完整文字 */
+@media(max-width:400px) { .home-navigation .nav-long { display:none; } .site-header .home-navigation button { padding:0 10px; } }
 @media(max-width:350px) {
   .site-header .home-navigation button { padding:0 3px; }
   .header-tools .theme-toggle { width:36px; min-width:36px; }

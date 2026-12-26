@@ -18,6 +18,8 @@ export const SHARD_COUNT = 128;
 
 const read = async (name) => JSON.parse(await readFile(path.join(processed, `${name}.json`), "utf8"));
 const [dataset, amenities, quality, report, regionalSupply, commute, sales] = await Promise.all(["projects", "amenities", "quality-evidence", "update-report", "regional-supply", "commute", "sales"].map(read));
+const [rents, rentListings] = await Promise.all(["rents", "rent-listings"].map(read));
+const { openings } = JSON.parse(await readFile(path.join(root, "data", "manual", "social-housing-openings.json"), "utf8"));
 const categories = Object.keys(amenities.categories);
 const walkOnly = (poi) => poi ? { name: poi.name, routes: { walking: poi.routes?.walking ? { durationMinutes: poi.routes.walking.durationMinutes } : null } } : null;
 const coordinate = (value) => Math.round(value * 1e6) / 1e6;
@@ -92,11 +94,19 @@ const index = {
   commute: { hubs: commute.hubs.map((hub) => hub.name), method: commute.method },
   projects: list,
 };
+// 租房頁打開才下載：行情與招租一份，逐筆租約按縣市分檔
+const { records: rentRecords, ...rentMarket } = rents;
+const rentCities = [...new Set(Object.keys(rentRecords).map((key) => key.split("::")[0]))].sort();
+const recordFiles = Object.fromEntries(rentCities.map((city, number) => [city, `records-${number}.json`]));
+const rentIndex = { market: rentMarket, openings, ...rentListings, recordFiles };
+
 // 內容有變網址就變，瀏覽器不會拿到舊的細節檔
-index.version = stableHash(JSON.stringify([dataset.generatedAt, shards, amenities.pois, mapBlocks]), 12);
+index.version = stableHash(JSON.stringify([dataset.generatedAt, shards, amenities.pois, mapBlocks, rentIndex, rentRecords]), 12);
 
 await mkdir(generatedDirectory, { recursive: true });
 await mkdir(detailDirectory, { recursive: true });
+const rentDirectory = path.join(root, "public", "data", "rent");
+await mkdir(rentDirectory, { recursive: true });
 // 用 JSON.parse 字串：瀏覽器解析比一般物件快；型別另外宣告，TypeScript 不必推算 2,000 多筆資料的形狀
 const writeModule = (name, value) => Promise.all([
   writeFile(path.join(generatedDirectory, `${name}.js`), `export default JSON.parse(${JSON.stringify(JSON.stringify(value))});\n`),
@@ -109,5 +119,7 @@ await writeFile(path.join(root, "public", "data", "pois.json"), JSON.stringify(a
 const { scale, arcs, ...levels } = mapBlocks;
 const shapes = Object.fromEntries(["city", "district", "block"].map((level) => [level, levels[level].map(({ city, district, name, villages, rings, label, radius }) => ({ city, district, name, villageCount: villages?.length, rings, label, radius }))]));
 await writeFile(path.join(root, "public", "data", "map-blocks.json"), JSON.stringify({ scale, arcs, ...shapes }));
+await writeFile(path.join(rentDirectory, "index.json"), JSON.stringify(rentIndex));
+await Promise.all(rentCities.map((city) => writeFile(path.join(rentDirectory, recordFiles[city]), JSON.stringify(Object.fromEntries(Object.entries(rentRecords).filter(([key]) => key.startsWith(`${city}::`)).map(([key, list]) => [key.split("::")[1], list]))))));
 await Promise.all(shards.map((shard, number) => writeFile(path.join(detailDirectory, `${number}.json`), JSON.stringify(shard))));
 console.log(`首頁資料 ${(JSON.stringify(index).length / 1024 / 1024).toFixed(1)} MB（${list.length} 案），細節拆成 ${SHARD_COUNT} 個檔`);

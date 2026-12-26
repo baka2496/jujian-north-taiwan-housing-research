@@ -9,6 +9,7 @@ import AskingPrice from "./AskingPrice";
 import PriceChangePanel from "./PriceChange";
 import { noChangeReason, priceChangeRank, priceChangeText } from "./price-change";
 import DecisionWorkspace from "./DecisionWorkspace";
+import RentWorkspace from "./RentWorkspace";
 import ThemeToggle from "./ThemeToggle";
 import { commuteHubs, loadAmenityPois, projectById, projects, site, type AmenityCategory, type AmenityPoi, type AmenityProfileKey, type AmenityWeights, type FullQuality, type NearestAmenity, type Project, type ProjectDetail, type SupplyChange } from "./site-data";
 import { useProjectDetails } from "./useProjectDetails";
@@ -28,6 +29,7 @@ function InterfaceIcon({ name }: { name: InterfaceIconName }) {
   return <svg className="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[name]}</svg>;
 }
 
+type HomeMode = "decision" | "history" | "rent";
 type ViewMode = "map" | "list";
 type DetailTab = "summary" | "builder" | "price" | "cost" | "quality" | "amenity";
 type SortKey = "recentSale" | "newest" | "cheaper" | "priceLow" | "priceHigh" | "households" | "quality";
@@ -43,6 +45,10 @@ const regionalSupplyData = site.regionalSupply;
 const amenityEntries = Object.entries(amenityData.categories) as Array<[AmenityCategory, { label: string; symbol: string }]>;
 const priorityAmenityCategories: AmenityCategory[] = ["convenience", "pxmart", "costco", "station"];
 const amenityProfileEntries = Object.entries(amenityData.methodology.profiles) as Array<[Exclude<AmenityProfileKey, "custom">, { label: string; description: string; weights: AmenityWeights }]>;
+function modeFromHash(): HomeMode {
+  const { hash } = window.location;
+  return hash === "#history" ? "history" : hash === "#rent" ? "rent" : "decision";
+}
 const defaultAmenityWeights = { ...amenityData.methodology.profiles.balanced.weights };
 
 function formatDate(value: string | null) {
@@ -308,7 +314,7 @@ export default function Home() {
   const [sortBy, setSortBy] = useState<SortKey>("recentSale");
   const [listPage, setListPage] = useState({ key: "", number: 1 });
   const [viewMode, setViewMode] = useState<ViewMode>("map");
-  const [homeMode, setHomeMode] = useState<"decision" | "history">("decision");
+  const [homeMode, setHomeMode] = useState<HomeMode>("decision");
   const [selectedId, setSelectedId] = useState(projects[0].id);
   const [mapPreviewId, setMapPreviewId] = useState<string | null>(null);
   const [builderMapFocus, setBuilderMapFocus] = useState<{ id: string; sequence: number; camera?: MapCamera } | null>(null);
@@ -513,7 +519,7 @@ export default function Home() {
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
-      if (!cancelled) setHomeMode(window.location.hash === "#history" ? "history" : "decision");
+      if (!cancelled) setHomeMode(modeFromHash());
     });
     return () => { cancelled = true; };
   }, []);
@@ -521,7 +527,7 @@ export default function Home() {
   useEffect(() => {
     function onHashChange() {
       if (detailOpen || compareOpen || methodOpen || advancedFiltersOpen) suppressModalScrollRestore.current = true;
-      setHomeMode(window.location.hash === "#history" ? "history" : "decision");
+      setHomeMode(modeFromHash());
       setDetailOpen(false);
       setCompareOpen(false);
       setMethodOpen(false);
@@ -621,9 +627,8 @@ export default function Home() {
     requestAnimationFrame(() => document.querySelector(".list-workspace")?.scrollIntoView({ block: "start", behavior: "instant" }));
   }
 
-  function changeHomeMode(mode: "decision" | "history") {
-    const currentUrlMode = window.location.hash === "#history" ? "history" : "decision";
-    if (mode !== currentUrlMode) window.history.pushState(null, "", `${window.location.pathname}#${mode}`);
+  function changeHomeMode(mode: HomeMode) {
+    if (mode !== modeFromHash()) window.history.pushState(null, "", `${window.location.pathname}#${mode}`);
     if (detailOpen || compareOpen || methodOpen || advancedFiltersOpen) suppressModalScrollRestore.current = true;
     setHomeMode(mode);
     setDetailOpen(false);
@@ -684,7 +689,8 @@ export default function Home() {
         </a>
         <nav className="home-navigation" aria-label="主要功能">
           <button type="button" className={homeMode === "decision" ? "active" : ""} aria-current={homeMode === "decision" ? "page" : undefined} onClick={() => changeHomeMode("decision")}>依條件找房</button>
-          <button type="button" className={homeMode === "history" ? "active" : ""} aria-current={homeMode === "history" ? "page" : undefined} onClick={() => { changeHomeMode("history"); setViewMode("map"); }}>地圖與全部建案</button>
+          <button type="button" className={homeMode === "history" ? "active" : ""} aria-current={homeMode === "history" ? "page" : undefined} onClick={() => { changeHomeMode("history"); setViewMode("map"); }}>地圖<span className="nav-long">與全部建案</span></button>
+          <button type="button" className={homeMode === "rent" ? "active" : ""} aria-current={homeMode === "rent" ? "page" : undefined} onClick={() => changeHomeMode("rent")}>租房</button>
         </nav>
         <div className="header-tools">
           <ThemeToggle />
@@ -693,6 +699,8 @@ export default function Home() {
       </header>
 
       <div hidden={homeMode !== "decision"}><DecisionWorkspace onNeeds={setBuyer} onHistory={(id) => { if (id) { setSelectedId(id); setDetailTab("summary"); setStreetViewInteractive(false); setDetailOpen(true); } else { changeHomeMode("history"); setViewMode("map"); } }} /></div>
+
+      {homeMode === "rent" && <RentWorkspace />}
 
       {homeMode === "history" && <>
       <section className={`filter-bar ${viewMode === "map" ? "map-toolbar" : ""}`} id="top" aria-label="歷史建案搜尋篩選">
@@ -1114,7 +1122,7 @@ export default function Home() {
         </div>
       )}
 
-      {methodOpen && <div className="modal-layer" role="presentation" onMouseDown={() => setMethodOpen(false)}><section className="method-modal" role="dialog" aria-modal="true" onMouseDown={(event) => event.stopPropagation()}><button className="modal-close" type="button" onClick={() => setMethodOpen(false)}>×</button><h2>資料怎麼看？</h2>      <details className="regional-coverage"><summary>桃園・新竹・雙北｜{projects.length} 案 · {regionConfig.regions.length} 分區 · 完整匯入範圍與待補資料</summary><p>目前使用{site.sourceMode === "download" ? "官方下載資料" : "本機官方快照"}，匯入日期 {formatDate(site.generatedAt)} 不代表來源發布日期。已取消數量、戶數與申報日期門檻；現有來源中可安全辨識的住宅建案全部列入。另有 {updateReport.summary.ambiguousCount} 筆身分歧義待核對。來源仍不涵蓋所有既有社區。切換分區後仍可保留最多 3 案跨區比較。</p><p><strong>狀態口徑：</strong>這份名錄是 2021 年 7 月起的預售屋備查歷史，不是全區住宅存量，也不是目前仍在銷售的清單。{projects.filter((project) => project.firstRegistrationDate).length.toLocaleString("zh-TW")} 案已有首次登記日期；其餘 {(projects.length - projects.filter((project) => project.firstRegistrationDate).length).toLocaleString("zh-TW")} 案只代表官方欄位尚無首次登記資料，不能直接判定仍是預售屋。</p><p className="source-calendar">官方更新節奏：<a href="https://data.gov.tw/dataset/176351" target="_blank" rel="noreferrer">建案備查每月 1 日產製 ↗</a>；<a href="https://lvr.land.moi.gov.tw/jsp/index.jsp" target="_blank" rel="noreferrer">成交資料每月 1／11／21 日更新 ↗</a>。這是來源排程，不表示本目錄已取得最新一期；交易揭露有時間落差。</p></details><div><article><span>官方</span><strong>建案基本身分</strong><p>起造人、戶數、基地、建照與申報日期。</p></article><article><span className="coral">成交</span><strong>歷史季度＋本期實價樣本</strong><p>顯示筆數、區間與中位數；排除官方已標示的解約並去除重複；檔案公布後才解約的，可能還算在裡面。不代表目前開價。</p></article><article><span>機能</span><strong>十類設施＋道路路線時間</strong><p>以 OpenStreetMap 道路網估算步行、開車及平日 08:00 時間，並可依生活方式調整權重；不是即時導航。</p></article><article><span className="gray">品質</span><strong>實際瑕疵與契約查核分開</strong><p>只有能確認建案、問題與發生事實的證據才列入瑕疵履歷；契約違規不會被當成漏水證據。</p></article><article><span>維護</span><strong>安全更新已啟用</strong><p>更新於 {formatDate(updateReport.generatedAt)}。新案會自動加入；既有案不自動刪除，歧義資料不覆蓋。目前另保留 {updateReport.summary.historicalBacklogCount} 案歷史候選。</p></article></div><footer>{site.sources.map((source) => <a href={source.url} target="_blank" rel="noreferrer" key={source.url}>{source.name} ↗</a>)}{amenityData.methodology.locationSources.filter((source) => !site.sources.some((known) => known.url === source.url)).map((source) => <a href={source.url} target="_blank" rel="noreferrer" key={source.url}>{source.name} ↗</a>)}<a href={amenityData.source.url} target="_blank" rel="noreferrer">OpenStreetMap ↗</a><a href={amenityData.methodology.routing.providerUrl} target="_blank" rel="noreferrer">Valhalla 路線矩陣 ↗</a><a href="https://judgment.judicial.gov.tw/readme.aspx?ot=in" target="_blank" rel="noreferrer">司法院裁判查詢 ↗</a><a href="https://maps.google.com/help/terms_maps.html" target="_blank" rel="noreferrer">Google 地圖服務條款 ↗</a><a href="https://policies.google.com/privacy?hl=zh-TW" target="_blank" rel="noreferrer">Google 隱私權政策 ↗</a></footer></section></div>}
+      {methodOpen && <div className="modal-layer" role="presentation" onMouseDown={() => setMethodOpen(false)}><section className="method-modal" role="dialog" aria-modal="true" onMouseDown={(event) => event.stopPropagation()}><button className="modal-close" type="button" onClick={() => setMethodOpen(false)}>×</button><h2>資料怎麼看？</h2>      <details className="regional-coverage"><summary>桃園・新竹・雙北｜{projects.length} 案 · {regionConfig.regions.length} 分區 · 完整匯入範圍與待補資料</summary><p>目前使用{site.sourceMode === "download" ? "官方下載資料" : "本機官方快照"}，匯入日期 {formatDate(site.generatedAt)} 不代表來源發布日期。已取消數量、戶數與申報日期門檻；現有來源中可安全辨識的住宅建案全部列入。另有 {updateReport.summary.ambiguousCount} 筆身分歧義待核對。來源仍不涵蓋所有既有社區。切換分區後仍可保留最多 3 案跨區比較。</p><p><strong>狀態口徑：</strong>這份名錄是 2021 年 7 月起的預售屋備查歷史，不是全區住宅存量，也不是目前仍在銷售的清單。{projects.filter((project) => project.firstRegistrationDate).length.toLocaleString("zh-TW")} 案已有首次登記日期；其餘 {(projects.length - projects.filter((project) => project.firstRegistrationDate).length).toLocaleString("zh-TW")} 案只代表官方欄位尚無首次登記資料，不能直接判定仍是預售屋。</p><p className="source-calendar">官方更新節奏：<a href="https://data.gov.tw/dataset/176351" target="_blank" rel="noreferrer">建案備查每月 1 日產製 ↗</a>；<a href="https://lvr.land.moi.gov.tw/jsp/index.jsp" target="_blank" rel="noreferrer">成交資料每月 1／11／21 日更新 ↗</a>。這是來源排程，不表示本目錄已取得最新一期；交易揭露有時間落差。</p></details><div><article><span>官方</span><strong>建案基本身分</strong><p>起造人、戶數、基地、建照與申報日期。</p></article><article><span className="coral">成交</span><strong>歷史季度＋本期實價樣本</strong><p>顯示筆數、區間與中位數；排除官方已標示的解約並去除重複；檔案公布後才解約的，可能還算在裡面。不代表目前開價。</p></article><article><span>機能</span><strong>十類設施＋道路路線時間</strong><p>以 OpenStreetMap 道路網估算步行、開車及平日 08:00 時間，並可依生活方式調整權重；不是即時導航。</p></article><article><span className="gray">品質</span><strong>實際瑕疵與契約查核分開</strong><p>只有能確認建案、問題與發生事實的證據才列入瑕疵履歷；契約違規不會被當成漏水證據。</p></article><article><span>租房</span><strong>租約實價登錄＋官方招租公告</strong><p>一般租屋、社會住宅和續租分開算，只在同一區、同條件比較；截止日與分級租金取自公告原文，申請前請再看官網。</p></article><article><span>維護</span><strong>安全更新已啟用</strong><p>更新於 {formatDate(updateReport.generatedAt)}。新案會自動加入；既有案不自動刪除，歧義資料不覆蓋。目前另保留 {updateReport.summary.historicalBacklogCount} 案歷史候選。</p></article></div><footer>{site.sources.map((source) => <a href={source.url} target="_blank" rel="noreferrer" key={source.url}>{source.name} ↗</a>)}{amenityData.methodology.locationSources.filter((source) => !site.sources.some((known) => known.url === source.url)).map((source) => <a href={source.url} target="_blank" rel="noreferrer" key={source.url}>{source.name} ↗</a>)}<a href="https://www.socialhousing.tw/portal" target="_blank" rel="noreferrer">住都中心社會住宅 ↗</a><a href="https://leasing-and-management.udd.gov.taipei/" target="_blank" rel="noreferrer">臺北市包租代管 ↗</a><a href={amenityData.source.url} target="_blank" rel="noreferrer">OpenStreetMap ↗</a><a href={amenityData.methodology.routing.providerUrl} target="_blank" rel="noreferrer">Valhalla 路線矩陣 ↗</a><a href="https://judgment.judicial.gov.tw/readme.aspx?ot=in" target="_blank" rel="noreferrer">司法院裁判查詢 ↗</a><a href="https://maps.google.com/help/terms_maps.html" target="_blank" rel="noreferrer">Google 地圖服務條款 ↗</a><a href="https://policies.google.com/privacy?hl=zh-TW" target="_blank" rel="noreferrer">Google 隱私權政策 ↗</a></footer></section></div>}
     </main>
   );
 }

@@ -13,14 +13,17 @@ const officialBase = "https://plvr.land.moi.gov.tw";
 const historyDirectory = new URL("data/source/presale-history/", root);
 const releaseDirectory = new URL("data/source/presale-releases/", root);
 const currentDirectory = new URL("data/source/current-transactions/", root);
+const rentHistoryDirectory = new URL("data/source/rent-history/", root);
+const rentReleaseDirectory = new URL("data/source/rent-releases/", root);
 const snapshotDirectory = new URL("data/source/lvr_landcsv/", root);
 export const FIRST_SEASON = "110S1";
 export const saleLetters = [...new Set(regions.map((region) => region.file[0]))];
 const requiredFields = ["建案名稱", "鄉鎮市區", "單價元平方公尺", "編號"];
+const rentFields = ["租賃年月日", "鄉鎮市區", "出租型態", "租賃住宅服務", "總額元", "編號"];
 
 const exists = (url) => access(url).then(() => true, () => false);
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const hasFields = (bytes) => { const header = bytes.toString("utf8").split("\n", 1)[0]; return requiredFields.every((field) => header.includes(field)); };
+const hasFields = (bytes, fields = requiredFields) => { const header = bytes.toString("utf8").split("\n", 1)[0]; return fields.every((field) => header.includes(field)); };
 
 /** 從 ZIP 取出指定檔名的內容；只讀清單上的檔案，不會把壓縮檔裡的路徑寫到硬碟。 */
 export function readZipEntries(zip, wanted) {
@@ -75,18 +78,22 @@ async function downloadSeasons() {
   return { seasons, missing, fetched };
 }
 
+/** 過去各期的壓縮檔裡，預售成交（b）和租賃（c）一次取出，同一個檔案不用抓兩次。 */
 async function downloadReleases() {
   const releases = releasesIn((await fetchBytes(`${officialBase}/DownloadHistory_ajax_list`, { method: "POST" })).toString("utf8"));
   if (!releases.length) throw new Error("官方過去各期清單沒有回傳可用資料；少了它會漏掉最近幾個月的成交");
   for (const release of releases) {
-    const targets = saleLetters.map((letter) => [`${letter}_lvr_land_b.csv`, new URL(`${release}_${letter.toUpperCase()}_lvr_land_B.csv`, releaseDirectory)]);
+    const targets = saleLetters.flatMap((letter) => [
+      [`${letter}_lvr_land_b.csv`, new URL(`${release}_${letter.toUpperCase()}_lvr_land_B.csv`, releaseDirectory), requiredFields],
+      [`${letter}_lvr_land_c.csv`, new URL(`${release}_${letter.toUpperCase()}_lvr_land_C.csv`, rentReleaseDirectory), rentFields],
+    ]);
     if ((await Promise.all(targets.map(([, target]) => exists(target)))).every(Boolean)) continue;
     await pause(1000);
     const zip = await fetchBytes(`${officialBase}/DownloadHistory?${new URLSearchParams({ type: "history", fileName: release })}`, { signal: AbortSignal.timeout(180_000) });
     const entries = readZipEntries(zip, targets.map(([name]) => name));
-    for (const [name, target] of targets) {
+    for (const [name, target, fields] of targets) {
       const bytes = entries.get(name);
-      if (!bytes || !hasFields(bytes)) throw new Error(`${release} 期的 ${name} 缺少或欄位無效`);
+      if (!bytes || !hasFields(bytes, fields)) throw new Error(`${release} 期的 ${name} 缺少或欄位無效`);
       await writeFile(target, bytes);
     }
   }
@@ -95,7 +102,7 @@ async function downloadReleases() {
 
 /** 下載季度、過去各期與本期；回傳這次涵蓋的範圍與官方沒有提供的檔案。 */
 export async function downloadOfficialSales() {
-  for (const directory of [historyDirectory, releaseDirectory, currentDirectory]) await mkdir(directory, { recursive: true });
+  for (const directory of [historyDirectory, releaseDirectory, rentReleaseDirectory, currentDirectory]) await mkdir(directory, { recursive: true });
   const { seasons, missing, fetched } = await downloadSeasons();
   const releases = await downloadReleases();
   for (const letter of saleLetters) {
@@ -105,6 +112,36 @@ export async function downloadOfficialSales() {
   }
   console.log(`已下載 ${fetched} 個季度檔（${seasons[0]}–${seasons.at(-1)}）、過去 ${releases.length} 期（${releases[0]}–${releases.at(-1)}）與本期${missing.length ? `；官方未提供：${missing.join("、")}` : ""}`);
   return { seasons, releases, missing };
+}
+
+/** 租賃紀錄：最近幾季＋過去各期＋本期。最近兩季官方仍會補登，每次重抓。 */
+export async function downloadOfficialRents(seasonCount = 5) {
+  for (const directory of [rentHistoryDirectory, rentReleaseDirectory, releaseDirectory, currentDirectory]) await mkdir(directory, { recursive: true });
+  const published = seasonsIn((await fetchBytes(`${officialBase}/DownloadSeason_ajax_list`, { method: "POST" })).toString("utf8"));
+  if (!published.length) throw new Error("官方歷史季度清單沒有回傳可用資料");
+  const seasons = published.slice(-seasonCount);
+  const recent = new Set(seasons.slice(-2));
+  for (const season of seasons) for (const letter of saleLetters) {
+    const name = `${letter.toUpperCase()}_lvr_land_C.csv`;
+    const target = new URL(`${season}_${name}`, rentHistoryDirectory);
+    if (!recent.has(season) && await exists(target)) continue;
+    let bytes = null;
+    for (let attempt = 1; attempt <= 3 && !bytes; attempt += 1) {
+      await pause(attempt === 1 ? 300 : 3000 * attempt); // 對官方伺服器保持間隔
+      const body = await fetchBytes(`${officialBase}/DownloadSeason?${new URLSearchParams({ season, fileName: name })}`);
+      if (hasFields(body, rentFields)) bytes = body;
+    }
+    // 少一季會讓租金行情悄悄變舊，所以直接停下來，不像預售歷史檔可以略過
+    if (!bytes) throw new Error(`${season} ${letter} 租賃季度檔抓不到或欄位無效`);
+    await writeFile(target, bytes);
+  }
+  const releases = await downloadReleases();
+  for (const letter of saleLetters) {
+    const bytes = await fetchBytes(`${officialBase}/Download?fileName=${letter}_lvr_land_c.csv`);
+    if (!hasFields(bytes, rentFields)) throw new Error(`本期 ${letter} 租賃檔欄位無效`);
+    await writeFile(new URL(`${letter}_lvr_land_c.csv`, currentDirectory), bytes);
+  }
+  console.log(`已下載租賃紀錄 ${seasons[0]}–${seasons.at(-1)}、過去 ${releases.length} 期（${releases[0]}–${releases.at(-1)}）與本期`);
 }
 
 const listFiles = async (directory, pattern) => (await exists(directory)) ? (await readdir(directory)).filter((name) => pattern.test(name)).sort() : [];
@@ -126,4 +163,24 @@ export async function officialSaleRows(letter, { snapshot = false } = {}) {
     rows.push(...parseCsv(text, { singleLineFields: true }));
   }
   return { rows, files: files.length, seasons: [...new Set(seasons.map((name) => name.slice(0, 5)))], releases: releases.map((name) => name.slice(0, 8)) };
+}
+
+/** 某縣市的全部租賃列，由舊到新；同一個編號以最後一次為準。 */
+export async function officialRentRows(letter) {
+  const code = letter.toUpperCase();
+  const files = [
+    ...(await listFiles(rentHistoryDirectory, new RegExp(`^\\d{3}S[1-4]_${code}_lvr_land_C\\.csv$`, "u"))).map((name) => new URL(name, rentHistoryDirectory)),
+    ...(await listFiles(rentReleaseDirectory, new RegExp(`^\\d{8}_${code}_lvr_land_C\\.csv$`, "u"))).map((name) => new URL(name, rentReleaseDirectory)),
+    new URL(`${letter}_lvr_land_c.csv`, currentDirectory),
+  ];
+  const rows = new Map();
+  for (const file of files) {
+    const text = await readFile(file, "utf8");
+    const header = text.split("\n", 1)[0];
+    if (!rentFields.every((field) => header.includes(field))) throw new Error(`${file.pathname} 租賃欄位無效`);
+    if (text.trimEnd().split("\n").at(-1).split(",").length < header.split(",").length - 1) throw new Error(`${file.pathname} 最後一列欄位不足，可能為截斷下載`);
+    // 第二列是英文欄名，租賃年月日不是數字
+    for (const row of parseCsv(text, { singleLineFields: true })) if (/^\d{6,7}$/u.test(row.租賃年月日)) rows.set(row.編號, row);
+  }
+  return [...rows.values()];
 }
