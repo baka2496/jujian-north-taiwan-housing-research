@@ -11,6 +11,9 @@
         "F11"
       ],
       "photoBuilding": "F11",
+      "showroom": true,
+      "workProofArea": "新北市",
+      "incomeYear": "最近一年",
       "district": "板橋區",
       "name": "光環安居",
       "address": "光環路一段72號",
@@ -61,6 +64,9 @@
         "F12"
       ],
       "photoBuilding": "F12",
+      "showroom": true,
+      "workProofArea": "新北市",
+      "incomeYear": "最近一年",
       "district": "中和區",
       "name": "莒光安居",
       "address": "莒光路84巷31號",
@@ -113,6 +119,9 @@
         "F13"
       ],
       "photoBuilding": "F13",
+      "showroom": true,
+      "workProofArea": "新北市",
+      "incomeYear": "最近一年",
       "district": "泰山區",
       "name": "貴和安居A",
       "address": "明志路三段272號",
@@ -166,6 +175,9 @@
         "F07"
       ],
       "photoBuilding": "F05",
+      "showroom": false,
+      "workProofArea": "臺北市、新北市或桃園市",
+      "incomeYear": "114 年度",
       "district": "林口區",
       "name": "林口世大運選手村（三、四房）",
       "address": "文化一路一段、仁愛路二段一帶",

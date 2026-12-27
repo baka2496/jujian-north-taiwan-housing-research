@@ -5,10 +5,11 @@ import test from "node:test";
 import { checkEligibility, CITY_RULES, incomeBands, LIMITS, LIMITS_SOURCES } from "../app/rent-eligibility.ts";
 import { CITY_COLORS, commonCondition, homePlace, layoutsOf, openingPlace, placesFor, ROOM_CHOICES, roomText, shownRoom, usualRent } from "../app/rent-places.ts";
 import { areaKey, BUILDINGS, districtRents, FEW_RENTS, groupKey, LAYOUTS, MIN_RENTS, RENT_COLORS, rentAnswer, rentColor, rentGap, rentSteps, SAME_BUILDING_LIMIT, stepColor, summarizeRents, WHOLE_CITY } from "../app/rent-market.ts";
-import { buildingPage, currentOpenings, deadlineLabel, deadlineText, isStale, LISTING_STALE_DAYS, openingState, photoUrl } from "../app/rent-openings.ts";
+import { buildingPage, currentOpenings, deadlineLabel, deadlineText, HOUSING_CENTRE, isStale, LISTING_STALE_DAYS, openingState, photoUrl, spokenPhone, telLink } from "../app/rent-openings.ts";
 import { insideDistrict } from "../scripts/district-shapes.mjs";
 import { classifyRent, isCounted, rentRecords, rentRoad } from "../scripts/rent-records.mjs";
-import { openBuildings, taipeiHomes } from "../scripts/refresh-rent-listings.mjs";
+import { FEATURES } from "../scripts/home-features.mjs";
+import { homeDetail, openBuildings, taipeiHomes, withDetails } from "../scripts/refresh-rent-listings.mjs";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const json = async (path) => JSON.parse(await read(path));
@@ -229,7 +230,7 @@ test("the rent page states money, sources and limits, and keeps income on the de
   assert.doesNotMatch(page, /規則取自臺北市/);
   // 填完所得再用滾輪捲面板，瀏覽器會把數字改掉（60 變 59）；全站的數字欄位一起擋
   assert.match(await read("app/Home.tsx"), /event\.target\.type === "number"\) event\.target\.blur\(\); \};\s+document\.addEventListener\("wheel", keepNumber/);
-  for (const phrase of ["也以那一次的招租公告為準", "新北市政府有沒有另外加條件未確認", "截止日未確認", "可能已經租出，以官網為準", "最後以官方審查為準", "資料不足", "只供參考", "出處："]) assert.ok(page.includes(phrase), phrase);
+  for (const phrase of ["也以那一次的招租公告為準", "新北市政府有沒有另外加條件未確認", "截止日未確認", "可能已經租出，以{detail ? '業者說的' : '官網'}為準", "最後以官方審查為準", "資料不足", "只供參考", "出處："]) assert.ok(page.includes(phrase), phrase);
   assert.deepEqual([LAYOUTS.length, BUILDINGS.length], [7, 3]);
   const [update, css] = await Promise.all([read("scripts/update-all.mjs"), read("app/globals.css")]);
   for (const name of ["build-rent-market.mjs", "refresh-rent-listings.mjs", "\"rents.json\"", "\"rent-listings.json\""]) assert.ok(update.includes(name), name);
@@ -319,8 +320,8 @@ test("the rent page asks one thing at a time with big picture buttons", async ()
   // 主要按鈕要夠大、有圖、字要夠大
   const rule = (selector) => css.slice(css.indexOf(`\n${selector} {`), css.indexOf("}", css.indexOf(`\n${selector} {`)));
   const size = (selector, property) => Number(rule(selector).match(new RegExp(`[ ;{]${property}:(\\d+)px`))?.[1]);
-  for (const selector of [".rent-pick", ".rent-switch button", ".rent-actions a,.rent-actions button", ".rent-places button,.rent-big"]) assert.ok(size(selector, "min-height") >= 64, selector);
-  for (const selector of [".rent-pick b", ".rent-hero p", ".rent-switch button", ".rent-places span span", ".rent-actions a,.rent-actions button", ".rent-ranks button", ".rent-more"]) assert.ok(size(selector, "font-size") >= 16, selector);
+  for (const selector of [".rent-pick", ".rent-switch button", ".rent-actions > a,.rent-actions > button", ".rent-places button,.rent-big"]) assert.ok(size(selector, "min-height") >= 64, selector);
+  for (const selector of [".rent-pick b", ".rent-hero p", ".rent-switch button", ".rent-places span span", ".rent-actions > a,.rent-actions > button", ".rent-ranks button", ".rent-more"]) assert.ok(size(selector, "font-size") >= 16, selector);
   assert.equal(page.match(/className="rent-pick"/g).length, 3);
   for (const button of page.match(/<button type="button" className="rent-pick".*?<\/button>/g)) assert.match(button, /Picture |choice\.picture/);
   // 手機往回滑就是回上一步；所得不能放進網址或瀏覽紀錄
@@ -372,17 +373,63 @@ test("homes show their own photos with the source, and social housing links to i
   assert.match(page, /'房源和照片' : '房源'\}出處：/, "授權條件是要註明出處");
   // 官網斷線時要有替代內容；看照片不把我們的網址告訴別人
   assert.equal(photos.match(/<img /g).length, photos.match(/onError=/g).length);
-  assert.equal(photos.match(/<img /g).length, photos.match(/referrerPolicy="no-referrer"/g).length);
+  assert.equal(photos.match(/<(?:img|iframe) /g).length, photos.match(/referrerPolicy="no-referrer"/g).length);
   assert.match(photos, /照片現在讀不到，可以到官網看。/);
   // 放大要停在按下去的那一張：視窗得在捲動以前打開
-  assert.match(photos, /useLayoutEffect\(\(\) => \{ if \(zoomed\) dialog\.current\?\.showModal\(\)/);
+  assert.match(photos, /useLayoutEffect\(\(\) => \{ if \(!dialog\.current\?\.open\) dialog\.current\?\.showModal\(\)/);
   // 左右翻的按鈕夠大
   assert.ok(Number(css.match(/\.rent-photos-turn,\.rent-zoom-close \{[^}]*width:(\d+)px/)[1]) >= 48);
   // 住都中心沒有開放轉載，只能連過去；每一處都要直接連到有房間照片的那一頁
-  assert.match(page, /href=\{buildingPage\(opening\.photoBuilding\)\}[^>]*>到官網看房間照片</);
+  assert.match(page, /<OfficialPhotos url=\{buildingPage\(opening\.photoBuilding\)\}/);
   assert.equal(buildingPage("F11"), "https://www.socialhousing.tw/portal/BuildDetail?BuildingType=Normal&BuildingNo=F11");
   for (const opening of openings) assert.ok(opening.buildings.includes(opening.photoBuilding), opening.name);
   assert.doesNotMatch(photos + page, /socialhousing\.tw\/portal\/(?:Room|Building)\//i);
+});
+
+// 2026-12 使用者：「沒辦法自我自己的網站就處理完嗎，一定要跳到別的網站嗎」
+test("each home page gives the agency's phone, floor and equipment", async () => {
+  const cell = (name, on) => `<div class="col text-center align-middle house-info-icon${on ? "" : "-disabled"}"><div class="rounded-pill"><svg><path d="M1"/></svg></div><div class="text-center fw-bold text-nowrap${name === "車位" ? " house" : ""}">${name}</div></div>`;
+  const fact = (name, value) => `<div class="col-6 text-body-secondary">${name}</div>\n<div class="col-6">${value}</div>`;
+  const html = (on, phone = "02-23685670") => `<div class="mb-2 fs-4">&#x5D14;媽媽</div> <div class="mb-2 text-body-secondary"> 物件編號： A1H00500179 </div><div><svg></svg><div class="ms-2 fs-5">${phone}</div></div>${fact("臥室數", "1間")}${fact("廳數", "0間")}${fact("衛浴數", "1間")}${fact("樓層數", "3樓")}${fact("總樓層數", "7樓")}${fact("屋齡", "58年")}${fact("面積", "8.98坪")}${FEATURES.map((name) => cell(name, on.includes(name))).join("")}`;
+  assert.deepEqual(homeDetail(html(["無障礙", "冰箱"])), { agency: "崔媽媽", phone: "02-23685670", caseNo: "A1H00500179", bedrooms: 1, halls: 0, baths: 1, floor: 3, floors: 7, age: 58, area: 8.98, features: ["無障礙", "冰箱"] }, "車位沒有標，不能把隔壁的無障礙也算成沒有");
+  assert.throws(() => homeDetail(html([], "請洽業者")), /格式變了/);
+  assert.throws(() => homeDetail(html([]).replace("警衛", "保全")), /格式變了/);
+
+  const warn = console.warn; console.warn = () => {};
+  try {
+    const read = async (url) => { if (url === "ok") return html(["冷氣"]); throw new Error("斷線"); };
+    const [ok, kept, lost, other] = await withDetails([{ id: 1, url: "ok", area: 8.98 }, { id: 2, url: "x", area: 1 }, { id: 3, url: "x", area: 1 }, { id: 4, url: "ok", area: 20 }], [{ id: 2, detail: { phone: "02-11112222" } }], read);
+    assert.deepEqual([ok.detail.features, kept.detail.phone, lost.detail, other.detail], [["冷氣"], "02-11112222", null, null], "讀不到就沿用上次；沒有上次、或坪數對不上，就留空");
+  } finally { console.warn = warn; }
+
+  const homes = listings.homes.items;
+  assert.ok(homes.filter((home) => home.detail).length >= homes.length / 2, "大部分房子都該有電話；沒有的話是官網格式變了");
+  assert.deepEqual([spokenPhone("02-23685670"), spokenPhone("03-3324700#1125"), telLink("02-23685670"), telLink("03-3324700#1125")], ["02-2368-5670", "03-332-4700 轉 1125", "tel:+886223685670", "tel:+88633324700,1125"]);
+  // 知道是 3 房，就不會也出現在「4 房以上」
+  const three = homes.find((home) => home.layout === "三房型以上" && home.detail?.bedrooms === 3);
+  assert.deepEqual([homePlace(three).rooms[0].layouts, homePlace({ ...three, detail: null }).rooms[0].layouts], [[5], [5, 6]]);
+});
+
+test("everything except the final application happens without leaving the site", async () => {
+  const [page, photos, css] = await Promise.all(["app/RentWorkspace.tsx", "app/RentPhotos.tsx", "app/rent.css"].map(read));
+  const part = (name) => page.replaceAll("\r\n", "\n").split(name)[1].split("\n}\n")[0];
+  const detail = part("function PlaceDetail("), actions = detail.slice(detail.indexOf('<div className="rent-actions">'), detail.indexOf("</div>", detail.indexOf('<div className="rent-actions">')));
+  assert.deepEqual(actions.match(/<Out[^>]*>/g), ["<Out href={home.url}>"], "房子細節的大按鈕只有讀不到電話時才去官網");
+  assert.match(actions, /home && !detail && <Out/);
+  assert.match(actions, /onClick=\{onApply\}>怎麼申請？</);
+  const guide = part("function ApplyGuide(").replace(/<details[\s\S]*?<\/details>/g, "");
+  assert.deepEqual(guide.match(/<Out[^>]*>/g), ["<Out href={opening.applyUrl}>"], "申請準備頁只有最後送出才去官網");
+  assert.match(guide, /只有這一步要去官網/);
+  assert.match(guide, /telLink\(HOUSING_CENTRE\.phone\)/);
+  assert.match(HOUSING_CENTRE.phone, /^02-8979-1799$/);
+  // 官網沒標不等於沒有
+  assert.match(page, /沒寫到的，打電話時問一下/);
+  // 站內看官網照片：沒有複製照片，打不開時還有路可走，也不讓人在嵌入的畫面裡填資料送出
+  assert.match(photos, /<iframe [^>]*sandbox="allow-scripts allow-same-origin"/);
+  assert.match(photos, /看不到就按這裡/);
+  assert.match(photos, /showroom \? '這是示範屋，租的時候沒有家具'/);
+  // 蓋滿畫面的那一層放在按鈕區裡，按鈕區的樣式不能影響到它
+  assert.doesNotMatch(css, /\.rent-actions (?:a|button|\.)/);
 });
 
 test("the lowest rent always says who it is for", async () => {

@@ -16,14 +16,28 @@ export type Opening = {
   source: { title: string; url: string }; applyUrl: string; checkedAt: string;
   /** 官網哪一棟的介紹頁有房間照片；住都中心沒有開放轉載，所以只連過去 */
   photoBuilding: string;
+  /** 官網照片右下角的小字寫「實品屋示意圖（出租不含家具）」；字太小看不到，畫面要另外寫清楚 */
+  showroom: boolean;
+  /** 公告第 9 點：在哪些縣市上班上學、但戶籍不在那裡的人要多附證明 */
+  workProofArea: string;
+  /** 公告第 9 點：所得清單要哪一年 */
+  incomeYear: string;
 };
+/** 四份公告第 6 點都一樣：只收線上申請，問問題打這支電話 */
+export const HOUSING_CENTRE = { phone: '02-8979-1799', hours: '上班日 8:30–12:00、13:30–18:00' };
+export const telLink = (phone: string) => { const [number, extension] = phone.split('#'); return `tel:+886${number.replace(/\D/g, '').slice(1)}${extension ? `,${extension}` : ''}`; };
+/** 02-23685670 太長不好念，分成 02-2368-5670 */
+export const spokenPhone = (phone: string) => phone.replace(/^(0\d{1,3})-(\d{3,4})(\d{4})(?=#|$)/, '$1-$2-$3').replace('#', ' 轉 ');
 export const buildingPage = (no: string) => `https://www.socialhousing.tw/portal/BuildDetail?BuildingType=Normal&BuildingNo=${no}`;
 export type OpenBuilding = { no: string; city: string; district: string; name: string; rooms: { name: string; units: number | null }[] };
 export type RentHome = { id: number; city: string; district: string; road: string | null; layout: string; building: string; area: number | null; rent: number; postedAt: string; url: string;
   /** 概略位置（取到小數第三位，約 100 公尺內）；官網座標不在該行政區內時是 null，只列在清單 */
   latitude: number | null; longitude: number | null;
   /** 官網照片的編號；沿用舊資料時可能沒有 */
-  photos?: string[] };
+  photos?: string[];
+  /** 官網每一戶頁面上的內容；讀不到時是 null，畫面改放官網連結 */
+  detail?: HomeDetail | null };
+export type HomeDetail = { agency: string; phone: string; caseNo: string | null; bedrooms: number; halls: number | null; baths: number | null; floor: number | null; floors: number | null; age: number | null; features: string[] };
 /** 臺北市官網已經縮好的照片：480 給縮圖，960 給大圖 */
 export const photoUrl = (id: string, width: 480 | 960) => `https://leasing-and-management.udd.gov.taipei/housephotos/${id}_${width}.webp`;
 export type Listing<T> = { fetchedAt: string; source: { name: string; url: string; license: string }; items: T[] };

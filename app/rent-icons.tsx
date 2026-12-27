@@ -53,6 +53,7 @@ export const CoinPicture = () => <Picture box="0 0 40 40"><circle cx="20" cy="20
 const Line = ({ d }: { d: string }) => <svg className="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
 export const BackArrow = () => <Line d="M20 12H4m7-7-7 7 7 7" />;
 export const NextArrow = () => <Line d="m9 5 7 7-7 7" />;
+export const PhoneMark = () => <Line d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3Z" />;
 export const PrevArrow = () => <Line d="m15 5-7 7 7 7" />;
 export const CloseMark = () => <Line d="M6 6l12 12M18 6 6 18" />;
 export const DownArrow = () => <Line d="m5 9 7 7 7-7" />;

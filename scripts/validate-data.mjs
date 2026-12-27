@@ -1,6 +1,7 @@
 import { regionFor } from "./regions.mjs";
 import { houseMethodNames } from "./locate-by-houses.mjs";
 import { insideDistrict } from "./district-shapes.mjs";
+import { FEATURES } from "./home-features.mjs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -160,6 +161,8 @@ for (const [key, list] of rentRows) {
 }
 fail(rentListings.homes.items.every((home) => home.rent > 0 && /^https:\/\/leasing-and-management\.udd\.gov\.taipei\/house\/\d+$/u.test(home.url)), "臺北市包租代管房源缺少租金或官方連結");
 fail(rentListings.homes.items.every((home) => (home.photos ?? []).every((id) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(id))), "包租代管房源的照片編號無效");
+fail(rentListings.homes.items.every(({ detail }) => !detail || (detail.agency && /^0\d{1,3}-\d{5,8}(#\d+)?$/u.test(detail.phone) && detail.bedrooms > 0 && detail.features.every((name) => FEATURES.includes(name)))), "包租代管房源的電話、房間數或設備無效");
+fail(openings.every((opening) => opening.workProofArea && opening.incomeYear && typeof opening.showroom === "boolean"), "社宅招租缺少公告第 9 點的文件說明（workProofArea、incomeYear），或沒寫照片是不是示範屋（showroom）");
 // 住都中心只寫「版權所有」，沒有開放轉載，照片只能連過去看
 fail(!/photo|\.jpe?g|\.png/iu.test(JSON.stringify(rentListings.buildings)), "社會住宅清單帶了照片；住都中心沒有開放轉載");
 fail(openings.every((opening) => opening.buildings.includes(opening.photoBuilding)), "社宅招租缺少有房間照片的那一棟（photoBuilding）");

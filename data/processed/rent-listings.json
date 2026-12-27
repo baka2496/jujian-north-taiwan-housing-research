@@ -28,7 +28,25 @@
      "03f7b53a-61a6-442f-9e45-03ffbf0cc362"
     ],
     "latitude": 25.032,
-    "longitude": 121.504
+    "longitude": 121.504,
+    "detail": {
+     "agency": "崔媽媽蝸牛租屋有限公司",
+     "phone": "02-23685670",
+     "caseNo": "蝸牛租屋A1H00400514",
+     "bedrooms": 3,
+     "halls": 2,
+     "baths": 1,
+     "floor": 5,
+     "floors": 5,
+     "age": 46.1,
+     "features": [
+      "陽台",
+      "可開伙",
+      "冷氣",
+      "沙發",
+      "熱水器"
+     ]
+    }
    },
    {
     "id": 470,
@@ -53,7 +71,29 @@
      "223226fd-56e2-4f27-9172-b6436e656ff0"
     ],
     "latitude": 25.022,
-    "longitude": 121.569
+    "longitude": 121.569,
+    "detail": {
+     "agency": "崔媽媽蝸牛租屋有限公司",
+     "phone": "02-23685670",
+     "caseNo": "蝸牛租屋A1H00500269",
+     "bedrooms": 3,
+     "halls": 1,
+     "baths": 2,
+     "floor": 7,
+     "floors": 7,
+     "age": 35.4,
+     "features": [
+      "陽台",
+      "可開伙",
+      "無障礙",
+      "冷氣",
+      "洗衣機",
+      "床墊",
+      "熱水器",
+      "衣櫃",
+      "瓦斯"
+     ]
+    }
    },
    {
     "id": 466,
@@ -78,7 +118,25 @@
      "9e250ce4-c2ac-4096-a292-c10b3f985da2"
     ],
     "latitude": 25.054,
-    "longitude": 121.559
+    "longitude": 121.559,
+    "detail": {
+     "agency": "崔媽媽蝸牛租屋有限公司",
+     "phone": "02-23685670",
+     "caseNo": "蝸牛租屋A1H00500268",
+     "bedrooms": 3,
+     "halls": 2,
+     "baths": 2,
+     "floor": 4,
+     "floors": 4,
+     "age": 51.5,
+     "features": [
+      "陽台",
+      "可開伙",
+      "冷氣",
+      "熱水器",
+      "瓦斯"
+     ]
+    }
    },
    {
     "id": 453,
@@ -104,7 +162,26 @@
      "7af03950-0b51-41ce-8422-b830eebc44c0"
     ],
     "latitude": null,
-    "longitude": null
+    "longitude": null,
+    "detail": {
+     "agency": "崔媽媽蝸牛租屋有限公司",
+     "phone": "02-23685670",
+     "caseNo": "蝸牛租屋A1H00500261",
+     "bedrooms": 2,
+     "halls": 2,
+     "baths": 1,
+     "floor": 4,
+     "floors": 13,
+     "age": 27.6,
+     "features": [
+      "陽台",
+      "可開伙",
+      "警衛",
+      "冷氣",
+      "熱水器",
+      "瓦斯"
+     ]
+    }
    },
    {
     "id": 452,
@@ -123,7 +200,28 @@
      "13001da5-657f-4e26-bda0-397287efe09a"
     ],
     "latitude": 25.067,
-    "longitude": 121.524
+    "longitude": 121.524,
+    "detail": {
+     "agency": "崔媽媽蝸牛租屋有限公司",
+     "phone": "02-23685670",
+     "caseNo": "蝸牛租屋A1H00500260",
+     "bedrooms": 1,
+     "halls": 0,
+     "baths": 1,
+     "floor": 9,
+     "floors": 10,
+     "age": 44.6,
+     "features": [
+      "陽台",
+      "警衛",
+      "冷氣",
+      "沙發",
+      "洗衣機",
+      "床墊",
+      "熱水器",
+      "衣櫃"
+     ]
+    }
    },
    {
     "id": 451,
@@ -146,7 +244,21 @@
      "722bd92e-6328-47c1-aa72-19202db1fe60"
     ],
     "latitude": 25.019,
-    "longitude": 121.553
+    "longitude": 121.553,
+    "detail": {
+     "agency": "崔媽媽蝸牛租屋有限公司",
+     "phone": "02-23685670",
+     "caseNo": "蝸牛租屋A1H00500259",
+     "bedrooms": 3,
+     "halls": 2,
+     "baths": 1,
+     "floor": 4,
+     "floors": 4,
+     "age": 49.7,
+     "features": [
+      "陽台"
+     ]
+    }
    },
    {
     "id": 450,
@@ -168,7 +280,27 @@
      "4ed0dfa8-c9d1-4639-a258-ada30dcec917"
     ],
     "latitude": 25.048,
-    "longitude": 121.528
+    "longitude": 121.528,
+    "detail": {
+     "agency": "崔媽媽蝸牛租屋有限公司",
+     "phone": "02-23685670",
+     "caseNo": "蝸牛租屋A1H00500258",
+     "bedrooms": 2,
+     "halls": 1,
+     "baths": 2,
+     "floor": 6,
+     "floors": 7,
+     "age": 45.9,
+     "features": [
+      "可開伙",
+      "警衛",
+      "無障礙",
+      "冷氣",
+      "沙發",
+      "熱水器",
+      "瓦斯"
+     ]
+    }
    },
    {
     "id": 438,
@@ -187,7 +319,24 @@
      "3c9f1c75-cf33-4077-8860-f9e149b70bb6"
     ],
     "latitude": 25.033,
-    "longitude": 121.546
+    "longitude": 121.546,
+    "detail": {
+     "agency": "崔媽媽蝸牛租屋有限公司",
+     "phone": "02-23685670",
+     "caseNo": "蝸牛租屋A1H00500254",
+     "bedrooms": 1,
+     "halls": 0,
+     "baths": 1,
+     "floor": 6,
+     "floors": 6,
+     "age": 55.8,
+     "features": [
+      "可開伙",
+      "冷氣",
+      "冰箱",
+      "瓦斯"
+     ]
+    }
    },
    {
     "id": 432,
@@ -206,7 +355,24 @@
      "09a6bf4d-ba3d-4512-a872-2a2dd2e9e572"
     ],
     "latitude": 25.029,
-    "longitude": 121.507
+    "longitude": 121.507,
+    "detail": {
+     "agency": "崔媽媽蝸牛租屋有限公司",
+     "phone": "02-23685670",
+     "caseNo": "蝸牛租屋A1H00500253",
+     "bedrooms": 1,
+     "halls": 0,
+     "baths": 1,
+     "floor": 3,
+     "floors": 5,
+     "age": 59.5,
+     "features": [
+      "陽台",
+      "可開伙",
+      "冷氣",
+      "熱水器"
+     ]
+    }
    },
    {
     "id": 424,
@@ -229,7 +395,30 @@
      "4feadb7d-8ea1-4f4f-8f38-41dfe0bc0893"
     ],
     "latitude": 25.057,
-    "longitude": 121.534
+    "longitude": 121.534,
+    "detail": {
+     "agency": "崔媽媽蝸牛租屋有限公司",
+     "phone": "02-23685670",
+     "caseNo": "蝸牛租屋A1H00500246",
+     "bedrooms": 2,
+     "halls": 1,
+     "baths": 1,
+     "floor": 4,
+     "floors": 4,
+     "age": 62.3,
+     "features": [
+      "陽台",
+      "可開伙",
+      "冷氣",
+      "沙發",
+      "洗衣機",
+      "床墊",
+      "熱水器",
+      "衣櫃",
+      "冰箱",
+      "瓦斯"
+     ]
+    }
    },
    {
     "id": 309,
@@ -252,7 +441,25 @@
      "26f6dd38-96bc-414a-a16b-4f8a98072c7f"
     ],
     "latitude": 25.088,
-    "longitude": 121.559
+    "longitude": 121.559,
+    "detail": {
+     "agency": "崔媽媽蝸牛租屋有限公司",
+     "phone": "02-23685670",
+     "caseNo": "蝸牛租屋A1H00500182",
+     "bedrooms": 2,
+     "halls": 2,
+     "baths": 1,
+     "floor": 6,
+     "floors": 7,
+     "age": 32.8,
+     "features": [
+      "陽台",
+      "可開伙",
+      "警衛",
+      "冷氣",
+      "瓦斯"
+     ]
+    }
    },
    {
     "id": 302,
@@ -270,7 +477,28 @@
      "242f7438-8a20-4637-8360-af7c38da2a56"
     ],
     "latitude": 25.042,
-    "longitude": 121.552
+    "longitude": 121.552,
+    "detail": {
+     "agency": "崔媽媽蝸牛租屋有限公司",
+     "phone": "02-23685670",
+     "caseNo": "蝸牛租屋A1H00500179",
+     "bedrooms": 1,
+     "halls": 0,
+     "baths": 1,
+     "floor": 3,
+     "floors": 7,
+     "age": 58,
+     "features": [
+      "警衛",
+      "無障礙",
+      "沙發",
+      "洗衣機",
+      "床墊",
+      "熱水器",
+      "衣櫃",
+      "冰箱"
+     ]
+    }
    }
   ]
  },

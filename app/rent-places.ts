@@ -40,9 +40,14 @@ export const openingPlace = (opening: Opening): Place => ({
   id: opening.id, city: opening.city, district: opening.district, title: opening.name, latitude: opening.latitude, longitude: opening.longitude,
   rooms: opening.rooms.map((room) => ({ layouts: layoutsOf(room.name), rent: lowestRent(room), highest: room.rent.level3[1], certificate: room.rent.level1[0] })), building: 0, opening,
 });
+/** 官網清單只寫「三房型以上」，每一戶的頁面才寫清楚幾間；知道幾間就不要同時放進 3 房和 4 房以上 */
+export function homeLayouts(home: RentHome): number[] {
+  const layouts = layoutsOf(home.layout), exact = home.detail ? Math.min(home.detail.bedrooms + 2, 6) : 0;
+  return layouts.length > 1 && layouts.includes(exact) ? [exact] : layouts;
+}
 export const homePlace = (home: RentHome): Place => ({
   id: `home-${home.id}`, city: home.city, district: home.district, title: home.road ?? home.district, latitude: home.latitude, longitude: home.longitude,
-  rooms: [{ layouts: layoutsOf(home.layout), rent: home.rent }], building: BUILDINGS.indexOf(home.building as (typeof BUILDINGS)[number]), home,
+  rooms: [{ layouts: homeLayouts(home), rent: home.rent }], building: BUILDINGS.indexOf(home.building as (typeof BUILDINGS)[number]), home,
 });
 
 export const roomText = ({ layouts }: PlaceRoom) => layouts.length ? `${roomName(layouts[0])}${layouts.length > 1 && layouts[0] > 1 ? '以上' : ''}` : '房型未確認';
