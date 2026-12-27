@@ -34,13 +34,18 @@ function roughLocation(row) {
     : { latitude: null, longitude: null };
 }
 
-/** 只留招租中（houseStatus 0）的房子。照片不在臺北市開放授權範圍內，所以不收；門牌只留到路段。 */
+/**
+ * 只留招租中（houseStatus 0）的房子；門牌只留到路段。
+ * 照片：臺北市「政府網站資料開放宣告」涵蓋網站上所有資料與素材，只排除「特別聲明須另取得同意」的；
+ * 2026-12-27 看過租屋網各頁，沒有對照片另外聲明。只存編號，畫面直接讀官網縮好的尺寸並註明出處。
+ */
+const photoIds = (names) => (names ?? []).map((name) => /^([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.jpe?g$/i.exec(name)?.[1]).filter(Boolean);
 export function taipeiHomes(rows) {
   if (!Array.isArray(rows) || !rows.length || !rows.every((row) => Number.isInteger(row.houseStatus) && row.id && row.districtName)) throw new Error("臺北市包租代管的資料格式變了");
   return rows.filter((row) => row.houseStatus === 0 && !row.dateOfDeleted).map((row) => ({
     id: row.id, city: "臺北市", district: row.districtName, road: rentRoad(row.address, row.districtName),
     layout: row.houseStyle, building: row.houseType, area: Number(row.numberOfPlain) || null, rent: Number(row.rent),
-    postedAt: String(row.dateOfCreated).slice(0, 10), url: `${taipei}/house/${row.id}`, ...roughLocation(row),
+    postedAt: String(row.dateOfCreated).slice(0, 10), url: `${taipei}/house/${row.id}`, photos: photoIds(row.photos), ...roughLocation(row),
   })).sort((a, b) => b.postedAt.localeCompare(a.postedAt) || b.id - a.id);
 }
 

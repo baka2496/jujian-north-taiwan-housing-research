@@ -14,11 +14,18 @@ export type Opening = {
   /** 排候補：有人退租才通知，不是現在就有空屋 */
   waitlist: boolean; units: number | null; level2Below: number; rooms: OpeningRoom[]; notes: string[];
   source: { title: string; url: string }; applyUrl: string; checkedAt: string;
+  /** 官網哪一棟的介紹頁有房間照片；住都中心沒有開放轉載，所以只連過去 */
+  photoBuilding: string;
 };
+export const buildingPage = (no: string) => `https://www.socialhousing.tw/portal/BuildDetail?BuildingType=Normal&BuildingNo=${no}`;
 export type OpenBuilding = { no: string; city: string; district: string; name: string; rooms: { name: string; units: number | null }[] };
 export type RentHome = { id: number; city: string; district: string; road: string | null; layout: string; building: string; area: number | null; rent: number; postedAt: string; url: string;
   /** 概略位置（取到小數第三位，約 100 公尺內）；官網座標不在該行政區內時是 null，只列在清單 */
-  latitude: number | null; longitude: number | null };
+  latitude: number | null; longitude: number | null;
+  /** 官網照片的編號；沿用舊資料時可能沒有 */
+  photos?: string[] };
+/** 臺北市官網已經縮好的照片：480 給縮圖，960 給大圖 */
+export const photoUrl = (id: string, width: 480 | 960) => `https://leasing-and-management.udd.gov.taipei/housephotos/${id}_${width}.webp`;
 export type Listing<T> = { fetchedAt: string; source: { name: string; url: string; license: string }; items: T[] };
 
 const DAY = 86_400_000;

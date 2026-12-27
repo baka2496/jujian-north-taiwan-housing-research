@@ -56,6 +56,7 @@
 .rent-places em { font-size:16px; font-style:normal; }
 .rent-places span span { display:block; font-size:16px; }
 .rent-places span .rent-badge { display:inline-block; margin-top:6px; padding:2px 12px; font-size:15px; }
+.rent-thumb { display:grid; flex:0 0 auto; place-items:center; width:80px; height:80px; border-radius:12px; background:#e2e8f0; object-fit:cover; }
 .rent-places small { display:block; color:var(--ui-sub); font-size:14px; }
 .rent-places .ui-icon,.rent-big .ui-icon { flex:0 0 auto; width:22px; height:22px; color:var(--ui-sub); }
 .rent-badge { flex:0 0 auto; padding:4px 12px; border-radius:999px; background:#eef0f3; color:#334155; font-size:15px; font-weight:800; white-space:nowrap; }
@@ -87,6 +88,27 @@
 .rent-actions { display:grid; gap:10px; margin-top:16px !important; }
 .rent-actions a,.rent-actions button { display:flex; align-items:center; justify-content:center; min-height:64px; padding:0 14px; border:2px solid var(--ui-border); border-radius:20px; background:#fff; color:var(--ui-text); font:inherit; font-size:18px; font-weight:800; text-align:center; text-decoration:none; cursor:pointer; }
 .rent-actions a,.rent-actions .main { border-color:#047857; background:#047857; color:#fff; }
+.rent-actions a.plain { border-color:var(--ui-border); background:#fff; color:var(--ui-text); }
+
+/* 房間照片：一次一張，左右翻；按照片放大 */
+.rent-photos { position:relative; overflow:hidden; margin-bottom:12px; border-radius:20px; background:#e2e8f0; }
+.rent-photos-strip { display:flex; height:230px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none; }
+.rent-photos-strip > * { flex:0 0 100%; min-width:0; height:100%; padding:0; border:0; background:none; scroll-snap-align:start; scroll-snap-stop:always; }
+.rent-photos-strip > button { cursor:zoom-in; }
+.rent-photos-strip > button:focus-visible { outline:4px solid #047857; outline-offset:-4px; }
+.rent-photos-strip img { display:block; width:100%; height:100%; object-fit:cover; }
+.rent-photos-turn,.rent-zoom-close { position:absolute; display:grid; place-items:center; width:48px; height:48px; padding:0; border:0; border-radius:999px; background:#fff; color:var(--ui-text); box-shadow:0 2px 8px rgba(15,23,42,.35); cursor:pointer; }
+.rent-photos-turn { top:calc(50% - 24px); }
+.rent-photos-turn.prev { left:10px; }
+.rent-photos-turn.next { right:10px; }
+.rent-photos-turn .ui-icon,.rent-zoom-close .ui-icon { width:24px; height:24px; }
+.rent-photos-count { position:absolute; right:12px; bottom:10px; padding:2px 12px; border-radius:999px; background:#fff; color:var(--ui-text); font-size:15px; font-weight:700; }
+.rent-body .rent-photos-none { margin:0 0 12px; }
+.rent-zoom { width:100vw; max-width:none; height:100dvh; max-height:none; padding:0; border:0; background:#e2e8f0; }
+.rent-zoom .rent-photos { height:100%; margin:0; border-radius:0; }
+.rent-zoom .rent-photos-strip { height:100%; }
+.rent-zoom .rent-photos-strip img { object-fit:contain; }
+.rent-zoom-close { top:12px; right:12px; width:56px; height:56px; }
 
 .rent-details { margin-top:14px; border-top:1px solid var(--ui-border); }
 .rent-details summary { padding:14px 0; font-size:16px; font-weight:700; cursor:pointer; }
@@ -159,6 +181,8 @@
   .rent-quiz .rent-pick .rent-icon { height:28px; }
 }
 @media (max-width:350px) { .rent-pick b { font-size:16px; } .rent-quiz .rent-picks-many b { font-size:14px; white-space:nowrap; } .rent-pick small { font-size:12px; } .rent-ranks button { grid-template-columns:56px minmax(0,1fr) 102px; gap:8px; padding:0 4px; font-size:15px; } }
+@media (max-width:760px) { .rent-photos-strip { height:190px; } }
+@media (max-height:500px) { .rent-photos-strip { height:130px; } }
 /* 手機第一步只要選縣市，不需要放大縮小；按鈕會蓋住縣市名稱 */
 @media (max-width:760px) { .rent-map[data-scene="cities"] .leaflet-control-zoom,.rent-map[data-scene="cities"] .map-zoom-control { display:none; } }
 /* 手機橫放：高度很小，面板放左邊、整片一起捲 */

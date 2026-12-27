@@ -5,7 +5,7 @@ import test from "node:test";
 import { checkEligibility, CITY_RULES, incomeBands, LIMITS, LIMITS_SOURCES } from "../app/rent-eligibility.ts";
 import { CITY_COLORS, commonCondition, homePlace, layoutsOf, openingPlace, placesFor, ROOM_CHOICES, roomText, shownRoom, usualRent } from "../app/rent-places.ts";
 import { areaKey, BUILDINGS, districtRents, FEW_RENTS, groupKey, LAYOUTS, MIN_RENTS, RENT_COLORS, rentAnswer, rentColor, rentGap, rentSteps, SAME_BUILDING_LIMIT, stepColor, summarizeRents, WHOLE_CITY } from "../app/rent-market.ts";
-import { currentOpenings, deadlineLabel, deadlineText, isStale, LISTING_STALE_DAYS, openingState } from "../app/rent-openings.ts";
+import { buildingPage, currentOpenings, deadlineLabel, deadlineText, isStale, LISTING_STALE_DAYS, openingState, photoUrl } from "../app/rent-openings.ts";
 import { insideDistrict } from "../scripts/district-shapes.mjs";
 import { classifyRent, isCounted, rentRecords, rentRoad } from "../scripts/rent-records.mjs";
 import { openBuildings, taipeiHomes } from "../scripts/refresh-rent-listings.mjs";
@@ -172,14 +172,16 @@ test("every opening on the site was read from its official notice", () => {
   }
 });
 
-test("Taipei listings keep only homes still on offer, without photos or full addresses", () => {
-  const row = { id: 1, houseStatus: 0, districtName: "萬華區", lat: 25.03153, lng: 121.503815, address: "莒光路112巷2號5樓", houseStyle: "三房型以上", houseType: "公寓", numberOfPlain: 31.35, rent: 22000, dateOfCreated: "2026-12-23T11:47:40", dateOfDeleted: null, photos: ["a.jpg"] };
+test("Taipei listings keep only homes still on offer, without full addresses", () => {
+  const row = { id: 1, houseStatus: 0, districtName: "萬華區", lat: 25.03153, lng: 121.503815, address: "莒光路112巷2號5樓", houseStyle: "三房型以上", houseType: "公寓", numberOfPlain: 31.35, rent: 22000, dateOfCreated: "2026-12-23T11:47:40", dateOfDeleted: null, photos: ["524a52bd-74d3-45db-9f16-4821d164b07b.jpg", "ae3047f5-0181-45f7-a285-7bf9d05417c4.JPG", "../a.jpg"] };
   const homes = taipeiHomes([row, { ...row, id: 2, houseStatus: 3 }, { ...row, id: 3, dateOfDeleted: "2026-12-24" }]);
   assert.deepEqual(homes.map((home) => home.id), [1]);
   assert.equal(homes[0].road, "莒光路");
   assert.deepEqual([homes[0].latitude, homes[0].longitude], [25.032, 121.504]);
   for (const wrong of [{ districtName: "文山區" }, { lat: null }, { lat: 0, lng: 0 }]) assert.deepEqual([taipeiHomes([{ ...row, ...wrong }])[0].latitude, taipeiHomes([{ ...row, ...wrong }])[0].longitude], [null, null], JSON.stringify(wrong));
-  assert.doesNotMatch(JSON.stringify(homes), /jpg|photo|巷|號/);
+  assert.doesNotMatch(JSON.stringify(homes), /巷|號/);
+  assert.deepEqual(homes[0].photos, ["524a52bd-74d3-45db-9f16-4821d164b07b", "ae3047f5-0181-45f7-a285-7bf9d05417c4"], "只收官網的照片編號");
+  assert.deepEqual(taipeiHomes([{ ...row, photos: null }])[0].photos, []);
   assert.throws(() => taipeiHomes([{ id: 1 }]), /格式變了/);
   assert.throws(() => openBuildings({ Data: [] }), /格式變了/);
   const building = { NO_BUILD: "F11", NM_BUILD: "光環安居", CD_STATUS: "RENT", NM_CITY: "台北市", NM_TOWN: "板橋區", HFORM: [] };
@@ -355,6 +357,32 @@ test("houses match the room type, sort by deadline then rent, and compare within
   const usual = usualRent(rents, large, 5);
   if (usual) assert.deepEqual(usual, rents.summary.臺北市.萬華區["5|1|0"].market);
   assert.equal(usualRent({ summary: { 臺北市: { 萬華區: { "5|1|0": { market: [1, 1, 1, FEW_RENTS - 1] } }, [WHOLE_CITY]: { "5|1|0": { market: [1, 1, 1, 900] } } } } }, large, 5), null, "這一區筆數不夠就不比，不能拿整個縣市來比");
+});
+
+// 2026-12 使用者：「為甚麼看不到房間的照片」
+test("homes show their own photos with the source, and social housing links to its photo page", async () => {
+  const [page, photos, css] = await Promise.all(["app/RentWorkspace.tsx", "app/RentPhotos.tsx", "app/rent.css"].map(read));
+  const homes = listings.homes.items;
+  assert.ok(homes.filter((home) => home.photos?.length).length >= homes.length / 2, "大部分房子都該有照片；沒有的話是官網格式變了");
+  const all = homes.flatMap((home) => home.photos ?? []);
+  assert.equal(new Set(all).size, all.length, "同一張照片不能出現在兩個房子");
+  assert.equal(photoUrl(all[0], 480), `https://leasing-and-management.udd.gov.taipei/housephotos/${all[0]}_480.webp`);
+  assert.match(page, /<PhotoThumb id=\{item\.home\.photos\[0\]\}/, "清單要有縮圖");
+  assert.ok(page.indexOf("<RentPhotos") > 0 && page.indexOf("<RentPhotos") < page.indexOf('<div className="rent-hero">', page.indexOf("function PlaceDetail(")), "照片放在細節最上面");
+  assert.match(page, /'房源和照片' : '房源'\}出處：/, "授權條件是要註明出處");
+  // 官網斷線時要有替代內容；看照片不把我們的網址告訴別人
+  assert.equal(photos.match(/<img /g).length, photos.match(/onError=/g).length);
+  assert.equal(photos.match(/<img /g).length, photos.match(/referrerPolicy="no-referrer"/g).length);
+  assert.match(photos, /照片現在讀不到，可以到官網看。/);
+  // 放大要停在按下去的那一張：視窗得在捲動以前打開
+  assert.match(photos, /useLayoutEffect\(\(\) => \{ if \(zoomed\) dialog\.current\?\.showModal\(\)/);
+  // 左右翻的按鈕夠大
+  assert.ok(Number(css.match(/\.rent-photos-turn,\.rent-zoom-close \{[^}]*width:(\d+)px/)[1]) >= 48);
+  // 住都中心沒有開放轉載，只能連過去；每一處都要直接連到有房間照片的那一頁
+  assert.match(page, /href=\{buildingPage\(opening\.photoBuilding\)\}[^>]*>到官網看房間照片</);
+  assert.equal(buildingPage("F11"), "https://www.socialhousing.tw/portal/BuildDetail?BuildingType=Normal&BuildingNo=F11");
+  for (const opening of openings) assert.ok(opening.buildings.includes(opening.photoBuilding), opening.name);
+  assert.doesNotMatch(photos + page, /socialhousing\.tw\/portal\/(?:Room|Building)\//i);
 });
 
 test("the lowest rent always says who it is for", async () => {
