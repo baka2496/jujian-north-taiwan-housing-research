@@ -60,3 +60,18 @@ export function fitCamera(points: LatLng[], size: Size, padding: [x: number, y: 
   const x = (left + right) / 2, y = (top + bottom) / 2;
   return { center: fromWorldPixel(x, y, 0), zoom };
 }
+
+/** 縮放不變，只移動「剛好夠」的距離讓這些點都在畫面內；margin 是標籤本身要佔的空間。放不下時對準它們的中間。 */
+export function centerToShow(points: LatLng[], center: LatLng, zoom: number, size: Size, margin: { x: number; top: number; bottom: number }): LatLng {
+  if (!points.length) return center;
+  const shift = (values: number[], start: number, end: number) => {
+    const low = Math.min(...values), high = Math.max(...values);
+    if (high - low > end - start) return (low + high - start - end) / 2;
+    return low < start ? low - start : high > end ? high - end : 0;
+  };
+  const placed = points.map((point) => containerPoint(point, center, zoom, size));
+  const dx = shift(placed.map((p) => p.x), margin.x, size.width - margin.x), dy = shift(placed.map((p) => p.y), margin.top, size.height - margin.bottom);
+  if (!dx && !dy) return center;
+  const origin = worldPixel(center[0], center[1], zoom);
+  return fromWorldPixel(origin.x + dx, origin.y + dy, zoom);
+}

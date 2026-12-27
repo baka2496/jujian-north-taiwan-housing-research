@@ -1,6 +1,6 @@
 import { floorNumber } from "./sale-records.mjs";
 import { rocToIso } from "./data-utils.mjs";
-import { LAYOUTS, BUILDINGS } from "../app/rent-market.ts";
+import { LAYOUTS, BUILDINGS, groupKey, SAME_BUILDING_LIMIT } from "../app/rent-market.ts";
 
 // 把官方租賃列分成「一般租屋」和「社宅代管」，只留新簽的住宅租約。
 // 2026-12：近一年的住宅租約有七成是社會住宅、三成是續租，不分開的話租金會被拉低；
@@ -40,6 +40,21 @@ export function rentRoad(address, district) {
   return text.match(/^(?:[^\d]{1,5}[里村])?(?:\d+鄰)?([^\d]{1,8}?(?:大道|路|街)(?:[一二三四五六七八九十\d]+段)?)/u)?.[1] ?? null;
 }
 
+/** 同一棟的識別：門牌到「號」為止，只在計算時使用，不會寫進網站資料 */
+const doorOf = (address) => String(address ?? "").normalize("NFKC").replaceAll("臺", "台").replace(/\s+/gu, "").match(/^.*?號/u)?.[0] ?? null;
+
+/** 同一棟、同樣條件的租約只算最近幾筆（SAME_BUILDING_LIMIT）；其餘的留在逐筆紀錄裡，加上記號、不計入行情。 */
+function limitSameBuilding(items) {
+  const buildings = Map.groupBy(items.filter((item) => item.door), ({ door, record: [, layout, building, parking] }) => `${door}|${groupKey(layout, building, parking)}`);
+  for (const list of buildings.values()) {
+    list.sort((a, b) => b.record[0].localeCompare(a.record[0]) || a.record[4] - b.record[4] || JSON.stringify(a.record).localeCompare(JSON.stringify(b.record)));
+    for (const { record } of list.slice(SAME_BUILDING_LIMIT)) record[8] += NOT_COUNTED;
+  }
+  return items.map(({ district, record }) => ({ district, record }));
+}
+const NOT_COUNTED = 4;
+export const isCounted = (record) => record[8] < NOT_COUNTED;
+
 export function rentRecord(row) {
   const layout = LAYOUTS.indexOf(layoutOf(row));
   const building = BUILDINGS.indexOf(buildingOf(row.建物型態));
@@ -75,7 +90,7 @@ export function rentRecords(rows, { from, to }) {
     const key = [row.土地位置建物門牌, row.租賃年月日, row.總額元, row.建物總面積平方公尺].join("|");
     if (!shared && seen.has(key)) { skip("同一份租約重複登錄"); continue; }
     seen.add(key);
-    (kind === "market" ? market : social).push({ district: row.鄉鎮市區, record });
+    (kind === "market" ? market : social).push({ district: row.鄉鎮市區, record, door: doorOf(row.土地位置建物門牌) });
   }
-  return { market, social, excluded };
+  return { market: limitSameBuilding(market), social: limitSameBuilding(social), excluded };
 }

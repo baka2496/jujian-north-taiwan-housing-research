@@ -1,5 +1,5 @@
 import { medianValue } from "./catalogue.ts";
-import { blockRings, insideRings, poleOfInaccessibility, type MapBlocksFile, type XY } from "./map-blocks.ts";
+import { blockRings, insideRings, poleOfInaccessibility, type BlockShape, type MapBlocksFile, type XY } from "./map-blocks.ts";
 import { worldPixel, type LatLng, type Size } from "./map-geo.ts";
 
 // 2026-12 使用者：「還是有點亂，幫我畫成區塊，一個區塊一個房價，這樣比較直觀」
@@ -33,9 +33,21 @@ export type MapAreaInfo = {
 };
 export type MapAreas = Record<AreaLevel, MapAreaInfo[]> & { keyOf(level: AreaLevel, project: Pick<AreaProject, "city" | "district" | "block">): string | null };
 
+/** 把區塊檔的形狀換成地圖用的邊界、標籤位置和可放標籤的半徑 */
+export function areaGeometry(file: MapBlocksFile) {
+  const ringsOf = blockRings(file);
+  const toWorld = ([latitude, longitude]: LatLng): XY => { const point = worldPixel(latitude, longitude, 0); return [point.x, point.y]; };
+  return (shape: BlockShape): Pick<MapAreaInfo, "rings" | "world" | "anchor" | "radius"> => {
+    const rings = ringsOf(shape).map((ring) => ring.map(([x, y]): LatLng => [y / file.scale, x / file.scale]));
+    const anchor: LatLng = [shape.label[1] / file.scale, shape.label[0] / file.scale];
+    const [x, y] = toWorld(anchor), [, edge] = toWorld([anchor[0] + shape.radius / file.scale, anchor[1]]);
+    return { rings, world: rings.map((ring) => ring.map(toWorld)), anchor: [x, y], radius: y - edge };
+  };
+}
+
 /** 房價一律用全部建案計算，不受篩選影響：篩「50 萬以下」時，區塊行情不會跟著變便宜 */
 export function buildAreas(file: MapBlocksFile, projects: AreaProject[]): MapAreas {
-  const ringsOf = blockRings(file);
+  const geometryOf = areaGeometry(file);
   const blocksIn = Map.groupBy(file.block.map((block, index) => ({ index, key: `${block.city}::${block.district}` })), (block) => block.key);
   const keyOf: MapAreas["keyOf"] = (level, project) => {
     if (level === "city") return project.city;
@@ -58,14 +70,10 @@ export function buildAreas(file: MapBlocksFile, projects: AreaProject[]): MapAre
       const whole = level === "block" && blocksIn.get(`${city}::${district}`)!.length === 1;
       const name = level === "city" ? city : level === "district" || whole ? district! : shape.name!;
       const full = district && district !== city ? `${city}${district}` : city;
-      const rings = ringsOf(shape).map((ring) => ring.map(([x, y]): LatLng => [y / file.scale, x / file.scale]));
-      const toWorld = ([latitude, longitude]: LatLng): XY => { const point = worldPixel(latitude, longitude, 0); return [point.x, point.y]; };
-      const anchor: LatLng = [shape.label[1] / file.scale, shape.label[0] / file.scale];
-      const [x, y] = toWorld(anchor), [, edge] = toWorld([anchor[0] + shape.radius / file.scale, anchor[1]]);
       const values = prices.get(key) ?? [];
       return {
         key, level, city, district, name, title: level === "block" && !whole ? `${full}・${name}${shape.villageCount! > 1 ? `等 ${shape.villageCount} 個里` : ""}` : full,
-        rings, world: rings.map((ring) => ring.map(toWorld)), anchor: [x, y], radius: y - edge, median: medianValue(values), count: values.length,
+        ...geometryOf(shape), median: medianValue(values), count: values.length,
       };
     });
   };

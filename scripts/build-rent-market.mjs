@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { downloadOfficialRents, officialRentRows } from "./official-sales.mjs";
 import { groupKey, summarizeRents, WHOLE_CITY } from "../app/rent-market.ts";
-import { rentRecords } from "./rent-records.mjs";
+import { isCounted, rentRecords } from "./rent-records.mjs";
 import { regions } from "./regions.mjs";
 import { todayTaipei } from "./data-utils.mjs";
 
@@ -26,7 +26,7 @@ for (const [city, letter] of cities) {
   for (const kind of ["market", "social"]) for (const { district, record } of result[kind]) {
     count[kind] += 1;
     const [, layout, building, parking, rent] = record;
-    for (const scope of [district, WHOLE_CITY]) (((groups[scope] ??= {})[groupKey(layout, building, parking)] ??= {})[kind] ??= []).push(rent);
+    if (isCounted(record)) for (const scope of [district, WHOLE_CITY]) (((groups[scope] ??= {})[groupKey(layout, building, parking)] ??= {})[kind] ??= []).push(rent);
     if (kind === "market") (records[`${city}::${district}`] ??= []).push(record);
   }
   summary[city] = Object.fromEntries(Object.entries(groups).sort(([a], [b]) => a.localeCompare(b, "zh-Hant")).map(([district, keys]) => [district,

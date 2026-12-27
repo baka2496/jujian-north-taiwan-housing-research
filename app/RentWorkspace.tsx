@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { loadRentRecords, loadRentals, type Rentals } from './site-data';
-import { BUILDINGS, FEW_RENTS, firstView, groupKey, LAYOUTS, MIN_RENTS, money, rentAnswer, rentGap, WHOLE_CITY, type RentAnswer, type RentRecord } from './rent-market';
+import { loadMapBlocks, loadRentRecords, loadRentals, type Rentals } from './site-data';
+import { areaGeometry } from './map-areas';
+import RentMap, { type RentFocus, type RentShapes } from './RentMap';
+import { areaKey, BUILDINGS, districtRents, FEW_RENTS, firstView, groupKey, LAYOUTS, MIN_RENTS, money, rentAnswer, rentGap, rentSteps, SAME_BUILDING_LIMIT, stepColor, WHOLE_CITY, type RentAnswer, type RentGroup, type RentRecord } from './rent-market';
 import { currentOpenings, daysSince, deadlineLabel, deadlineText, isStale, openingState, type OpenBuilding, type Opening, type RentHome, type RentRange } from './rent-openings';
-import { checkEligibility, LIMITS, LIMITS_SOURCES, LIMITS_YEAR, type Answers, type Verdict, type YesNo } from './rent-eligibility';
+import { checkEligibility, CITY_RULES, LIMITS, LIMITS_SOURCES, LIMITS_YEAR, type Answers, type Verdict, type YesNo } from './rent-eligibility';
 import './rent.css';
 
 const cities = ['臺北市', '新北市', '桃園市', '新竹市', '新竹縣'];
@@ -22,12 +24,14 @@ const cityLinks: Record<string, Link[]> = {
   新北市: [{ name: '新北市住宅及都市更新中心', note: '新北市自己的社會住宅招租公告', url: 'https://www.nthurc.org.tw/' }],
   桃園市: [
     { name: '桃園市包租代管服務網', note: '線上看房源；沒有開放轉載，所以這裡只放連結', url: 'https://housing.tycg.gov.tw/TYRentAgent/Default' },
+    { name: '桃園市包租代管業者', note: '桃園市政府第 4 期、第 5 期的業者電話；也可以打 (03) 332-4700 轉 1125、1126', url: 'https://ohd.tycg.gov.tw/cp.aspx?n=8624' },
     { name: '桃園市社會住宅招租', note: '桃園市自己的社會住宅', url: 'https://housing.tycg.gov.tw/HouseRent/Portal/Default' },
   ],
-  新竹市: [], 新竹縣: [],
+  新竹市: [{ name: '新竹市社會住宅與包租代管', note: '沒有查到公開的房源網站，要直接打給業者或都市發展處 (03) 528-5160 問', url: 'https://pip.moi.gov.tw/Publicize/Info/B5020' }],
+  新竹縣: [{ name: '新竹縣社會住宅與包租代管', note: '沒有查到公開的房源網站，要直接打給業者或產業發展處 (03) 551-8101 轉 6180 問', url: 'https://pip.moi.gov.tw/Publicize/Info/B5020' }],
 };
 const commonLinks: Link[] = [
-  { name: '包租代管業者名單', note: '沒有房源網站的縣市，直接打給業者問', url: 'https://www.hurc.org.tw/hurc/list?uid=296&pid=257' },
+  { name: '住都中心第 5 期包租代管業者', note: '五個縣市的業者電話和地址；新竹市、新竹縣的第 5 期由住都中心辦理', url: 'https://www.hurc.org.tw/hurc/docDetail?uid=296&pid=257&doc_id=1779' },
   { name: '全國社會住宅查詢', note: '已完工和興建中的社會住宅', url: 'https://socialhousing.nlma.gov.tw/CPA_SocialHousing_Portal/FindHouse.aspx' },
 ];
 
@@ -35,7 +39,7 @@ export default function RentWorkspace() {
   const [data, setData] = useState<Rentals | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [city, setCity] = useState('新北市');
+  const [startCity, setStartCity] = useState('新北市');
   useEffect(() => {
     let cancelled = false;
     loadRentals().then((loaded) => { if (!cancelled) { setData(loaded); setFailed(false); } }, () => { if (!cancelled) setFailed(true); });
@@ -43,38 +47,63 @@ export default function RentWorkspace() {
   }, [attempt]);
   return (
     <section className="rent-workspace" aria-label="租房">
-      <header className="rent-intro">
-        <h1>租房</h1>
-        <p>先看現在能申請的，再看租金行情，最後粗估自己符不符合資格。</p>
-        <div className="rent-segment" role="group" aria-label="想租在哪裡">
-          {cities.map((name) => <button type="button" key={name} aria-pressed={city === name} onClick={() => setCity(name)}>{name}</button>)}
-        </div>
-      </header>
-      {data ? <RentContent data={data} city={city} onCity={setCity} />
-        : failed ? <p className="rent-empty" role="alert">租房資料沒有載入成功。<button type="button" onClick={() => { setFailed(false); setAttempt((value) => value + 1); }}>再試一次</button></p>
-        : <p className="rent-empty" role="status">租房資料載入中…</p>}
+      {data ? <RentPage data={data} startCity={startCity} />
+        : <><Intro city={startCity} onCity={setStartCity} />{failed ? <p className="rent-empty" role="alert">租房資料沒有載入成功。<button type="button" onClick={() => { setFailed(false); setAttempt((value) => value + 1); }}>再試一次</button></p>
+          : <p className="rent-empty" role="status">租房資料載入中…</p>}</>}
     </section>
   );
 }
 
-function RentContent({ data, city, onCity }: { data: Rentals; city: string; onCity: (city: string) => void }) {
+function Intro({ city, onCity, children }: { city: string; onCity: (city: string) => void; children?: ReactNode }) {
+  return (
+    <header className="rent-intro">
+      <h1>租房</h1>
+      <p>先在地圖上看哪一區的租金合適，再看現在能申請的，最後粗估自己符不符合資格。</p>
+      <div className="rent-segment" role="group" aria-label="想租在哪裡">
+        {cities.map((name) => <button type="button" key={name} aria-pressed={city === name} onClick={() => onCity(name)}>{name}</button>)}
+      </div>
+      {children}
+    </header>
+  );
+}
+
+/** 不用網址跳頁：分頁名稱就在網址的 # 後面，改了會切到別的分頁 */
+const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+
+function RentPage({ data, startCity }: { data: Rentals; startCity: string }) {
   const [now] = useState(() => new Date());
-  const { listed, unconfirmed, ended } = useMemo(() => currentOpenings(data.openings, data.buildings, city, now), [data, city, now]);
-  const elsewhere = cities.filter((name) => name !== city).map((name) => ({ name, count: currentOpenings(data.openings, data.buildings, name, now).listed.length })).filter(({ count }) => count);
+  const [layout, setLayout] = useState(4);
+  const [building, setBuilding] = useState(0);
+  const [where, setWhere] = useState(() => ({ city: startCity, ...firstView(data.market, startCity, 4, 0) }));
+  const [focus, setFocus] = useState<RentFocus>(() => ({ city: startCity }));
+  const { city } = where;
+  const chooseCity = (name: string) => {
+    setWhere({ city: name, ...firstView(data.market, name, layout, building, where.parking) });
+    setFocus({ city: name });
+  };
+  const byCity = useMemo(() => new Map(cities.map((name) => [name, currentOpenings(data.openings, data.buildings, name, now)])), [data, now]);
+  const { listed, unconfirmed, ended } = byCity.get(city)!;
+  const allListed = useMemo(() => [...byCity.values()].flatMap((openings) => openings.listed), [byCity]);
+  const elsewhere = cities.filter((name) => name !== city).map((name) => ({ name, count: byCity.get(name)!.listed.length })).filter(({ count }) => count);
   const level2Below = listed[0]?.level2Below ?? null;
+  const taking = listed.filter((opening) => openingState(opening, now) === 'open');
   return (
     <>
+      <Intro city={city} onCity={chooseCity}>
+        {taking.length > 0 && <p className="rent-deadline"><b>{city}現在有 {taking.length} 處社會住宅可以申請</b>，最快的 {deadlineLabel(taking[0].closesAt)} 截止。<button type="button" className="rent-link" onClick={() => scrollToId('rent-now')}>看可以申請的</button></p>}
+      </Intro>
+      <Market data={data} city={city} district={where.district} parking={where.parking} layout={layout} building={building} focus={focus} openings={allListed} now={now}
+        onPlace={(name, district) => setWhere((current) => ({ ...current, city: name, district }))} onParking={(parking) => setWhere((current) => ({ ...current, parking }))} onLayout={setLayout} onBuilding={setBuilding} />
       <section className="rent-section" aria-labelledby="rent-now">
         <h2 id="rent-now">現在可以申請的</h2>
         {listed.map((opening) => <OpeningCard key={opening.id} opening={opening} now={now} />)}
         {unconfirmed.length > 0 && <p className="rent-note">官網標示招租中，但<b>截止日未確認</b>：{names(unconfirmed)}。<Out href={data.buildings.source.url}>到官網看公告</Out></p>}
         {ended.length > 0 && <p className="rent-note">{names(ended)}的公告已經截止，但官網還標示招租中，能不能申請<Out href={data.buildings.source.url}>請看官網</Out>。</p>}
-        {!listed.length && !unconfirmed.length && !ended.length && <p className="rent-note">住都中心目前沒有在{city}招租的社會住宅（{slash(data.buildings.fetchedAt)} 查詢）。{elsewhere.map(({ name, count }) => <button type="button" className="rent-link" key={name} onClick={() => onCity(name)}>{name}有 {count} 處，去看看</button>)}</p>}
+        {!listed.length && !unconfirmed.length && !ended.length && <p className="rent-note">住都中心目前沒有在{city}招租的社會住宅（{slash(data.buildings.fetchedAt)} 查詢）。{elsewhere.map(({ name, count }) => <button type="button" className="rent-link" key={name} onClick={() => chooseCity(name)}>{name}有 {count} 處，去看看</button>)}</p>}
         {city === '臺北市' && <Homes homes={data.homes.items} fetchedAt={data.homes.fetchedAt} source={data.homes.source} stale={isStale(data.homes, now)} age={daysSince(data.homes.fetchedAt, now)} />}
         <h3>其他官方管道</h3>
         <ul className="rent-links">{[...cityLinks[city], ...commonLinks].map((link) => <li key={link.url}><Out href={link.url}>{link.name}</Out><span>{link.note}</span></li>)}</ul>
       </section>
-      <Market key={city} data={data} city={city} />
       <Eligibility city={city} level2Below={level2Below} thisYear={now.getFullYear()} />
     </>
   );
@@ -85,7 +114,7 @@ function OpeningCard({ opening, now }: { opening: Opening; now: Date }) {
   const deadline = deadlineText(opening.closesAt, now);
   const people = opening.rooms.map((room) => `${room.name} ${room.minPeople} 人以上`).join('、');
   return (
-    <article className="rent-card">
+    <article className="rent-card" id={`rent-${opening.id}`}>
       <header>
         <div><small>{opening.district}・{opening.address}</small><h3>{opening.name}</h3></div>
         <span className={`rent-badge ${!before && deadline.soon ? 'soon' : ''}`}>{before ? `${slash(opening.opensAt.slice(0, 10))} 開放` : deadline.text}</span>
@@ -121,15 +150,33 @@ function Homes({ homes, fetchedAt, source, stale, age }: { homes: RentHome[]; fe
   );
 }
 
-function Market({ data, city }: { data: Rentals; city: string }) {
+const kinds: { kind: keyof RentGroup; name: string }[] = [{ kind: 'market', name: '一般租屋' }, { kind: 'social', name: '社會住宅代管' }];
+
+type MarketProps = {
+  data: Rentals; city: string; district: string; parking: number; layout: number; building: number; focus: RentFocus; openings: Opening[]; now: Date;
+  onPlace: (city: string, district: string) => void; onParking: (parking: number) => void; onLayout: (layout: number) => void; onBuilding: (building: number) => void;
+};
+function Market({ data, city, district, parking, layout, building, focus, openings, now, onPlace, onParking, onLayout, onBuilding }: MarketProps) {
   const { market } = data;
+  const [kind, setKind] = useState<keyof RentGroup>('market');
+  const [shapes, setShapes] = useState<RentShapes | null | undefined>(undefined);
+  useEffect(() => {
+    let cancelled = false;
+    loadMapBlocks().then((file) => {
+      const geometryOf = areaGeometry(file);
+      const districts = file.district.map((shape) => ({ key: areaKey(shape.city, shape.district!), city: shape.city, district: shape.district!, title: shape.district === shape.city ? shape.city : `${shape.city}${shape.district}`, ...geometryOf(shape) }));
+      if (!cancelled) setShapes({ districts, cities: file.city.map((shape) => ({ key: shape.city, rings: geometryOf(shape).rings })) });
+    }).catch(() => { if (!cancelled) setShapes(null); });
+    return () => { cancelled = true; };
+  }, []);
   const districts = Object.keys(market.summary[city]).filter((name) => name !== WHOLE_CITY && name !== city);
-  const [start] = useState(() => firstView(market, city, 4, 0));
-  const [district, setDistrict] = useState(start.district);
-  const [layout, setLayout] = useState(4);
-  const [building, setBuilding] = useState(0);
-  const [parking, setParking] = useState(start.parking);
   const key = groupKey(layout, building, parking);
+  const rents = useMemo(() => districtRents(market, key, kind), [market, key, kind]);
+  // 兩種租金用同一組分界：切換時顏色變淺就是比較便宜
+  const steps = useMemo(() => rentSteps(kinds.flatMap((item) => [...districtRents(market, key, item.kind).values()].map((summary) => summary[0]))), [market, key]);
+  // 目前只有臺北市的房源可以逐戶列出；看其他縣市時不放，才不會擋住租金
+  const homes = useMemo(() => city !== '臺北市' || isStale(data.homes, now) ? [] : data.homes.items, [data, city, now]);
+  const condition = `${LAYOUTS[layout]}・${BUILDINGS[building]}・${parking ? '含車位' : '不含車位'}`;
   const general = rentAnswer(market, city, district, key, 'market');
   const social = rentAnswer(market, city, district, key, 'social');
   const gap = rentGap(general, social);
@@ -145,20 +192,32 @@ function Market({ data, city }: { data: Rentals; city: string }) {
   const moved = district !== WHOLE_CITY && [general, social].some((answer) => answer?.scope === 'city');
   return (
     <section className="rent-section" aria-labelledby="rent-market">
-      <h2 id="rent-market">租金行情</h2>
-      <div className="rent-filters">
-        {districts.length > 0 && <label><span>行政區</span><select value={district} onChange={(event) => setDistrict(event.target.value)}><option value={WHOLE_CITY}>整個{city}</option>{districts.map((name) => <option key={name}>{name}</option>)}</select></label>}
-        <label><span>格局</span><select value={layout} onChange={(event) => setLayout(Number(event.target.value))}>{LAYOUTS.map((name, index) => <option key={name} value={index}>{name}</option>)}</select></label>
-        <label><span>房屋類型</span><select value={building} onChange={(event) => setBuilding(Number(event.target.value))}>{BUILDINGS.map((name, index) => <option key={name} value={index}>{name}</option>)}</select></label>
-        <label><span>車位</span><select value={parking} onChange={(event) => setParking(Number(event.target.value))}><option value={0}>不含車位</option><option value={1}>含車位</option></select></label>
+      <h2 id="rent-market">租金地圖</h2>
+      <div className="rent-segment rent-kinds" role="group" aria-label="地圖上看哪一種租金">
+        {kinds.map((item) => <button type="button" key={item.kind} aria-pressed={kind === item.kind} onClick={() => setKind(item.kind)}>{item.name}</button>)}
       </div>
+      <div className="rent-filters">
+        {districts.length > 0 && <label><span>行政區</span><select value={district} onChange={(event) => onPlace(city, event.target.value)}><option value={WHOLE_CITY}>整個{city}</option>{districts.map((name) => <option key={name}>{name}</option>)}</select></label>}
+        <label><span>格局</span><select value={layout} onChange={(event) => onLayout(Number(event.target.value))}>{LAYOUTS.map((name, index) => <option key={name} value={index}>{name}</option>)}</select></label>
+        <label><span>房屋類型</span><select value={building} onChange={(event) => onBuilding(Number(event.target.value))}>{BUILDINGS.map((name, index) => <option key={name} value={index}>{name}</option>)}</select></label>
+        <label><span>車位</span><select value={parking} onChange={(event) => onParking(Number(event.target.value))}><option value={0}>不含車位</option><option value={1}>含車位</option></select></label>
+      </div>
+      {shapes ? <RentMap shapes={shapes} focus={focus} selectedKey={areaKey(city, district)} rents={rents} steps={steps} condition={condition} openings={openings} homes={homes} now={now}
+        onDistrict={onPlace} onShowOpening={(opening) => { onPlace(opening.city, opening.district); requestAnimationFrame(() => scrollToId(`rent-${opening.id}`)); }} />
+        : <div className="rent-map rent-map-empty" role={shapes === null ? 'alert' : 'status'}>{shapes === null ? '地圖暫時無法載入，下面的行政區選單和清單一樣能用。' : '地圖載入中…'}</div>}
+      <div className="rent-legend">
+        {rents.size > 0 && <><p><b>每月租金中位數</b>（元），越深越貴</p>
+          <ol aria-label="顏色對照，越深越貴">{[0, ...steps].map((from, level) => <li key={from}><i style={{ background: stepColor(level, steps) }} />{!steps.length ? '全部' : level === 0 ? `＜${steps[0].toLocaleString('en-US')}` : `${from.toLocaleString('en-US')}＋`}</li>)}</ol></>}
+        <p>點一個行政區，下面就換成那一區的數字。<span className="rent-touch">用兩指移動和縮放地圖。</span>灰色是近一年不到 {MIN_RENTS} 筆，淡色是不到 {FEW_RENTS} 筆、只供參考。{homes.length > 0 && <>圓點是臺北市包租代管的房子，位置是概略的{homes.some((home) => home.latitude === null) && `；${homes.filter((home) => home.latitude === null).length} 戶位置未確認，只列在清單`}。</>}</p>
+      </div>
+      <h3 className="rent-place">{district === WHOLE_CITY ? `整個${city}` : district}<small>{condition}</small></h3>
       <div className="rent-figures">{box('一般租屋', general)}{box('社會住宅代管', social)}</div>
       <p className="rent-answer" role="status">{gap === null ? district === WHOLE_CITY ? '選一個行政區才比得準：這兩種房子集中在不同的區。' : `${district}有一邊的筆數不夠，沒辦法比。` : Math.abs(gap) < 500 ? '兩種租金差不多。' : gap > 0 ? <>在{district}，同樣條件的社會住宅代管每月<b>便宜約 {money(gap)}</b>。</> : <>在{district}，同樣條件的社會住宅代管每月貴約 {money(-gap)}。</>}{moved && `筆數不夠的那一邊，上面先列整個${city}的數字。`}</p>
       {ranked.length > 1 && <details className="rent-details"><summary>同樣條件，各區一般租屋比一比</summary>
         <table className="rent-table"><thead><tr><th scope="col">行政區</th><th scope="col">月租中位數</th><th scope="col">筆數</th></tr></thead><tbody>{ranked.map(({ name, summary }) => <tr key={name}><th scope="row">{name}</th><td>{money(summary![0])}</td><td>{summary![3]} 筆{summary![3] < FEW_RENTS && '（少）'}</td></tr>)}</tbody></table>
       </details>}
       <Records key={`${district}|${key}`} city={city} file={data.recordFiles[city]} district={district} match={key} />
-      <p className="rent-source">{slash(market.from)} 到 {slash(market.to)} 新簽的租約，不含續租和親友出租；坪數不含車位。房東自己出租通常不用申報，所以這裡多半是仲介或代管業者的案件。出處：<Out href={market.source.url}>{market.source.name}</Out></p>
+      <p className="rent-source">{slash(market.from)} 到 {slash(market.to)} 新簽的租約，不含續租和親友出租；坪數不含車位。同一棟大樓最多只算最近 {SAME_BUILDING_LIMIT} 筆，才不會被一棟的租金帶著走。房東自己出租通常不用申報，所以這裡多半是仲介或代管業者的案件。出處：<Out href={market.source.url}>{market.source.name}</Out></p>
     </section>
   );
 }
@@ -184,7 +243,7 @@ function Records({ city, file, district, match }: { city: string; file: string; 
         : !records ? <p className="rent-note" role="status">載入中…</p>
         : !rows.length ? <p className="rent-note">近一年沒有這種條件的一般租約。</p>
         : <><table className="rent-table"><thead><tr><th scope="col">簽約日</th><th scope="col">位置</th><th scope="col">月租</th></tr></thead><tbody>{rows.slice(0, limit).map(({ name, record: [date, , , , rent, area, floor, road, flags] }, index) => <tr key={index}>
-          <th scope="row">{slash(date)}</th><td>{name !== city && name}{road ?? ''}<small>{[floor && `${floor} 樓`, area ? `${area} 坪` : '坪數未確認', (flags & 1) > 0 && '附傢俱', (flags & 2) > 0 && '含管理費'].filter(Boolean).join('・')}</small></td><td>{money(rent)}</td>
+          <th scope="row">{slash(date)}</th><td>{name !== city && name}{road ?? ''}<small>{[floor && `${floor} 樓`, area ? `${area} 坪` : '坪數未確認', (flags & 1) > 0 && '附傢俱', (flags & 2) > 0 && '含管理費', (flags & 4) > 0 && '同一棟較早的約，沒有計入中位數'].filter(Boolean).join('・')}</small></td><td>{money(rent)}</td>
         </tr>)}</tbody></table>
         {rows.length > limit && <button type="button" className="rent-more" onClick={() => setLimit(limit + 20)}>再看 20 筆（共 {rows.length} 筆）</button>}</>}
     </details>
@@ -222,11 +281,12 @@ function Eligibility({ city, level2Below, thisYear }: { city: string; level2Belo
           </div>
           {result.monthly !== null && result.monthly <= limit.monthly && <p>平均每人每月 {money(result.monthly)}，{city}上限是 {money(limit.monthly)}。</p>}
           {result.reasons.map((reason) => <p key={reason}>{reason}</p>)}
+          {result.managed !== 'unlikely' && CITY_RULES[city] && <p><b>包租代管還要注意：</b>{CITY_RULES[city].text}</p>}
           {result.missing.length > 0 && result.social !== 'unlikely' && <p>還沒填：{result.missing.join('、')}。</p>}
           {result.level && <p>租金大約是第 {result.level} 級{result.level === 1 ? '，也就是上面最便宜的那一欄。' : result.level === 2 ? '，接近上面「一般家庭月租」比較低的那一頭。' : '，接近上面「一般家庭月租」比較高的那一頭。'}</p>}
         </> : <p>填完就會告訴你大致符不符合。</p>}
       </div>
-      <p className="rent-source">這是粗估，最後以官方審查為準。社會住宅還要在當地設籍、就學或就業，而且不能同時領其他住宅補貼；警察、消防等身分有例外。{city !== '臺北市' && '包租代管的規則取自臺北市的官方說明，其他縣市請向業者確認。'}{thisYear > LIMITS_YEAR && <b>這是 {LIMITS_YEAR} 年的標準，今年的可能已經調整。</b>}依據：{Object.values(LIMITS_SOURCES).map((source, index) => <span key={source.url}>{index > 0 && '、'}<Out href={source.url}>{source.name}</Out></span>)}</p>
+      <p className="rent-source">這是粗估，最後以官方審查為準。社會住宅還要在當地設籍、就學或就業，家人在哪些縣市不能有房子，也以那一次的招租公告為準。包租代管不用設籍在當地，用的是內政部的全國規則。兩種都不能同時領其他住宅補貼（包租代管可以請業者協助申請 300 億租金補貼）；警察、消防等身分有例外。{city === '新北市' && '新北市政府有沒有另外加條件未確認，請問業者。'}{thisYear > LIMITS_YEAR && <b>這是 {LIMITS_YEAR} 年的標準，今年的可能已經調整。</b>}依據：{[...Object.values(LIMITS_SOURCES), ...(CITY_RULES[city] ? [CITY_RULES[city].source] : [])].map((source, index) => <span key={source.url}>{index > 0 && '、'}<Out href={source.url}>{source.name}</Out></span>)}</p>
     </section>
   );
 }
