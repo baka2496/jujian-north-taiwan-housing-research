@@ -10,6 +10,7 @@
       "buildings": [
         "F11"
       ],
+      "photoBuilding": "F11",
       "district": "板橋區",
       "name": "光環安居",
       "address": "光環路一段72號",
@@ -59,6 +60,7 @@
       "buildings": [
         "F12"
       ],
+      "photoBuilding": "F12",
       "district": "中和區",
       "name": "莒光安居",
       "address": "莒光路84巷31號",
@@ -110,6 +112,7 @@
       "buildings": [
         "F13"
       ],
+      "photoBuilding": "F13",
       "district": "泰山區",
       "name": "貴和安居A",
       "address": "明志路三段272號",
@@ -162,6 +165,7 @@
         "F06",
         "F07"
       ],
+      "photoBuilding": "F05",
       "district": "林口區",
       "name": "林口世大運選手村（三、四房）",
       "address": "文化一路一段、仁愛路二段一帶",

@@ -159,7 +159,10 @@ for (const [key, list] of rentRows) {
   fail(list.every((record) => !record[7] || !/[巷弄號樓]/u.test(record[7])), `${key} 的租約位置寫得太細`);
 }
 fail(rentListings.homes.items.every((home) => home.rent > 0 && /^https:\/\/leasing-and-management\.udd\.gov\.taipei\/house\/\d+$/u.test(home.url)), "臺北市包租代管房源缺少租金或官方連結");
-fail(!/photo|\.jpe?g|\.png/iu.test(JSON.stringify(rentListings)), "包租代管房源帶了照片；照片不在開放授權範圍內");
+fail(rentListings.homes.items.every((home) => (home.photos ?? []).every((id) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(id))), "包租代管房源的照片編號無效");
+// 住都中心只寫「版權所有」，沒有開放轉載，照片只能連過去看
+fail(!/photo|\.jpe?g|\.png/iu.test(JSON.stringify(rentListings.buildings)), "社會住宅清單帶了照片；住都中心沒有開放轉載");
+fail(openings.every((opening) => opening.buildings.includes(opening.photoBuilding)), "社宅招租缺少有房間照片的那一棟（photoBuilding）");
 for (const home of rentListings.homes.items) {
   if (home.latitude === null) continue;
   fail(insideDistrict(home.city, home.district, home.latitude, home.longitude), `包租代管房源 ${home.id} 的位置不在${home.district}`);
