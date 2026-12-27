@@ -17,7 +17,9 @@
     "area": 31.35,
     "rent": 22000,
     "postedAt": "2026-12-23",
-    "url": "https://leasing-and-management.udd.gov.taipei/house/491"
+    "url": "https://leasing-and-management.udd.gov.taipei/house/491",
+    "latitude": 25.032,
+    "longitude": 121.504
    },
    {
     "id": 470,
@@ -29,7 +31,9 @@
     "area": 29.89,
     "rent": 32000,
     "postedAt": "2026-12-07",
-    "url": "https://leasing-and-management.udd.gov.taipei/house/470"
+    "url": "https://leasing-and-management.udd.gov.taipei/house/470",
+    "latitude": 25.022,
+    "longitude": 121.569
    },
    {
     "id": 466,
@@ -41,7 +45,9 @@
     "area": 33.11,
     "rent": 32000,
     "postedAt": "2026-12-03",
-    "url": "https://leasing-and-management.udd.gov.taipei/house/466"
+    "url": "https://leasing-and-management.udd.gov.taipei/house/466",
+    "latitude": 25.054,
+    "longitude": 121.559
    },
    {
     "id": 453,
@@ -53,7 +59,9 @@
     "area": 24.52,
     "rent": 32300,
     "postedAt": "2026-11-27",
-    "url": "https://leasing-and-management.udd.gov.taipei/house/453"
+    "url": "https://leasing-and-management.udd.gov.taipei/house/453",
+    "latitude": null,
+    "longitude": null
    },
    {
     "id": 452,
@@ -65,7 +73,9 @@
     "area": 10.06,
     "rent": 15000,
     "postedAt": "2026-11-27",
-    "url": "https://leasing-and-management.udd.gov.taipei/house/452"
+    "url": "https://leasing-and-management.udd.gov.taipei/house/452",
+    "latitude": 25.067,
+    "longitude": 121.524
    },
    {
     "id": 451,
@@ -77,7 +87,9 @@
     "area": 24.28,
     "rent": 32000,
     "postedAt": "2026-11-26",
-    "url": "https://leasing-and-management.udd.gov.taipei/house/451"
+    "url": "https://leasing-and-management.udd.gov.taipei/house/451",
+    "latitude": 25.019,
+    "longitude": 121.553
    },
    {
     "id": 450,
@@ -89,7 +101,9 @@
     "area": 21.86,
     "rent": 32500,
     "postedAt": "2026-11-26",
-    "url": "https://leasing-and-management.udd.gov.taipei/house/450"
+    "url": "https://leasing-and-management.udd.gov.taipei/house/450",
+    "latitude": 25.048,
+    "longitude": 121.528
    },
    {
     "id": 438,
@@ -101,7 +115,9 @@
     "area": 9.47,
     "rent": 14000,
     "postedAt": "2026-11-19",
-    "url": "https://leasing-and-management.udd.gov.taipei/house/438"
+    "url": "https://leasing-and-management.udd.gov.taipei/house/438",
+    "latitude": 25.033,
+    "longitude": 121.546
    },
    {
     "id": 432,
@@ -113,7 +129,9 @@
     "area": 7.75,
     "rent": 12000,
     "postedAt": "2026-11-17",
-    "url": "https://leasing-and-management.udd.gov.taipei/house/432"
+    "url": "https://leasing-and-management.udd.gov.taipei/house/432",
+    "latitude": 25.029,
+    "longitude": 121.507
    },
    {
     "id": 424,
@@ -125,7 +143,9 @@
     "area": 18.39,
     "rent": 26000,
     "postedAt": "2026-11-06",
-    "url": "https://leasing-and-management.udd.gov.taipei/house/424"
+    "url": "https://leasing-and-management.udd.gov.taipei/house/424",
+    "latitude": 25.057,
+    "longitude": 121.534
    },
    {
     "id": 309,
@@ -137,7 +157,9 @@
     "area": 39.87,
     "rent": 39000,
     "postedAt": "2026-08-27",
-    "url": "https://leasing-and-management.udd.gov.taipei/house/309"
+    "url": "https://leasing-and-management.udd.gov.taipei/house/309",
+    "latitude": 25.088,
+    "longitude": 121.559
    },
    {
     "id": 302,
@@ -149,7 +171,9 @@
     "area": 8.98,
     "rent": 18000,
     "postedAt": "2026-08-24",
-    "url": "https://leasing-and-management.udd.gov.taipei/house/302"
+    "url": "https://leasing-and-management.udd.gov.taipei/house/302",
+    "latitude": 25.042,
+    "longitude": 121.552
    }
   ]
  },

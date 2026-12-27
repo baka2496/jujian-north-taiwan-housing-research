@@ -8,13 +8,17 @@ export type OpeningRoom = {
 };
 export type Opening = {
   id: string; buildings: string[]; city: string; district: string; name: string; address: string;
+  /** 官方門牌檔的位置；公告只寫路口時是那個路口 */
+  latitude: number; longitude: number;
   opensAt: string; closesAt: string; drawDate: string | null; moveInFrom: string | null;
   /** 排候補：有人退租才通知，不是現在就有空屋 */
   waitlist: boolean; units: number | null; level2Below: number; rooms: OpeningRoom[]; notes: string[];
   source: { title: string; url: string }; applyUrl: string; checkedAt: string;
 };
 export type OpenBuilding = { no: string; city: string; district: string; name: string; rooms: { name: string; units: number | null }[] };
-export type RentHome = { id: number; city: string; district: string; road: string | null; layout: string; building: string; area: number | null; rent: number; postedAt: string; url: string };
+export type RentHome = { id: number; city: string; district: string; road: string | null; layout: string; building: string; area: number | null; rent: number; postedAt: string; url: string;
+  /** 概略位置（取到小數第三位，約 100 公尺內）；官網座標不在該行政區內時是 null，只列在清單 */
+  latitude: number | null; longitude: number | null };
 export type Listing<T> = { fetchedAt: string; source: { name: string; url: string; license: string }; items: T[] };
 
 const DAY = 86_400_000;

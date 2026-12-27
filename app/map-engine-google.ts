@@ -35,8 +35,8 @@ export async function createGoogleEngine(container: HTMLElement, options: MapEng
   const { maps } = window.google;
   const map = new maps.Map(container, {
     center: { lat: options.center[0], lng: options.center[1] }, zoom: options.zoom, minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM,
-    // greedy：滾輪直接縮放並以滑鼠位置為中心、手機單指就能移動，和原本的操作一樣
-    gestureHandling: "greedy", isFractionalZoomEnabled: false, keyboardShortcuts: true,
+    // greedy：滾輪直接縮放並以滑鼠位置為中心、手機單指就能移動，和原本的操作一樣；會捲動的頁面用 cooperative，單指和滾輪才捲得動頁面
+    gestureHandling: options.embedded ? "cooperative" : "greedy", isFractionalZoomEnabled: false, keyboardShortcuts: true,
     // 街景小人另外計費（Dynamic Street View），詳細頁已有街景，所以關掉
     disableDefaultUI: true, streetViewControl: false, clickableIcons: false,
     // 2026-12 使用者：「整個地圖還是有點亂」——主地圖不顯示餐廳、商店等圖示，讓區塊房價看得清楚；底圖顏色維持不變

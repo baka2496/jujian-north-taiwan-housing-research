@@ -37,7 +37,7 @@ test("the key reaches the page only when it is configured, otherwise OpenStreetM
 });
 
 test("every Google failure falls back to OpenStreetMap", async () => {
-  const google = await read("app/map-engine-google.ts"), map = await read("app/InteractiveMap.tsx"), mini = await read("app/ProjectMiniMap.tsx");
+  const google = await read("app/map-engine-google.ts"), map = await read("app/use-map-engine.ts"), mini = await read("app/ProjectMiniMap.tsx");
   assert.match(google, /window\.gm_authFailure = /);
   assert.match(google, /script\.onerror = /);
   assert.match(google, /LOAD_TIMEOUT_MS/);
@@ -53,7 +53,7 @@ test("Google usage stays inside what we agreed to pay for", async () => {
   const google = await read("app/map-engine-google.ts");
   assert.match(google, /streetViewControl: false/); // 街景另外計費
   assert.match(google, /disableDefaultUI: true/);
-  assert.match(await read("app/InteractiveMap.tsx"), /IntersectionObserver/); // 沒打開的地圖不載入
+  assert.match(await read("app/use-map-engine.ts"), /IntersectionObserver/); // 沒打開的地圖不載入
   assert.match(await read("app/ProjectMiniMap.tsx"), /IntersectionObserver/);
 });
 

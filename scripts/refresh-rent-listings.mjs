@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchBytes, todayTaipei } from "./data-utils.mjs";
 import { rentRoad } from "./rent-records.mjs";
+import { insideDistrict } from "./district-shapes.mjs";
 
 // 正在招租的官方房源：臺北市包租代管（逐戶）＋住都中心社會住宅（逐處）。
 // 兩個來源各自獨立：其中一個連不上就保留上次的內容和日期，不影響另一個，也不擋下整批更新。
@@ -22,13 +23,24 @@ async function readApi(url) {
   }
 }
 
+/**
+ * 地圖上的概略位置：取到小數第三位（約 100 公尺），不標出是哪一戶。
+ * 官網座標偶爾是錯的（2026-12：文山區興隆路的房子標在 1.8 公里外的大安區），不在該行政區內就不用。
+ */
+function roughLocation(row) {
+  const [latitude, longitude] = [row.lat, row.lng].map(Number);
+  return insideDistrict("臺北市", row.districtName, latitude, longitude)
+    ? { latitude: Number(latitude.toFixed(3)), longitude: Number(longitude.toFixed(3)) }
+    : { latitude: null, longitude: null };
+}
+
 /** 只留招租中（houseStatus 0）的房子。照片不在臺北市開放授權範圍內，所以不收；門牌只留到路段。 */
 export function taipeiHomes(rows) {
   if (!Array.isArray(rows) || !rows.length || !rows.every((row) => Number.isInteger(row.houseStatus) && row.id && row.districtName)) throw new Error("臺北市包租代管的資料格式變了");
   return rows.filter((row) => row.houseStatus === 0 && !row.dateOfDeleted).map((row) => ({
     id: row.id, city: "臺北市", district: row.districtName, road: rentRoad(row.address, row.districtName),
     layout: row.houseStyle, building: row.houseType, area: Number(row.numberOfPlain) || null, rent: Number(row.rent),
-    postedAt: String(row.dateOfCreated).slice(0, 10), url: `${taipei}/house/${row.id}`,
+    postedAt: String(row.dateOfCreated).slice(0, 10), url: `${taipei}/house/${row.id}`, ...roughLocation(row),
   })).sort((a, b) => b.postedAt.localeCompare(a.postedAt) || b.id - a.id);
 }
 

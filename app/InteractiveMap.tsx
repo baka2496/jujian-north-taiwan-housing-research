@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useGoogleMaps } from "./GoogleMapsProvider";
 import { LABEL_HEIGHT, labelSpot, levelAt, MIN_SAMPLE, placeAreaLabels, priceColor, type AreaLevel, type MapAreaInfo, type MapAreas, type MapLevel } from "./map-areas";
-import type { MapArea, MapEngine, MapPin } from "./map-engine";
+import type { MapArea, MapPin } from "./map-engine";
 import { fromWorldPixel, worldPixel } from "./map-geo";
 import { estimateLabelWidth, groupMapLabels } from "./map-layout";
+import { escapeHtml, occupiedBoxes, useMapEngine, type MapCamera } from "./use-map-engine";
 
 type MapProject = {
   id: string; name: string; region: string; city: string; district: string;
@@ -17,7 +17,7 @@ type MapProject = {
 };
 type AmenityCategory = "convenience" | "pxmart" | "costco" | "station" | "school" | "medical" | "market" | "park" | "pharmacy" | "parking";
 type AmenityPoi = { id: string; name: string; category: AmenityCategory; latitude: number; longitude: number };
-export type MapCamera = { center: [number, number]; zoom: number };
+export type { MapCamera };
 export type MapTier = "area" | "district" | "project";
 export type MapViewport = { ids: string[]; camera: MapCamera; tier: MapTier; level: MapLevel };
 type Props = {
@@ -57,10 +57,6 @@ function projectPoint(project: MapProject, centers: Record<string, number[]>): [
 }
 const outlineOf: Partial<Record<MapLevel, AreaLevel>> = { district: "city", block: "district", project: "district" };
 const areaText = (area: MapAreaInfo) => area.median === null ? "沒有成交資料" : `${area.median} 萬／坪・${area.count.toLocaleString("zh-TW")} 案有成交${area.count < MIN_SAMPLE ? "（僅供參考）" : ""}`;
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[character] || character);
-}
-
 export default function InteractiveMap({
   projects, activeId, onSelect, onClusterSelect, onViewportChange, onUserNavigate, onCitySelect, onDistrictSelect,
   districtCenters = emptyCenters, areas = null, scopeKey = "", initialCamera, focusRequest, resetSequence = 0,
@@ -76,60 +72,22 @@ export default function InteractiveMap({
   const fittedScopeRef = useRef<string | null>(null);
   const resetRef = useRef(resetSequence);
   const renderRef = useRef<(() => void) | null>(null);
-  const { mapKey, failMap } = useGoogleMaps();
-  // Google 中途失敗換成 OpenStreetMap 時，停在同一個位置，不跳回全景
   const cameraRef = useRef(initialCamera);
-  const [engine, setEngine] = useState<MapEngine | null>(null);
-  const [failed, setFailed] = useState(false);
+  const { engine, failed, canvasKey } = useMapEngine(containerRef, cameraRef, {
+    start: { center: overviewCenter, zoom: 10 }, compact,
+    onUserNavigate: () => callbacksRef.current.onUserNavigate?.(),
+    onResize: () => {
+      // 手機點開區塊時清單會展開、地圖變矮，要重新對準，建案才不會被擠出畫面
+      if (openRef.current && performance.now() - openRef.current.openedAt < 1000) openRef.current.fit();
+      renderRef.current?.();
+    },
+  });
 
   useEffect(() => {
     callbacksRef.current = { onSelect, onClusterSelect, onViewportChange, onUserNavigate, onCitySelect, onDistrictSelect };
   }, [onSelect, onClusterSelect, onViewportChange, onUserNavigate, onCitySelect, onDistrictSelect]);
 
   useEffect(() => { rememberedRef.current = initialCamera; }, [initialCamera]);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-    let cancelled = false;
-    let created: MapEngine | undefined;
-    const options = {
-      center: cameraRef.current?.center || overviewCenter, zoom: cameraRef.current?.zoom ?? 10, compact,
-      onUserNavigate: () => callbacksRef.current.onUserNavigate?.(),
-    };
-    // 看得見才建立：Google 每建立一張地圖就算一次用量，詳細頁的地圖收在摺疊區裡，不打開就不該花額度
-    const create = () => mapKey
-      ? import("./map-engine-google").then(({ createGoogleEngine }) => createGoogleEngine(container, { ...options, apiKey: mapKey, onFailure: failMap }))
-      : import("./map-engine-leaflet").then(({ createLeafletEngine }) => createLeafletEngine(container, options));
-    const resizeObserver = new ResizeObserver(() => {
-      created?.resize();
-      // 手機點開區塊時清單會展開、地圖變矮，要重新對準，建案才不會被擠出畫面
-      if (openRef.current && performance.now() - openRef.current.openedAt < 1000) openRef.current.fit();
-      renderRef.current?.();
-    });
-    const visible = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      visible.disconnect();
-      create().then((next) => {
-        if (cancelled) { next.destroy(); return; }
-        created = next;
-        resizeObserver.observe(container);
-        setEngine(next);
-      }).catch(() => {
-        if (cancelled) return;
-        if (mapKey) failMap(); // 換成 OpenStreetMap 再試
-        else setFailed(true);
-      });
-    });
-    visible.observe(container);
-    return () => {
-      cancelled = true;
-      visible.disconnect();
-      resizeObserver.disconnect();
-      created?.destroy();
-      setEngine(null);
-    };
-  }, [compact, failMap, mapKey]);
 
   useEffect(() => {
     if (!engine || areas === undefined) return;
@@ -238,11 +196,7 @@ export default function InteractiveMap({
           const spot = labelSpot(area, origin, zoom, size);
           return spot ? [{ key: area.key, ...spot, weight: matches.get(area.key)!.length, nameWidth: estimateLabelWidth(nameOf(area), undefined, 4), priceWidth: estimateLabelWidth(priceOf(area), undefined, 8) }] : [];
         });
-        const frame = containerRef.current!.getBoundingClientRect();
-        const blocked = [...(containerRef.current!.closest(".map-stage")?.querySelectorAll(".map-price-legend, .map-tools-control > summary, .map-zoom-control, .leaflet-control-zoom, .leaflet-control-attribution, .gm-style-cc") ?? [])].map((element) => {
-          const rect = element.getBoundingClientRect();
-          return { x: rect.left - frame.left + rect.width / 2, y: rect.top - frame.top + rect.height / 2, width: rect.width, height: rect.height };
-        }).concat(pins.map((pin) => { const at = engine.project(pin.point); return { x: at.x, y: at.y - pin.height / 2, width: pin.width, height: pin.height }; }));
+        const blocked = occupiedBoxes(containerRef.current!, containerRef.current!.closest(".map-stage"), engine, pins);
         for (const { key, mode, x, y, width } of placeAreaLabels(labels, blocked)) {
           const area = byKey.get(key)!;
           pins.push({
@@ -294,7 +248,7 @@ export default function InteractiveMap({
   return (
     <div className={`interactive-map ${compact ? "compact" : ""}`} data-map-engine={engine?.kind ?? "loading"} lang="zh-Hant-TW">
       {hovered && <p className="map-area-info" aria-hidden="true"><b>{hovered.title}</b>{areaText(hovered)}</p>}
-      <div key={mapKey ? "google" : "leaflet"} className="interactive-map-canvas" ref={containerRef} role="application" aria-label="建案地圖，可拖曳移動、使用加減按鈕縮放" />
+      <div key={canvasKey} className="interactive-map-canvas" ref={containerRef} role="application" aria-label="建案地圖，可拖曳移動、使用加減按鈕縮放" />
       {failed && <p className="map-load-message" role="alert">地圖暫時無法載入，仍可從建案清單查看資料。</p>}
     </div>
   );

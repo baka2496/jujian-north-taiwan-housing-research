@@ -62,7 +62,8 @@ test("offline pipeline is repeatable, preserves evidence and rolls back invalid 
   await cp(new URL("scripts/", root), `${fixture}/scripts`, { recursive: true });
   await cp(new URL("data/processed/", root), `${fixture}/data/processed`, { recursive: true });
   await cp(new URL("data/manual/", root), `${fixture}/data/manual`, { recursive: true });
-  await cp(new URL("data/regions.json", root), `${fixture}/data/regions.json`);
+  // 資料檢查會用行政區界線確認租房地圖的座標
+  for (const file of ["data/regions.json", "data/map-blocks.json", "app/map-blocks.ts"]) await cp(new URL(file, root), `${fixture}/${file}`);
   // Self-contained official-schema fixtures: no network or ignored source cache required.
   const before = JSON.parse(await readFile(`${fixture}/data/processed/projects.json`, "utf8"));
   const header = ["建案名稱", "鄉鎮市區", "編號", "主要用途", "層棟戶數", "坐落街道", "坐落基地", "建造執照", "起造人", "申報備查日期"];

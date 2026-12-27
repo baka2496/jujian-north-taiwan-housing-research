@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { centerToShow, containerPoint } from "../app/map-geo.ts";
 import test from "node:test";
-import { checkEligibility, LIMITS } from "../app/rent-eligibility.ts";
-import { BUILDINGS, FEW_RENTS, firstView, groupKey, LAYOUTS, MIN_RENTS, rentAnswer, rentGap, summarizeRents, WHOLE_CITY } from "../app/rent-market.ts";
+import { checkEligibility, CITY_RULES, LIMITS, LIMITS_SOURCES } from "../app/rent-eligibility.ts";
+import { areaKey, BUILDINGS, districtRents, FEW_RENTS, firstView, groupKey, LAYOUTS, MIN_RENTS, RENT_COLORS, rentAnswer, rentColor, rentGap, rentSteps, SAME_BUILDING_LIMIT, stepColor, summarizeRents, WHOLE_CITY } from "../app/rent-market.ts";
 import { currentOpenings, deadlineLabel, deadlineText, isStale, LISTING_STALE_DAYS, openingState } from "../app/rent-openings.ts";
-import { classifyRent, rentRecords, rentRoad } from "../scripts/rent-records.mjs";
+import { insideDistrict } from "../scripts/district-shapes.mjs";
+import { classifyRent, isCounted, rentRecords, rentRoad } from "../scripts/rent-records.mjs";
 import { openBuildings, taipeiHomes } from "../scripts/refresh-rent-listings.mjs";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
@@ -54,9 +56,67 @@ test("published medians can be recomputed from the published leases", () => {
   for (const [place, records] of Object.entries(rents.records)) {
     const [city, district] = place.split("::");
     for (const [key, list] of Map.groupBy(records, ([, layout, building, parking]) => groupKey(layout, building, parking))) {
-      assert.deepEqual(rents.summary[city][district][key].market, summarizeRents(list.map((record) => record[4])), `${place} ${key}`);
+      assert.deepEqual(rents.summary[city][district][key].market, summarizeRents(list.filter(isCounted).map((record) => record[4])), `${place} ${key}`);
     }
   }
+});
+
+// 2026-12：信義區 2 房 108 筆有 86 筆在三個門牌的高價出租大樓，地圖上變成每月 120,000
+test("one tower full of rentals cannot set the price of a whole district", () => {
+  const tower = Array.from({ length: 40 }, (_, index) => ({ ...base, 編號: `T${index}`, 總額元: "120000", 租賃年月日: `11510${String(index % 28 + 1).padStart(2, "0")}`, 土地位置建物門牌: `新北市板橋區文化路一段１００號${index + 1}樓` }));
+  const others = Array.from({ length: 9 }, (_, index) => ({ ...base, 編號: `O${index}`, 總額元: "30000", 土地位置建物門牌: `新北市板橋區民生路二段${index + 1}號3樓` }));
+  const { market } = rentRecords([...tower, ...others], period);
+  assert.equal(market.length, 49, "不計入行情的租約還是要留在逐筆紀錄裡");
+  const counted = market.map(({ record }) => record).filter(isCounted);
+  assert.equal(counted.length, SAME_BUILDING_LIMIT + 9);
+  assert.equal(summarizeRents(counted.map((record) => record[4]))[0], 30000);
+  assert.ok(counted.filter((record) => record[4] === 120000).every((record) => record[0] >= "2026-10-24"), "留下的要是最近的幾筆");
+  // 同一棟不同格局各自計算；門牌不會寫進紀錄
+  assert.equal(rentRecords([...tower.slice(0, 5), ...tower.slice(5, 10).map((row) => ({ ...row, "建物現況格局-房": "3" }))], period).market.filter(({ record }) => isCounted(record)).length, 10);
+  assert.doesNotMatch(JSON.stringify(market), /號|door/);
+});
+
+test("the rent map greys out thin districts and darker always means dearer", async () => {
+  const luminance = (color) => { const [r, g, b] = [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16)); return .2126 * r + .7152 * g + .0722 * b; };
+  assert.ok(RENT_COLORS.every((color, index) => index === 0 || luminance(color) < luminance(RENT_COLORS[index - 1])));
+  const known = new Set(JSON.parse(await read("data/map-blocks.json")).district.map(({ city, district }) => areaKey(city, district)));
+  for (let layout = 0; layout < LAYOUTS.length; layout += 1) for (let building = 0; building < BUILDINGS.length; building += 1) for (const parking of [0, 1]) {
+    const key = groupKey(layout, building, parking);
+    const maps = ["market", "social"].map((kind) => districtRents(rents, key, kind));
+    const steps = rentSteps(maps.flatMap((map) => [...map.values()].map(([median]) => median)));
+    assert.ok(steps.length < RENT_COLORS.length && steps.every((step, index) => step % 500 === 0 && (index === 0 || step > steps[index - 1])), `${key} 的分界 ${steps}`);
+    assert.equal(new Set([0, ...steps].map((_, level) => stepColor(level, steps))).size, steps.length + 1, `${key} 有兩級同色`);
+    for (const map of maps) for (const [name, summary] of map) {
+      assert.ok(known.has(name), `${name} 在地圖上找不到`);
+      assert.ok(summary[3] >= MIN_RENTS && !name.endsWith(WHOLE_CITY));
+      assert.equal(rentColor(summary[0], steps), stepColor(steps.filter((step) => summary[0] >= step).length, steps));
+    }
+  }
+  assert.deepEqual([rentSteps([]), rentSteps([20000]), rentSteps([20000, 20000, 20000])], [[], [], []]);
+});
+
+test("every map pin sits inside the district it claims, and homes only get a rough position", () => {
+  for (const opening of openings) assert.ok(insideDistrict(opening.city, opening.district, opening.latitude, opening.longitude), opening.name);
+  for (const home of listings.homes.items) if (home.latitude !== null) {
+    assert.ok(insideDistrict(home.city, home.district, home.latitude, home.longitude), `${home.id} ${home.district}`);
+    assert.match(`${home.latitude},${home.longitude}`, /^\d+(\.\d{1,3})?,\d+(\.\d{1,3})?$/);
+  }
+  // 官網把文山區興隆路的房子標在大安區
+  assert.equal(insideDistrict("臺北市", "文山區", 25.018915, 121.5486), false);
+  assert.equal(insideDistrict("臺北市", "大安區", 25.018915, 121.5486), true);
+});
+
+test("the rent map shares the page scroll, one engine and the same fallback as the project map", async () => {
+  const [map, project, hook, google, leaflet, page] = await Promise.all(["app/RentMap.tsx", "app/InteractiveMap.tsx", "app/use-map-engine.ts", "app/map-engine-google.ts", "app/map-engine-leaflet.ts", "app/RentWorkspace.tsx"].map(read));
+  for (const source of [map, project]) assert.match(source, /useMapEngine\(containerRef, cameraRef, \{/);
+  assert.match(map, /embedded: true/);
+  assert.doesNotMatch(project, /embedded/);
+  assert.match(google, /gestureHandling: options\.embedded \? "cooperative" : "greedy"/);
+  assert.match(leaflet, /scrollWheelZoom: !options\.embedded, dragging: !\(options\.embedded && matchMedia\("\(pointer: coarse\)"\)\.matches\)/);
+  assert.match(hook, /if \(mapKey\) failMap\(\)/);
+  // 換縣市要沿用同一張地圖：加上 key 會重新建立，Google 會多算一次用量
+  assert.doesNotMatch(page, /<(?:RentMap|Market)[^>]* key=/);
+  assert.match(page, /地圖暫時無法載入，下面的行政區選單和清單一樣能用/);
 });
 
 test("thin samples are withheld or marked, and savings are only claimed within one district", () => {
@@ -109,10 +169,12 @@ test("every opening on the site was read from its official notice", () => {
 });
 
 test("Taipei listings keep only homes still on offer, without photos or full addresses", () => {
-  const row = { id: 1, houseStatus: 0, districtName: "萬華區", address: "莒光路112巷2號5樓", houseStyle: "三房型以上", houseType: "公寓", numberOfPlain: 31.35, rent: 22000, dateOfCreated: "2026-12-23T11:47:40", dateOfDeleted: null, photos: ["a.jpg"] };
+  const row = { id: 1, houseStatus: 0, districtName: "萬華區", lat: 25.03153, lng: 121.503815, address: "莒光路112巷2號5樓", houseStyle: "三房型以上", houseType: "公寓", numberOfPlain: 31.35, rent: 22000, dateOfCreated: "2026-12-23T11:47:40", dateOfDeleted: null, photos: ["a.jpg"] };
   const homes = taipeiHomes([row, { ...row, id: 2, houseStatus: 3 }, { ...row, id: 3, dateOfDeleted: "2026-12-24" }]);
   assert.deepEqual(homes.map((home) => home.id), [1]);
   assert.equal(homes[0].road, "莒光路");
+  assert.deepEqual([homes[0].latitude, homes[0].longitude], [25.032, 121.504]);
+  for (const wrong of [{ districtName: "文山區" }, { lat: null }, { lat: 0, lng: 0 }]) assert.deepEqual([taipeiHomes([{ ...row, ...wrong }])[0].latitude, taipeiHomes([{ ...row, ...wrong }])[0].longitude], [null, null], JSON.stringify(wrong));
   assert.doesNotMatch(JSON.stringify(homes), /jpg|photo|巷|號/);
   assert.throws(() => taipeiHomes([{ id: 1 }]), /格式變了/);
   assert.throws(() => openBuildings({ Data: [] }), /格式變了/);
@@ -141,11 +203,25 @@ test("eligibility follows the official 2026 table", () => {
   assert.deepEqual([partial.social, partial.missing], ["incomplete", ["全家一年所得", "家裡有沒有房子"]]);
 });
 
+// 2026-12：新竹誤用了桃園的六縣市，會把在臺北、新北、桃園、基隆有房子的人說成不能申請
+test("which cities count as already owning a home follows the national rule for each city", () => {
+  const scope = (city) => LIMITS[city].homes.split("、").sort();
+  const north = ["基隆市", "臺北市", "新北市", "桃園市"];
+  assert.deepEqual(scope("臺北市"), [...north].sort());
+  assert.deepEqual(scope("新北市"), [...north].sort());
+  assert.deepEqual(scope("桃園市"), [...north, "新竹市", "新竹縣"].sort());
+  for (const city of ["新竹市", "新竹縣"]) assert.deepEqual(scope(city), ["新竹市", "新竹縣"].sort());
+  assert.match(LIMITS_SOURCES.managed.url, /^https:\/\/gazette\.nat\.gov\.tw\//);
+  // 桃園市第 5 期自己加的條件要寫出來，也要寫還有哪裡沒有這個條件
+  for (const phrase of ["45 歲以下", "新婚 2 年內", "未成年子女", "三代同堂", "弱勢", "護理師", "公車司機", "社工師", "第 4 期", "住都中心"]) assert.ok(CITY_RULES.桃園市.text.includes(phrase), phrase);
+});
+
 test("the rent page states money, sources and limits, and keeps income on the device", async () => {
   const page = await read("app/RentWorkspace.tsx");
   assert.doesNotMatch(page, /%|百分/, "差多少要寫金額，不寫百分比");
   assert.doesNotMatch(page, /localStorage|sessionStorage|sendBeacon|method:/, "所得不能存起來或送出去");
-  for (const phrase of ["截止日未確認", "可能已經租出，以官網為準", "最後以官方審查為準", "資料不足", "只供參考", "出處："]) assert.ok(page.includes(phrase), phrase);
+  assert.doesNotMatch(page, /規則取自臺北市/);
+  for (const phrase of ["也以那一次的招租公告為準", "新北市政府有沒有另外加條件未確認", "截止日未確認", "可能已經租出，以官網為準", "最後以官方審查為準", "資料不足", "只供參考", "出處："]) assert.ok(page.includes(phrase), phrase);
   assert.deepEqual([LAYOUTS.length, BUILDINGS.length], [7, 3]);
   const [update, css] = await Promise.all([read("scripts/update-all.mjs"), read("app/globals.css")]);
   for (const name of ["build-rent-market.mjs", "refresh-rent-listings.mjs", "\"rents.json\"", "\"rent-listings.json\""]) assert.ok(update.includes(name), name);
@@ -156,4 +232,34 @@ test("the rent page states money, sources and limits, and keeps income on the de
   assert.match(reminder, /gh issue create .+ \|\| echo "::warning::/);
   // 2026-12：加了第三個分頁後，360px 寬的手機上方超出畫面
   assert.match(css, /@media\(max-width:400px\) \{ \.home-navigation \.nav-long \{ display:none; \}/);
+});
+
+test("a map that was taken down is never handed to the page", async () => {
+  // Google 失敗換成 OpenStreetMap 的那一刻，租房地圖曾經去讀已經拆掉的舊地圖而出錯
+  const hook = await readFile(new URL("../app/use-map-engine.ts", import.meta.url), "utf8");
+  assert.match(hook, /created\?\.canvasKey === canvasKey \? created\.engine : null/);
+  assert.match(hook, /setCreated\(\{ engine: next, canvasKey \}\)/);
+  assert.match(hook, /queueMicrotask\(\(\) => current\?\.destroy\(\)\)/);
+});
+
+test("every open social housing pin is inside the first view on a phone", async () => {
+  // 手機版為了看得到區名而拉近，曾把「3 處可申請」切在畫面左邊、林口整個看不到
+  const { openings } = JSON.parse(await read("data/manual/social-housing-openings.json"));
+  const margin = { x: 76, top: 48, bottom: 24 };
+  for (const width of [288, 328, 343, 928]) {
+    const size = { width, height: width > 600 ? 540 : 400 };
+    // 標籤「可申請・剩 4 天」寬 142，左右各有 13 的留白；最小的 320px 手機只保證文字不被切到
+    const half = width < 300 ? 58 : 71;
+    for (const city of new Set(openings.map((opening) => opening.city))) {
+      const points = openings.filter((opening) => opening.city === city).map((opening) => [opening.latitude, opening.longitude]);
+      const center = centerToShow(points, [25.06, 121.53], 11, size, margin);
+      for (const point of points) {
+        const at = containerPoint(point, center, 11, size);
+        assert.ok(at.x >= half && at.x <= width - half && at.y >= margin.top - 1 && at.y <= size.height - margin.bottom + 1, `${city} ${width}px ${JSON.stringify(at)}`);
+      }
+    }
+  }
+  const already = [25.0, 121.5];
+  assert.deepEqual(centerToShow([already], already, 11, { width: 343, height: 400 }, margin), already, "看得到就不移動");
+  assert.match(await read("app/RentMap.tsx"), /centerToShow\(urgent/);
 });

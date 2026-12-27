@@ -1,5 +1,6 @@
 import { regionFor } from "./regions.mjs";
 import { houseMethodNames } from "./locate-by-houses.mjs";
+import { insideDistrict } from "./district-shapes.mjs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -159,9 +160,15 @@ for (const [key, list] of rentRows) {
 }
 fail(rentListings.homes.items.every((home) => home.rent > 0 && /^https:\/\/leasing-and-management\.udd\.gov\.taipei\/house\/\d+$/u.test(home.url)), "臺北市包租代管房源缺少租金或官方連結");
 fail(!/photo|\.jpe?g|\.png/iu.test(JSON.stringify(rentListings)), "包租代管房源帶了照片；照片不在開放授權範圍內");
+for (const home of rentListings.homes.items) {
+  if (home.latitude === null) continue;
+  fail(insideDistrict(home.city, home.district, home.latitude, home.longitude), `包租代管房源 ${home.id} 的位置不在${home.district}`);
+  fail([home.latitude, home.longitude].every((value) => Number(value.toFixed(3)) === value), `包租代管房源 ${home.id} 的位置寫得太細`);
+}
 fail(new Set(openings.map((opening) => opening.id)).size === openings.length, "社宅招租公告 ID 重複");
 for (const opening of openings) {
   fail(cities.includes(opening.city) && opening.rooms.length > 0, `${opening.name} 的縣市或房型無效`);
+  fail(insideDistrict(opening.city, opening.district, opening.latitude, opening.longitude), `${opening.name} 的位置不在${opening.district}`);
   fail(Date.parse(opening.opensAt) < Date.parse(opening.closesAt), `${opening.name} 的受理期間無效`);
   fail(/^https:\/\/www\.socialhousing\.tw\/Portal\/NewsFile\/.+\.pdf$/u.test(opening.source.url) && /^\d{4}-\d{2}-\d{2}$/u.test(opening.checkedAt), `${opening.name} 缺少官方公告或核對日期`);
   fail(opening.units === null || opening.units === opening.rooms.reduce((total, room) => total + room.units, 0), `${opening.name} 的各房型戶數加起來不等於總戶數`);
