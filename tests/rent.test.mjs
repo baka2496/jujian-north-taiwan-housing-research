@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { centerToShow, containerPoint } from "../app/map-geo.ts";
+import { centerToShow, cityCamera, containerPoint } from "../app/map-geo.ts";
 import test from "node:test";
 import { checkEligibility, CITY_RULES, LIMITS, LIMITS_SOURCES } from "../app/rent-eligibility.ts";
 import { areaKey, BUILDINGS, districtRents, FEW_RENTS, firstView, groupKey, LAYOUTS, MIN_RENTS, RENT_COLORS, rentAnswer, rentColor, rentGap, rentSteps, SAME_BUILDING_LIMIT, stepColor, summarizeRents, WHOLE_CITY } from "../app/rent-market.ts";
@@ -245,14 +245,15 @@ test("a map that was taken down is never handed to the page", async () => {
 test("every open social housing pin is inside the first view on a phone", async () => {
   // 手機版為了看得到區名而拉近，曾把「3 處可申請」切在畫面左邊、林口整個看不到
   const { openings } = JSON.parse(await read("data/manual/social-housing-openings.json"));
-  const margin = { x: 76, top: 48, bottom: 24 };
+  const margin = { x: 76, top: 48, bottom: 24 }, districts = [[25.17, 121.44], [24.95, 121.54], [25.07, 121.66], [24.97, 121.42]];
   for (const width of [288, 328, 343, 928]) {
     const size = { width, height: width > 600 ? 540 : 400 };
     // 標籤「可申請・剩 4 天」寬 142，左右各有 13 的留白；最小的 320px 手機只保證文字不被切到
     const half = width < 300 ? 58 : 71;
     for (const city of new Set(openings.map((opening) => opening.city))) {
       const points = openings.filter((opening) => opening.city === city).map((opening) => [opening.latitude, opening.longitude]);
-      const center = centerToShow(points, [25.06, 121.53], 11, size, margin);
+      const { center, zoom } = cityCamera(districts, points, size, 11);
+      assert.equal(zoom, 11);
       for (const point of points) {
         const at = containerPoint(point, center, 11, size);
         assert.ok(at.x >= half && at.x <= width - half && at.y >= margin.top - 1 && at.y <= size.height - margin.bottom + 1, `${city} ${width}px ${JSON.stringify(at)}`);
@@ -261,5 +262,9 @@ test("every open social housing pin is inside the first view on a phone", async 
   }
   const already = [25.0, 121.5];
   assert.deepEqual(centerToShow([already], already, 11, { width: 343, height: 400 }, margin), already, "看得到就不移動");
-  assert.match(await read("app/RentMap.tsx"), /centerToShow\(urgent/);
+  // Google 移動後不會馬上回報新位置：先移動再讀位置，曾讓正式網站停在全景。位置要先算好，只移動一次
+  const map = await read("app/RentMap.tsx"), start = map.indexOf("focusedRef.current !== focus"), focusing = map.slice(start, map.indexOf("render();", start));
+  assert.match(focusing, /cityCamera\(points, urgent/);
+  assert.equal(focusing.match(/engine\.setView\(/g).length, 1);
+  assert.doesNotMatch(focusing, /engine\.(fit|getCenter|getZoom)\(/);
 });

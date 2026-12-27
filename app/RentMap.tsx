@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LABEL_HEIGHT, labelSpot, placeAreaLabels } from './map-areas';
 import type { MapArea, MapPin } from './map-engine';
-import { centerToShow, fromWorldPixel, worldPixel, type LatLng } from './map-geo';
+import { cityCamera, fromWorldPixel, worldPixel, type LatLng } from './map-geo';
 import { estimateLabelWidth, groupMapLabels } from './map-layout';
 import type { XY } from './map-blocks';
 import { FEW_RENTS, MIN_RENTS, money, rentColor, type RentSummary } from './rent-market';
@@ -116,13 +116,11 @@ export default function RentMap({ shapes, focus, selectedKey, rents, steps, cond
       const known = inCity.filter((area) => rents.has(area.key)), many = known.filter((area) => rents.get(area.key)![3] >= FEW_RENTS);
       const shown = many.length > 2 ? many : known.length ? known : inCity;
       const points = shown.map(({ anchor: [x, y] }) => fromWorldPixel(x, y, 0));
-      engine.fit(points, container.clientWidth < 600 ? [24, 24] : [40, 24], 12);
-      // 手機畫面小，塞進所有行政區時只剩數字、放不下區名；寧可拉近，旁邊的用兩指移過去看
-      if (known.length && engine.getZoom() < 11) engine.setView(engine.getCenter(), 11);
       // 可以申請的社會住宅有期限，一打開就要看得到，不能被切在畫面外
       const urgent = openings.filter((opening) => opening.city === focus.city).map((opening): LatLng => [opening.latitude, opening.longitude]);
-      const size = { width: container.clientWidth, height: container.clientHeight };
-      engine.setView(centerToShow(urgent, engine.getCenter(), engine.getZoom(), size, { x: 76, top: 48, bottom: 24 }), engine.getZoom());
+      // 一次算好再移動：Google 移動後不會馬上回報新位置，邊移動邊讀會停在舊的地方
+      const camera = cityCamera(points, urgent, { width: container.clientWidth, height: container.clientHeight }, known.length ? 11 : 8);
+      engine.setView(camera.center, camera.zoom);
       setPicked(null);
       setHovered(null);
     }
