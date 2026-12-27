@@ -70,12 +70,15 @@ export function useMapEngine(containerRef: RefObject<HTMLDivElement | null>, cam
 }
 
 const COVERS = ".map-price-legend, .map-tools-control > summary, .map-zoom-control, .leaflet-control-zoom, .leaflet-control-attribution, .gm-style-cc, .rent-panel, .rent-legend";
-/** 圖例、按鈕、版權文字和已經放好的標籤佔住的位置；色塊上的文字要避開 */
+/** Google 標誌固定在左下角，比標籤晚出現，所以直接留位置，不等它放上去再量 */
+const GOOGLE_LOGO = { width: 84, height: 32 };
+/** 圖例、按鈕、版權文字、Google 標誌和已經放好的標籤佔住的位置；色塊上的文字要避開 */
 export function occupiedBoxes(container: HTMLElement, stage: Element | null, engine: MapEngine, pins: MapPin[]) {
   const frame = container.getBoundingClientRect();
+  const logo = engine.kind === "google" ? [{ x: GOOGLE_LOGO.width / 2, y: frame.height - GOOGLE_LOGO.height / 2, ...GOOGLE_LOGO }] : [];
   return [...(stage?.querySelectorAll(COVERS) ?? [])].map((element) => {
     const rect = element.getBoundingClientRect();
     return { x: rect.left - frame.left + rect.width / 2, y: rect.top - frame.top + rect.height / 2, width: rect.width, height: rect.height };
-  }).concat(pins.map((pin) => { const at = engine.project(pin.point); return { x: at.x, y: pin.anchor === "bottom" ? at.y - pin.height / 2 : at.y, width: pin.width, height: pin.height }; }));
+  }).concat(pins.map((pin) => { const at = engine.project(pin.point); return { x: at.x, y: pin.anchor === "bottom" ? at.y - pin.height / 2 : at.y, width: pin.width, height: pin.height }; })).concat(logo);
 }
 export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[character] || character);

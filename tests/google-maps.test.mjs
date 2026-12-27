@@ -98,4 +98,8 @@ test("labels are placed again once Google has put the zoom buttons on the map", 
   assert.match(google, /controlPlaced\.observe\(control\)/);
   assert.match(google, /settled\.add\(callback\)/);
   assert.match(google, /controlPlaced\.disconnect\(\)/);
+  // 2026-12 滿版租房地圖：左下角的「楊梅區 16,000」和 Google 標誌疊在一起
+  const hook = await readFile(new URL("../app/use-map-engine.ts", import.meta.url), "utf8");
+  assert.match(hook, /engine\.kind === "google" \? \[\{ x: GOOGLE_LOGO\.width \/ 2, y: frame\.height - GOOGLE_LOGO\.height \/ 2/);
+  assert.match(hook, /\.concat\(logo\);/);
 });
