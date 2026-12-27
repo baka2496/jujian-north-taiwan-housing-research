@@ -442,6 +442,12 @@ export default function Home() {
       ? region
       : city !== "全部" ? city : "北台灣";
 
+  // 點過數字欄位後用滾輪捲畫面，瀏覽器會把數字改掉（所得 60 萬變 59 萬）；滾輪一動就離開欄位，全站的數字欄位都適用
+  useEffect(() => {
+    const keepNumber = (event: WheelEvent) => { if (event.target instanceof HTMLInputElement && event.target.type === "number") event.target.blur(); };
+    document.addEventListener("wheel", keepNumber, { passive: true });
+    return () => document.removeEventListener("wheel", keepNumber);
+  }, []);
   useEffect(() => {
     if (!detailOpen && !compareOpen && !methodOpen && !advancedFiltersOpen) return;
     const previousFocus = document.activeElement as HTMLElement | null;

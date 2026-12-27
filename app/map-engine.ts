@@ -35,8 +35,7 @@ export type MapEngine = {
   destroy(): void;
 };
 
-/** embedded：頁面本身會捲動，滾輪和單指留給頁面，地圖用兩指、按鈕或拖曳操作 */
-export type MapEngineOptions = { center: LatLng; zoom: number; compact: boolean; embedded?: boolean; onUserNavigate: () => void };
+export type MapEngineOptions = { center: LatLng; zoom: number; compact: boolean; onUserNavigate: () => void };
 export const MIN_ZOOM = 8;
 export const MAX_ZOOM = 19;
 

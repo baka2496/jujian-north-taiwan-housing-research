@@ -106,17 +106,28 @@ test("every map pin sits inside the district it claims, and homes only get a rou
   assert.equal(insideDistrict("臺北市", "大安區", 25.018915, 121.5486), true);
 });
 
-test("the rent map shares the page scroll, one engine and the same fallback as the project map", async () => {
-  const [map, project, hook, google, leaflet, page] = await Promise.all(["app/RentMap.tsx", "app/InteractiveMap.tsx", "app/use-map-engine.ts", "app/map-engine-google.ts", "app/map-engine-leaflet.ts", "app/RentWorkspace.tsx"].map(read));
+test("the rent map fills the whole screen and moves directly, with one engine and the same fallback as the project map", async () => {
+  const [map, project, hook, google, leaflet, page, css] = await Promise.all(["app/RentMap.tsx", "app/InteractiveMap.tsx", "app/use-map-engine.ts", "app/map-engine-google.ts", "app/map-engine-leaflet.ts", "app/RentWorkspace.tsx", "app/rent.css"].map(read));
   for (const source of [map, project]) assert.match(source, /useMapEngine\(containerRef, cameraRef, \{/);
-  assert.match(map, /embedded: true/);
-  assert.doesNotMatch(project, /embedded/);
-  assert.match(google, /gestureHandling: options\.embedded \? "cooperative" : "greedy"/);
-  assert.match(leaflet, /scrollWheelZoom: !options\.embedded, dragging: !\(options\.embedded && matchMedia\("\(pointer: coarse\)"\)\.matches\)/);
+  // 2026-12 使用者：「太小了」「我要直接整個螢幕都是地圖」。地圖固定鋪滿選單以下，不能再放回會捲動的窄欄
+  assert.match(css, /\.rent-map \{ position:fixed; z-index:0; top:var\(--rent-top\); right:0; bottom:var\(--rent-peek\); left:0;/);
+  assert.match(css, /\.rent-workspace \{ --rent-top:64px; --rent-peek:0px;/);
+  assert.doesNotMatch(css, /\.rent-(?:map|workspace) \{[^}]*[ ;](?:max-width|height):/);
+  // 滿版地圖直接用滾輪和單指操作，不能再出現「按住 ctrl 才能縮放」
+  assert.match(google, /gestureHandling: "greedy"/);
+  for (const source of [map, project, hook, google, leaflet]) assert.doesNotMatch(source, /cooperative|embedded|scrollWheelZoom: false|dragging: false/);
+  // 面板和顏色說明浮在地圖上：標籤要避開，面板要能收起來，填過的資料切換分頁也不能不見
+  assert.match(hook, /COVERS = "[^"]*\.rent-panel, \.rent-legend"/);
+  assert.match(page, /aria-expanded=\{open\} aria-controls="rent-body"/);
+  for (const tab of ["rent", "apply", "check"]) assert.ok(page.includes(`hidden={tab !== '${tab}'}`), tab);
+  assert.doesNotMatch(page, /[上下]面的?(?:行政區選單|最便宜|「一般家庭)/, "內容分成三頁後，不能再說「上面」「下面」");
   assert.match(hook, /if \(mapKey\) failMap\(\)/);
   // 換縣市要沿用同一張地圖：加上 key 會重新建立，Google 會多算一次用量
-  assert.doesNotMatch(page, /<(?:RentMap|Market)[^>]* key=/);
-  assert.match(page, /地圖暫時無法載入，下面的行政區選單和清單一樣能用/);
+  assert.doesNotMatch(page, /<RentMap[^>]* key=/);
+  for (const source of [page, map]) assert.match(source, /地圖暫時無法載入，面板裡的行政區選單和清單一樣能用/);
+  // 自己移動過地圖後，收起面板或縮放視窗都不能把地圖拉走
+  assert.match(map, /onUserNavigate: \(\) => \{ movedRef\.current = true; \}/);
+  assert.equal(map.match(/!movedRef\.current/g).length, 2);
 });
 
 test("thin samples are withheld or marked, and savings are only claimed within one district", () => {
@@ -221,6 +232,10 @@ test("the rent page states money, sources and limits, and keeps income on the de
   assert.doesNotMatch(page, /%|百分/, "差多少要寫金額，不寫百分比");
   assert.doesNotMatch(page, /localStorage|sessionStorage|sendBeacon|method:/, "所得不能存起來或送出去");
   assert.doesNotMatch(page, /規則取自臺北市/);
+  // 填完所得再用滾輪捲面板，瀏覽器會把數字改掉（60 變 59）；全站的數字欄位一起擋
+  assert.match(await read("app/Home.tsx"), /event\.target\.type === "number"\) event\.target\.blur\(\); \};\s+document\.addEventListener\("wheel", keepNumber/);
+  // 新竹縣會自動換成含車位；換回來要回到原本選的，不能一直停在含車位
+  assert.match(page, /firstView\(market, name, layout, building, wantedParking\)/);
   for (const phrase of ["也以那一次的招租公告為準", "新北市政府有沒有另外加條件未確認", "截止日未確認", "可能已經租出，以官網為準", "最後以官方審查為準", "資料不足", "只供參考", "出處："]) assert.ok(page.includes(phrase), phrase);
   assert.deepEqual([LAYOUTS.length, BUILDINGS.length], [7, 3]);
   const [update, css] = await Promise.all([read("scripts/update-all.mjs"), read("app/globals.css")]);
@@ -242,28 +257,29 @@ test("a map that was taken down is never handed to the page", async () => {
   assert.match(hook, /queueMicrotask\(\(\) => current\?\.destroy\(\)\)/);
 });
 
-test("every open social housing pin is inside the first view on a phone", async () => {
+test("every open social housing pin is inside the first view and beside the panel", async () => {
   // 手機版為了看得到區名而拉近，曾把「3 處可申請」切在畫面左邊、林口整個看不到
   const { openings } = JSON.parse(await read("data/manual/social-housing-openings.json"));
   const margin = { x: 76, top: 48, bottom: 24 }, districts = [[25.17, 121.44], [24.95, 121.54], [25.07, 121.66], [24.97, 121.42]];
-  for (const width of [288, 328, 343, 928]) {
-    const size = { width, height: width > 600 ? 540 : 400 };
+  // 寬、高、左邊被面板蓋住的寬度；手機的面板在底部，高度已經扣掉
+  for (const [width, height, left] of [[320, 372, 0], [360, 544, 0], [375, 616, 0], [667, 317, 352], [768, 960, 0], [768, 960, 396], [1024, 704, 396], [1366, 704, 396], [1909, 848, 396], [1909, 848, 0]]) {
+    const size = { width, height };
     // 標籤「可申請・剩 4 天」寬 142，左右各有 13 的留白；最小的 320px 手機只保證文字不被切到
-    const half = width < 300 ? 58 : 71;
+    const half = width - left < 330 ? 58 : 71;
     for (const city of new Set(openings.map((opening) => opening.city))) {
       const points = openings.filter((opening) => opening.city === city).map((opening) => [opening.latitude, opening.longitude]);
-      const { center, zoom } = cityCamera(districts, points, size, 11);
-      assert.equal(zoom, 11);
+      const { center, zoom } = cityCamera(districts, points, size, 11, left);
+      assert.ok(zoom >= 11 && zoom <= 12, `${city} ${width}px zoom ${zoom}`);
       for (const point of points) {
-        const at = containerPoint(point, center, 11, size);
-        assert.ok(at.x >= half && at.x <= width - half && at.y >= margin.top - 1 && at.y <= size.height - margin.bottom + 1, `${city} ${width}px ${JSON.stringify(at)}`);
+        const at = containerPoint(point, center, zoom, size);
+        assert.ok(at.x >= left + half && at.x <= width - half && at.y >= margin.top - 1 && at.y <= size.height - margin.bottom + 1, `${city} ${width}px ${JSON.stringify(at)}`);
       }
     }
   }
   const already = [25.0, 121.5];
   assert.deepEqual(centerToShow([already], already, 11, { width: 343, height: 400 }, margin), already, "看得到就不移動");
   // Google 移動後不會馬上回報新位置：先移動再讀位置，曾讓正式網站停在全景。位置要先算好，只移動一次
-  const map = await read("app/RentMap.tsx"), start = map.indexOf("focusedRef.current !== focus"), focusing = map.slice(start, map.indexOf("render();", start));
+  const map = await read("app/RentMap.tsx"), start = map.indexOf("const aim = () => {"), focusing = map.slice(start, map.indexOf("    };", start));
   assert.match(focusing, /cityCamera\(points, urgent/);
   assert.equal(focusing.match(/engine\.setView\(/g).length, 1);
   assert.doesNotMatch(focusing, /engine\.(fit|getCenter|getZoom)\(/);

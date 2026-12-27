@@ -76,8 +76,10 @@ export function centerToShow(points: LatLng[], center: LatLng, zoom: number, siz
   return fromWorldPixel(origin.x + dx, origin.y + dy, zoom);
 }
 
-/** 租房地圖切到一個縣市時的畫面。手機塞進所有行政區只剩數字、放不下區名，所以至少拉近到 closest；urgent（可以申請的社會住宅）一定看得到。 */
-export function cityCamera(points: LatLng[], urgent: LatLng[], size: Size, closest: number): { center: LatLng; zoom: number } {
-  const fitted = fitCamera(points, size, size.width < 600 ? [24, 24] : [40, 24], 12), zoom = Math.max(fitted.zoom, closest);
-  return { center: centerToShow(urgent, fitted.center, zoom, size, { x: 76, top: 48, bottom: 24 }), zoom };
+/** 租房地圖切到一個縣市時的畫面。手機塞進所有行政區只剩數字、放不下區名，所以至少拉近到 closest；urgent（可以申請的社會住宅）一定看得到。left：左邊被面板蓋住的寬度，縣市要放在剩下的地方。 */
+export function cityCamera(points: LatLng[], urgent: LatLng[], whole: Size, closest: number, left = 0): { center: LatLng; zoom: number } {
+  const size = { width: whole.width - left, height: whole.height };
+  const fitted = fitCamera(points, size, size.width < 600 ? [24, 24] : [40, 0], 12), zoom = Math.max(fitted.zoom, closest);
+  const [latitude, longitude] = centerToShow(urgent, fitted.center, zoom, size, { x: 76, top: 48, bottom: 24 }), { x, y } = worldPixel(latitude, longitude, zoom);
+  return { center: fromWorldPixel(x - left / 2, y, zoom), zoom };
 }

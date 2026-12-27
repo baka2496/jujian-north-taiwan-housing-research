@@ -5,8 +5,6 @@ import type { MapEngine, MapPin } from "./map-engine";
 export type MapCamera = { center: [number, number]; zoom: number };
 type Options = {
   start: MapCamera; compact?: boolean;
-  /** 放在會上下捲動的頁面裡：滾輪和單指用來捲頁面，不會被地圖搶走 */
-  embedded?: boolean;
   onUserNavigate?: () => void;
   /** 地圖容器大小改變後 */
   onResize?: () => void;
@@ -16,7 +14,7 @@ type Options = {
  * 建立地圖；建案地圖和租房地圖共用。有金鑰用 Google，失敗或額度用完換成 OpenStreetMap。
  * cameraRef 由畫面自己更新，Google 中途失敗時，新的地圖停在同一個位置，不跳回全景。
  */
-export function useMapEngine(containerRef: RefObject<HTMLDivElement | null>, cameraRef: RefObject<MapCamera | undefined>, { start, compact = false, embedded = false, onUserNavigate, onResize }: Options) {
+export function useMapEngine(containerRef: RefObject<HTMLDivElement | null>, cameraRef: RefObject<MapCamera | undefined>, { start, compact = false, onUserNavigate, onResize }: Options) {
   const { mapKey, failMap } = useGoogleMaps();
   /** canvasKey：換地圖時容器要重新建立，才不會留下前一種地圖的東西 */
   const canvasKey = mapKey ? "google" : "leaflet";
@@ -31,7 +29,7 @@ export function useMapEngine(containerRef: RefObject<HTMLDivElement | null>, cam
     let cancelled = false;
     let current: MapEngine | undefined;
     const options = {
-      ...(cameraRef.current ?? latest.current.start), compact, embedded,
+      ...(cameraRef.current ?? latest.current.start), compact,
       onUserNavigate: () => latest.current.onUserNavigate?.(),
     };
     // 看得見才建立：Google 每建立一張地圖就算一次用量，詳細頁的地圖收在摺疊區裡，不打開就不該花額度
@@ -65,13 +63,13 @@ export function useMapEngine(containerRef: RefObject<HTMLDivElement | null>, cam
       queueMicrotask(() => current?.destroy());
       setCreated(null);
     };
-  }, [cameraRef, canvasKey, compact, containerRef, embedded, failMap, mapKey]);
+  }, [cameraRef, canvasKey, compact, containerRef, failMap, mapKey]);
 
   // Google 剛失敗的那一刻，舊地圖已經拆掉、新的還沒好；這時不能把舊地圖交出去
   return { engine: created?.canvasKey === canvasKey ? created.engine : null, failed, canvasKey };
 }
 
-const COVERS = ".map-price-legend, .map-tools-control > summary, .map-zoom-control, .leaflet-control-zoom, .leaflet-control-attribution, .gm-style-cc";
+const COVERS = ".map-price-legend, .map-tools-control > summary, .map-zoom-control, .leaflet-control-zoom, .leaflet-control-attribution, .gm-style-cc, .rent-panel, .rent-legend";
 /** 圖例、按鈕、版權文字和已經放好的標籤佔住的位置；色塊上的文字要避開 */
 export function occupiedBoxes(container: HTMLElement, stage: Element | null, engine: MapEngine, pins: MapPin[]) {
   const frame = container.getBoundingClientRect();
