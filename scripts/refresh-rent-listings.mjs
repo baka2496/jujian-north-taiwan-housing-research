@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { fetchBytes, todayTaipei } from "./data-utils.mjs";
 import { rentRoad } from "./rent-records.mjs";
 import { insideDistrict } from "./district-shapes.mjs";
+import { FEATURES } from "./home-features.mjs";
 
 // 正在招租的官方房源：臺北市包租代管（逐戶）＋住都中心社會住宅（逐處）。
 // 兩個來源各自獨立：其中一個連不上就保留上次的內容和日期，不影響另一個，也不擋下整批更新。
@@ -13,14 +14,55 @@ const portal = "https://www.socialhousing.tw";
 const cityNames = new Map([["台北市", "臺北市"], ["臺北市", "臺北市"], ["新北市", "新北市"], ["桃園市", "桃園市"], ["新竹市", "新竹市"], ["新竹縣", "新竹縣"]]);
 
 // 臺北市的主機偶爾會中斷連線，隔幾秒再試
-async function readApi(url) {
+async function readText(url, parse = (text) => text) {
   for (let attempt = 1; ; attempt += 1) {
-    try { return JSON.parse((await fetchBytes(url)).toString("utf8")); }
+    try { return parse((await fetchBytes(url)).toString("utf8")); }
     catch (error) {
       if (attempt === 4) throw error;
       await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
     }
   }
+}
+
+const readApi = (url) => readText(url, JSON.parse);
+
+/**
+ * 每一戶的頁面才有業者電話、物件編號、樓層、屋齡和設備；有了電話就能直接約看房，不用再跳去官網。
+ * 設備只收官網標示「有」的。沒標的不等於沒有（2026-12：忠孝東路那戶照片裡有冷氣，官網沒標），畫面不能寫成「沒有」。
+ */
+export function homeDetail(html) {
+  const page = html.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)));
+  const facts = new Map([...page.matchAll(/<div class="col-6 text-body-secondary">\s*([^<]+?)\s*<\/div>\s*<div class="col-6">\s*([^<]*?)\s*<\/div>/g)].map(([, name, value]) => [name, value]));
+  const count = (name) => /^\d/.test(facts.get(name) ?? "") ? parseFloat(facts.get(name)) : null;
+  const [, agency, caseNo, rest] = page.match(/<div class="mb-2 fs-4">\s*([^<]+?)\s*<\/div>\s*<div class="mb-2 text-body-secondary">\s*物件編號：\s*([^<]*?)\s*<\/div>([\s\S]{0,600})/) ?? [];
+  const phone = rest?.match(/>\s*(0\d{1,3}-\d{5,8}(?:#\d+)?)\s*</)?.[1];
+  // 一格一個圖示：同一格的樣式才是它自己的「有」或「沒有標」
+  const icons = page.split('<div class="col text-center').slice(1).map((cell) => ({ off: /^[^"]*house-info-icon-disabled/.test(cell), name: cell.replace(/^[^>]*>/, "").match(/text-nowrap[^>]*>\s*([^<]+?)\s*</)?.[1] }));
+  if (!agency || !phone || !count("臥室數") || icons.length !== FEATURES.length || icons.some(({ name }, index) => name !== FEATURES[index])) throw new Error("臺北市包租代管每一戶的頁面格式變了");
+  return {
+    agency, phone, caseNo: caseNo || null, bedrooms: count("臥室數"), halls: count("廳數"), baths: count("衛浴數"),
+    floor: count("樓層數"), floors: count("總樓層數"), age: count("屋齡"), area: count("面積"), features: icons.filter(({ off }) => !off).map(({ name }) => name),
+  };
+}
+
+/** 逐戶補上細節；某一戶讀不到就沿用上次的，沒有上次的就留空，畫面會改放官網連結 */
+export async function withDetails(homes, before = [], read = readText) {
+  const known = new Map(before.map((home) => [home.id, home.detail]));
+  const waiting = homes.map((home, index) => ({ home, index })), result = [], failures = [];
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let next = waiting.shift(); next; next = waiting.shift()) {
+      const { home, index } = next;
+      let detail = known.get(home.id) ?? null;
+      try {
+        const { area, ...found } = homeDetail(await read(home.url));
+        if (home.area !== null && area !== home.area) throw new Error("坪數和清單不同");
+        detail = found;
+      } catch (error) { failures.push(`${home.id}（${error.cause?.code ?? error.message}）`); }
+      result[index] = { ...home, detail };
+    }
+  }));
+  if (failures.length) console.warn(`⚠ ${failures.length} 戶的電話和設備這次沒有讀到，沿用上次的：${failures.join("、")}`);
+  return result;
 }
 
 /**
@@ -61,7 +103,7 @@ export function openBuildings(payload) {
 }
 
 const sources = {
-  homes: { name: "臺北市社會住宅包租代管服務網", url: `${taipei}/`, license: "政府網站資料開放宣告", load: async () => taipeiHomes(await readApi(`${taipei}/api/house`)) },
+  homes: { name: "臺北市社會住宅包租代管服務網", url: `${taipei}/`, license: "政府網站資料開放宣告", load: async (before) => withDetails(taipeiHomes(await readApi(`${taipei}/api/house`)), before) },
   buildings: { name: "住都中心安居好室入口網", url: `${portal}/portal/FindGoodHouseBuilding`, license: "只引用公告事實並附連結", load: async () => openBuildings(await readApi(`${portal}/Portalsvc/api/Building/Normal/List`)) },
 };
 
@@ -69,7 +111,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const previous = JSON.parse(await readFile(output, "utf8").catch(() => "{}"));
   const result = {};
   await Promise.all(Object.entries(sources).map(async ([key, { load, ...source }]) => {
-    try { result[key] = { fetchedAt: todayTaipei(), source, items: await load() }; }
+    try { result[key] = { fetchedAt: todayTaipei(), source, items: await load(previous[key]?.items) }; }
     catch (error) {
       if (!previous[key]) throw error;
       console.warn(`⚠ ${source.name} 這次沒有抓到（${error.cause?.code ?? error.message}），沿用 ${previous[key].fetchedAt} 的內容`);
