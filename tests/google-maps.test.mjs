@@ -90,3 +90,12 @@ test("map positions and zoom fitting are correct", () => {
   assert.ok(Math.abs(center[0] - taipei[0]) < 1e-9 && Math.abs(center[1] - taipei[1]) < 1e-9);
   assert.ok(Number.isFinite(worldPixel(...taipei).x));
 });
+
+test("labels are placed again once Google has put the zoom buttons on the map", async () => {
+  // 2026-12 手機第一眼：縮放按鈕蓋住「29,500」和新店區的價格，因為 Google 比標籤晚放上按鈕
+  const google = await readFile(new URL("../app/map-engine-google.ts", import.meta.url), "utf8");
+  assert.match(google, /new ResizeObserver\(\(\) => settled\.forEach/);
+  assert.match(google, /controlPlaced\.observe\(control\)/);
+  assert.match(google, /settled\.add\(callback\)/);
+  assert.match(google, /controlPlaced\.disconnect\(\)/);
+});
