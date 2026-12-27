@@ -4,7 +4,7 @@ import { listenForUserNavigation, MAX_ZOOM, MIN_ZOOM, type MapEngine, type MapAr
 export async function createLeafletEngine(container: HTMLElement, options: MapEngineOptions): Promise<MapEngine> {
   const leaflet = await import("leaflet");
   const map = leaflet.map(container, {
-    zoomControl: false, attributionControl: false, scrollWheelZoom: !options.embedded, dragging: !(options.embedded && matchMedia("(pointer: coarse)").matches),
+    zoomControl: false, attributionControl: false,
     // 2026-11 使用者：「每次縮放畫面都會閃一下」——開啟縮放動畫：舊圖磚放大／縮小頂著，新圖磚載入後淡入，不再出現灰底空白
     inertia: false, zoomAnimation: true, fadeAnimation: true, markerZoomAnimation: true,
     minZoom: MIN_ZOOM, maxZoom: MAX_ZOOM, wheelPxPerZoomLevel: 120,
