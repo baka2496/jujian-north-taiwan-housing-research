@@ -541,8 +541,11 @@ export default function Home() {
       setMapPreviewId(null);
       window.scrollTo({ top: 0, behavior: "instant" });
     }
+    // 網址帶有 ?fbclid 這類參數時，按上一頁只有 popstate、沒有 hashchange，分頁會停在原地
+    const followMode = () => setHomeMode(modeFromHash());
     window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    window.addEventListener("popstate", followMode);
+    return () => { window.removeEventListener("hashchange", onHashChange); window.removeEventListener("popstate", followMode); };
   }, [detailOpen, compareOpen, methodOpen, advancedFiltersOpen]);
 
   useEffect(() => {

@@ -76,10 +76,20 @@ export function centerToShow(points: LatLng[], center: LatLng, zoom: number, siz
   return fromWorldPixel(origin.x + dx, origin.y + dy, zoom);
 }
 
-/** 租房地圖切到一個縣市時的畫面。手機塞進所有行政區只剩數字、放不下區名，所以至少拉近到 closest；urgent（可以申請的社會住宅）一定看得到。left：左邊被面板蓋住的寬度，縣市要放在剩下的地方。 */
-export function cityCamera(points: LatLng[], urgent: LatLng[], whole: Size, closest: number, left = 0): { center: LatLng; zoom: number } {
-  const size = { width: whole.width - left, height: whole.height };
-  const fitted = fitCamera(points, size, size.width < 600 ? [24, 24] : [40, 0], 12), zoom = Math.max(fitted.zoom, closest);
-  const [latitude, longitude] = centerToShow(urgent, fitted.center, zoom, size, { x: 76, top: 48, bottom: 24 }), { x, y } = worldPixel(latitude, longitude, zoom);
-  return { center: fromWorldPixel(x - left / 2, y, zoom), zoom };
+/** 租房地圖對準時的留白：標籤本身要佔的空間；far、near 是最遠和最近的縮放層級 */
+export type ViewMargin = { x: number; y: number; near: number; far?: number };
+/** 把這些點都放進沒有被面板蓋住的地方。left：左邊被面板蓋住的寬度 */
+export function viewCamera(points: LatLng[], whole: Size, left: number, { x, y, near, far }: ViewMargin): { center: LatLng; zoom: number } {
+  const { center, zoom } = fitCamera(points, { width: whole.width - left, height: whole.height }, [x, y], near, far);
+  const pixel = worldPixel(center[0], center[1], zoom);
+  return { center: fromWorldPixel(pixel.x - left / 2, pixel.y, zoom), zoom };
+}
+
+/** 縮放不變，只移動到看得見這一點；已經看得見就回傳 null，不動地圖 */
+export function revealPoint(point: LatLng, camera: { center: LatLng; zoom: number }, whole: Size, left: number, margin: { x: number; top: number; bottom: number }): LatLng | null {
+  const { center, zoom } = camera, pixel = worldPixel(center[0], center[1], zoom);
+  const open = fromWorldPixel(pixel.x + left / 2, pixel.y, zoom), next = centerToShow([point], open, zoom, { width: whole.width - left, height: whole.height }, margin);
+  if (next === open) return null;
+  const moved = worldPixel(next[0], next[1], zoom);
+  return fromWorldPixel(moved.x - left / 2, moved.y, zoom);
 }

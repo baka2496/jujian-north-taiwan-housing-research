@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { centerToShow, cityCamera, containerPoint } from "../app/map-geo.ts";
+import { centerToShow, containerPoint, revealPoint, viewCamera } from "../app/map-geo.ts";
 import test from "node:test";
-import { checkEligibility, CITY_RULES, LIMITS, LIMITS_SOURCES } from "../app/rent-eligibility.ts";
-import { areaKey, BUILDINGS, districtRents, FEW_RENTS, firstView, groupKey, LAYOUTS, MIN_RENTS, RENT_COLORS, rentAnswer, rentColor, rentGap, rentSteps, SAME_BUILDING_LIMIT, stepColor, summarizeRents, WHOLE_CITY } from "../app/rent-market.ts";
+import { checkEligibility, CITY_RULES, incomeBands, LIMITS, LIMITS_SOURCES } from "../app/rent-eligibility.ts";
+import { CITY_COLORS, commonCondition, homePlace, layoutsOf, openingPlace, placesFor, ROOM_CHOICES, roomText, shownRoom, usualRent } from "../app/rent-places.ts";
+import { areaKey, BUILDINGS, districtRents, FEW_RENTS, groupKey, LAYOUTS, MIN_RENTS, RENT_COLORS, rentAnswer, rentColor, rentGap, rentSteps, SAME_BUILDING_LIMIT, stepColor, summarizeRents, WHOLE_CITY } from "../app/rent-market.ts";
 import { currentOpenings, deadlineLabel, deadlineText, isStale, LISTING_STALE_DAYS, openingState } from "../app/rent-openings.ts";
 import { insideDistrict } from "../scripts/district-shapes.mjs";
 import { classifyRent, isCounted, rentRecords, rentRoad } from "../scripts/rent-records.mjs";
@@ -119,12 +120,11 @@ test("the rent map fills the whole screen and moves directly, with one engine an
   // 面板和顏色說明浮在地圖上：標籤要避開，面板要能收起來，填過的資料切換分頁也不能不見
   assert.match(hook, /COVERS = "[^"]*\.rent-panel, \.rent-legend"/);
   assert.match(page, /aria-expanded=\{open\} aria-controls="rent-body"/);
-  for (const tab of ["rent", "apply", "check"]) assert.ok(page.includes(`hidden={tab !== '${tab}'}`), tab);
-  assert.doesNotMatch(page, /[上下]面的?(?:行政區選單|最便宜|「一般家庭)/, "內容分成三頁後，不能再說「上面」「下面」");
+  assert.match(page, /<Eligibility key=\{city\}/, "換到別的步驟再回來，答過的題目還在；換縣市標準不同，要重新回答");
   assert.match(hook, /if \(mapKey\) failMap\(\)/);
   // 換縣市要沿用同一張地圖：加上 key 會重新建立，Google 會多算一次用量
   assert.doesNotMatch(page, /<RentMap[^>]* key=/);
-  for (const source of [page, map]) assert.match(source, /地圖暫時無法載入，面板裡的行政區選單和清單一樣能用/);
+  for (const source of [page, map]) assert.match(source, /地圖暫時無法載入，用按鈕選一樣可以找房子/);
   // 自己移動過地圖後，收起面板或縮放視窗都不能把地圖拉走
   assert.match(map, /onUserNavigate: \(\) => \{ movedRef\.current = true; \}/);
   assert.equal(map.match(/!movedRef\.current/g).length, 2);
@@ -141,13 +141,6 @@ test("thin samples are withheld or marked, and savings are only claimed within o
   assert.equal(answer("板橋區", "5|0|0", "social").few, true);
   assert.equal(rentGap(answer("板橋區", "5|0|0", "market"), answer("板橋區", "5|0|0", "social")), null);
   assert.equal(rentAnswer(index, "新北市", "板橋區", "6|0|0", "market"), null);
-  for (const city of Object.keys(rents.summary)) {
-    const { district, parking } = firstView(rents, city, 4, 0);
-    const key = groupKey(4, 0, parking);
-    // 資料每月更新三次，某縣市可能一時沒有任何一區夠比；有得比的時候，一打開就要看得到
-    const comparable = Object.entries(rents.summary[city]).some(([name, groups]) => name !== WHOLE_CITY && [0, 1].some((option) => ["market", "social"].every((kind) => (groups[groupKey(4, 0, option)]?.[kind]?.[3] ?? 0) >= MIN_RENTS)));
-    if (comparable) assert.notEqual(rentGap(rentAnswer(rents, city, district, key, "market"), rentAnswer(rents, city, district, key, "social")), null, `${city}一打開就沒有得比`);
-  }
 });
 
 test("application deadlines count calendar days and closed ones disappear", () => {
@@ -234,8 +227,6 @@ test("the rent page states money, sources and limits, and keeps income on the de
   assert.doesNotMatch(page, /規則取自臺北市/);
   // 填完所得再用滾輪捲面板，瀏覽器會把數字改掉（60 變 59）；全站的數字欄位一起擋
   assert.match(await read("app/Home.tsx"), /event\.target\.type === "number"\) event\.target\.blur\(\); \};\s+document\.addEventListener\("wheel", keepNumber/);
-  // 新竹縣會自動換成含車位；換回來要回到原本選的，不能一直停在含車位
-  assert.match(page, /firstView\(market, name, layout, building, wantedParking\)/);
   for (const phrase of ["也以那一次的招租公告為準", "新北市政府有沒有另外加條件未確認", "截止日未確認", "可能已經租出，以官網為準", "最後以官方審查為準", "資料不足", "只供參考", "出處："]) assert.ok(page.includes(phrase), phrase);
   assert.deepEqual([LAYOUTS.length, BUILDINGS.length], [7, 3]);
   const [update, css] = await Promise.all([read("scripts/update-all.mjs"), read("app/globals.css")]);
@@ -257,30 +248,127 @@ test("a map that was taken down is never handed to the page", async () => {
   assert.match(hook, /queueMicrotask\(\(\) => current\?\.destroy\(\)\)/);
 });
 
-test("every open social housing pin is inside the first view and beside the panel", async () => {
+// 寬、高、左邊被面板蓋住的寬度；手機的面板在底部，高度已經扣掉
+const SCREENS = [[320, 210, 0], [360, 312, 0], [375, 348, 0], [667, 311, 332], [844, 326, 332], [768, 960, 412], [1024, 704, 412], [1366, 704, 412], [1909, 848, 412], [1909, 848, 0]];
+
+test("every house label is inside the first view and beside the panel", async () => {
   // 手機版為了看得到區名而拉近，曾把「3 處可申請」切在畫面左邊、林口整個看不到
   const { openings } = JSON.parse(await read("data/manual/social-housing-openings.json"));
-  const margin = { x: 76, top: 48, bottom: 24 }, districts = [[25.17, 121.44], [24.95, 121.54], [25.07, 121.66], [24.97, 121.42]];
-  // 寬、高、左邊被面板蓋住的寬度；手機的面板在底部，高度已經扣掉
-  for (const [width, height, left] of [[320, 372, 0], [360, 544, 0], [375, 616, 0], [667, 317, 352], [768, 960, 0], [768, 960, 396], [1024, 704, 396], [1366, 704, 396], [1909, 848, 396], [1909, 848, 0]]) {
-    const size = { width, height };
-    // 標籤「可申請・剩 4 天」寬 142，左右各有 13 的留白；最小的 320px 手機只保證文字不被切到
-    const half = width - left < 330 ? 58 : 71;
-    for (const city of new Set(openings.map((opening) => opening.city))) {
-      const points = openings.filter((opening) => opening.city === city).map((opening) => [opening.latitude, opening.longitude]);
-      const { center, zoom } = cityCamera(districts, points, size, 11, left);
-      assert.ok(zoom >= 11 && zoom <= 12, `${city} ${width}px zoom ${zoom}`);
+  const places = [...openings.map(openingPlace), ...listings.homes.items.map(homePlace)].filter((place) => place.latitude !== null);
+  const map = await read("app/RentMap.tsx");
+  assert.match(map, /homeMargin = \(\) => \(\{ x: container\.clientWidth < 600 \? 68 : 80, y: 52 \}\)/);
+  for (const [width, height, left] of SCREENS) {
+    const x = width < 600 ? 68 : 80;
+    for (const city of new Set(places.map((place) => place.city))) {
+      const points = places.filter((place) => place.city === city).map((place) => [place.latitude, place.longitude]);
+      const { center, zoom } = viewCamera(points, { width, height }, left, { x, y: 52, near: 13 });
       for (const point of points) {
-        const at = containerPoint(point, center, zoom, size);
-        assert.ok(at.x >= left + half && at.x <= width - half && at.y >= margin.top - 1 && at.y <= size.height - margin.bottom + 1, `${city} ${width}px ${JSON.stringify(at)}`);
+        const at = containerPoint(point, center, zoom, { width, height });
+        // 標籤底部對準房子，高 38；最寬的「NT$20,270 起」大約 132
+        assert.ok(at.x >= left + 66 && at.x <= width - 66 && at.y >= 38 && at.y <= height, `${city} ${width}px ${JSON.stringify(at)}`);
       }
     }
   }
+});
+
+test("the five city names never overlap on the first screen", async () => {
+  const blocks = JSON.parse(await read("data/map-blocks.json"));
+  const anchors = blocks.city.map((shape) => ({ city: shape.city, point: [shape.label[1] / blocks.scale, shape.label[0] / blocks.scale] }));
+  assert.deepEqual(anchors.map(({ city }) => city).sort(), Object.keys(CITY_COLORS).sort(), "每個縣市都要有顏色");
+  for (const [width, height, left] of SCREENS) {
+    const { center, zoom } = viewCamera(anchors.map(({ point }) => point), { width, height }, left, { x: 46, y: height < 260 ? 20 : 30, near: 10 });
+    const placed = anchors.map(({ city, point }) => ({ city, ...containerPoint(point, center, zoom, { width, height }) }));
+    placed.forEach((a, index) => {
+      assert.ok(a.x - 39 >= left && a.x + 39 <= width && a.y >= 19 && a.y + 19 <= height, `${a.city} ${width}px`);
+      for (const b of placed.slice(index + 1)) assert.ok(Math.abs(a.x - b.x) >= 78 || Math.abs(a.y - b.y) >= 38, `${a.city} ${b.city} ${width}px`);
+    });
+  }
+});
+
+test("picking a district only moves the map when that district is out of sight, and aiming moves it once", async () => {
+  const margins = { x: 76, top: 48, bottom: 24 };
+  const camera = { center: [25.0, 121.5], zoom: 11 }, margin = { x: 48, top: 32, bottom: 32 }, size = { width: 375, height: 348 };
+  assert.equal(revealPoint([25.0, 121.5], camera, size, 0, margin), null);
+  const moved = revealPoint([25.4, 121.5], camera, size, 0, margin);
+  assert.ok(Math.abs(containerPoint([25.4, 121.5], moved, 11, size).y - 32) < 1);
   const already = [25.0, 121.5];
-  assert.deepEqual(centerToShow([already], already, 11, { width: 343, height: 400 }, margin), already, "看得到就不移動");
+  assert.deepEqual(centerToShow([already], already, 11, { width: 343, height: 400 }, margins), already, "看得到就不移動");
   // Google 移動後不會馬上回報新位置：先移動再讀位置，曾讓正式網站停在全景。位置要先算好，只移動一次
   const map = await read("app/RentMap.tsx"), start = map.indexOf("const aim = () => {"), focusing = map.slice(start, map.indexOf("    };", start));
-  assert.match(focusing, /cityCamera\(points, urgent/);
+  assert.match(focusing, /viewCamera\(points, size\(\), coveredRef\.current, margin\)/);
   assert.equal(focusing.match(/engine\.setView\(/g).length, 1);
   assert.doesNotMatch(focusing, /engine\.(fit|getCenter|getZoom)\(/);
+});
+
+// 2026-12 使用者：「我覺得用起來很不直覺，不知道到底在幹嘛」「我需要一個連三歲小孩都會用的UIUX」
+test("the rent page asks one thing at a time with big picture buttons", async () => {
+  const [page, map, css, home] = await Promise.all(["app/RentWorkspace.tsx", "app/RentMap.tsx", "app/rent.css", "app/Home.tsx"].map(read));
+  // 一打開先問住哪裡，不替使用者選縣市或行政區
+  assert.match(page, /const FIRST: View = \{ step: 'where', city: '', layout: 4, show: null, district: WHOLE_CITY, place: null, only: null \};/);
+  for (const question of ["你想住在哪裡？", "你要幾個房間？", "我能申請嗎？"]) assert.ok(page.includes(question), question);
+  // 不用打字；下拉選單只能放在收起來的「租金怎麼算的、換條件」裡
+  assert.doesNotMatch(page, /<input|<textarea/);
+  const details = page.slice(page.indexOf("function RentDetails("), page.indexOf("function Records("));
+  assert.equal(details.match(/<select/g).length, page.match(/<select/g).length);
+  assert.match(details, /return \(\s+<details className="rent-details"><summary>/);
+  // 地圖一次只畫一件事：有租金顏色的時候沒有房子標籤，有房子標籤的時候沒有租金顏色
+  assert.match(map, /if \(scene\.kind !== 'areas'\) \{\s+engine\.setAreas\(cityAreas\(\)\);\s+engine\.setPins\(scene\.kind === 'cities' \? cityPins\(\) : scene\.kind === 'homes' \? homePins\(scene\.pins, scene\.selected\) : \[\]\);\s+return;/);
+  assert.equal(map.match(/homePins\(/g).length, 1);
+  // 主要按鈕要夠大、有圖、字要夠大
+  const rule = (selector) => css.slice(css.indexOf(`\n${selector} {`), css.indexOf("}", css.indexOf(`\n${selector} {`)));
+  const size = (selector, property) => Number(rule(selector).match(new RegExp(`[ ;{]${property}:(\\d+)px`))?.[1]);
+  for (const selector of [".rent-pick", ".rent-switch button", ".rent-actions a,.rent-actions button", ".rent-places button,.rent-big"]) assert.ok(size(selector, "min-height") >= 64, selector);
+  for (const selector of [".rent-pick b", ".rent-hero p", ".rent-switch button", ".rent-places span span", ".rent-actions a,.rent-actions button", ".rent-ranks button", ".rent-more"]) assert.ok(size(selector, "font-size") >= 16, selector);
+  assert.equal(page.match(/className="rent-pick"/g).length, 3);
+  for (const button of page.match(/<button type="button" className="rent-pick".*?<\/button>/g)) assert.match(button, /Picture |choice\.picture/);
+  // 手機往回滑就是回上一步；所得不能放進網址或瀏覽紀錄
+  assert.match(page, /window\.history\[newStep \? 'pushState' : 'replaceState'\]\(\{ rent: next \}, ''\)/);
+  assert.doesNotMatch(page.match(/type View = \{.+\};/)[0], /income|people|answers/);
+  assert.match(home, /window\.addEventListener\("popstate", followMode\)/);
+});
+
+test("every big room button leads to an answer, in every city", () => {
+  assert.deepEqual(ROOM_CHOICES.map(({ layout }) => layout), [1, 2, 3, 4, 5, 6]);
+  for (const city of Object.keys(CITY_COLORS)) for (const { layout, name } of ROOM_CHOICES) {
+    const { building, parking } = commonCondition(rents, city, layout), counts = BUILDINGS.flatMap((_, type) => [0, 1].map((option) => rents.summary[city][WHOLE_CITY]?.[groupKey(layout, type, option)]?.market?.[3] ?? 0));
+    const count = rents.summary[city][WHOLE_CITY]?.[groupKey(layout, building, parking)]?.market?.[3] ?? 0;
+    // 電梯大樓不含車位夠多就用它，不夠才換成筆數最多的那一種
+    assert.ok(building === 0 && parking === 0 && count >= FEW_RENTS || count === Math.max(...counts), `${city} ${name}`);
+  }
+});
+
+test("houses match the room type, sort by deadline then rent, and compare within the same district only", async () => {
+  assert.deepEqual(["套房", "獨立套房", "一房型", "二房型", "三房型以上", "四房型", "雅房", "2房", "店面"].map(layoutsOf), [[2], [2], [3], [4], [5, 6], [6], [1, 0], [4], []]);
+  const { openings } = JSON.parse(await read("data/manual/social-housing-openings.json"));
+  const places = [...openings.map(openingPlace), ...listings.homes.items.map(homePlace)];
+  for (const place of places) for (const room of place.rooms) assert.ok(room.layouts.length, `${place.title} 的房型看不懂`);
+  for (const city of Object.keys(CITY_COLORS)) for (const { layout } of ROOM_CHOICES) {
+    const { shown, matched } = placesFor(places, city, layout);
+    assert.ok(shown.every((place) => place.city === city));
+    if (matched) for (const place of shown) assert.ok(shownRoom(place, layout).layouts.includes(layout));
+    const order = shown.map((place) => [place.opening?.closesAt ?? "9999", shownRoom(place, layout).rent]);
+    order.slice(1).forEach(([closes, rent], index) => assert.ok(closes > order[index][0] || closes === order[index][0] && rent >= order[index][1]));
+  }
+  // 「三房型以上」可能是 3 房，拿 4 房的行情比會說得太便宜
+  const large = homePlace({ id: 1, city: "臺北市", district: "萬華區", road: null, layout: "三房型以上", building: "公寓", rent: 22000, latitude: null, longitude: null });
+  assert.equal(roomText(shownRoom(large, 6)), "3 房以上");
+  const usual = usualRent(rents, large, 5);
+  if (usual) assert.deepEqual(usual, rents.summary.臺北市.萬華區["5|1|0"].market);
+  assert.equal(usualRent({ summary: { 臺北市: { 萬華區: { "5|1|0": { market: [1, 1, 1, FEW_RENTS - 1] } }, [WHOLE_CITY]: { "5|1|0": { market: [1, 1, 1, 900] } } } } }, large, 5), null, "這一區筆數不夠就不比，不能拿整個縣市來比");
+});
+
+test("the income buttons split exactly where the answer changes", () => {
+  for (const city of Object.keys(LIMITS)) for (const people of [1, 2, 3, 4, 8]) for (const level2Below of [null, 26625]) {
+    const bands = incomeBands(city, people, level2Below), { household, monthly } = LIMITS[city], managed = monthly * 12 * people;
+    const answer = (income) => { const { social, managed: rented, level } = checkEligibility(city, { people, income, ownsHome: "no", overAssets: "no", certificate: false }, level2Below); return `${social}|${rented}|${level}`; };
+    const cuts = [...(level2Below && level2Below * 12 * people < household ? [level2Below * 12 * people] : []), Math.min(household, managed), managed].filter((cut, index, all) => all.indexOf(cut) === index).sort((a, b) => a - b);
+    assert.equal(bands.length, cuts.length + 1);
+    bands.forEach(({ income }, index) => {
+      const from = index ? cuts[index - 1] + 1 : 0, to = index < cuts.length ? cuts[index] - 1 : cuts[index - 1] * 3;
+      for (const value of [from, income, to]) assert.equal(answer(value), answer(income), `${city} ${people} 人 ${value}`);
+    });
+  }
+  // 按鈕選的是範圍，不能寫出「你平均每人多少」這種使用者沒填過的數字
+  const { reasons } = checkEligibility("新北市", { people: 1, income: 9_999_999, ownsHome: "no", overAssets: "no", certificate: false });
+  assert.ok(reasons.length && reasons.every((reason) => !/833,333|999\.9/.test(reason)));
 });

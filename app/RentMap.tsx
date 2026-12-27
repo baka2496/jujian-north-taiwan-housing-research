@@ -3,49 +3,53 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { LABEL_HEIGHT, labelSpot, placeAreaLabels } from './map-areas';
 import type { MapArea, MapPin } from './map-engine';
-import { cityCamera, fromWorldPixel, worldPixel, type LatLng } from './map-geo';
+import { fromWorldPixel, revealPoint, viewCamera, worldPixel, type LatLng, type ViewMargin } from './map-geo';
 import { estimateLabelWidth, groupMapLabels } from './map-layout';
 import type { XY } from './map-blocks';
-import { FEW_RENTS, MIN_RENTS, money, rentColor, type RentSummary } from './rent-market';
-import { deadlineLabel, deadlineText, openingState, type Opening, type RentHome } from './rent-openings';
+import { areaKey, FEW_RENTS, money, rentColor, type RentSummary } from './rent-market';
+import { CITY_COLORS } from './rent-places';
 import { escapeHtml, occupiedBoxes, useMapEngine, type MapCamera } from './use-map-engine';
 
 export type RentArea = { key: string; city: string; district: string; title: string; rings: LatLng[][]; world: XY[][]; anchor: XY; radius: number };
-export type RentShapes = { districts: RentArea[]; cities: { key: string; rings: LatLng[][] }[] };
-/** 要對準哪個縣市；每按一次縣市按鈕就是一個新的物件，才會重新對準 */
-export type RentFocus = { city: string };
-type LocatedHome = RentHome & { latitude: number; longitude: number };
-type Picked = { openings: Opening[]; homes: LocatedHome[] };
+export type RentShapes = { districts: RentArea[]; cities: { key: string; rings: LatLng[][]; anchor: XY }[] };
+/** 地圖上的一個房子；文字由畫面算好，地圖只負責放上去 */
+export type RentPin = { id: string; point: LatLng; text: string; label: string };
+/**
+ * 2026-12 使用者：「不知道到底在幹嘛」「我需要一個連三歲小孩都會用的UIUX」。
+ * 地圖一次只畫一件事：選縣市、這個縣市、房子、哪一區便宜，四種畫面不會疊在一起。
+ */
+export type RentScene =
+  | { kind: 'cities' }
+  | { kind: 'city'; city: string }
+  | { kind: 'homes'; city: string; pins: RentPin[]; selected: string | null; only: string[] }
+  | { kind: 'areas'; city: string; rents: Map<string, RentSummary>; steps: number[]; district: string };
 type Props = {
-  shapes: RentShapes; focus: RentFocus; selectedKey: string;
-  rents: Map<string, RentSummary>; steps: number[]; condition: string;
-  openings: Opening[]; homes: RentHome[]; now: Date;
-  /** 浮在地圖上的面板；對準縣市和排標籤時要避開 */
+  shapes: RentShapes; scene: RentScene;
+  /** 浮在地圖上的面板；對準和排標籤時要避開 */
   panel: RefObject<HTMLElement | null>;
-  onDistrict: (city: string, district: string) => void; onShowOpening: (opening: Opening) => void;
+  onCity: (city: string) => void; onDistrict: (city: string, district: string) => void;
+  /** 按到一個房子，或是疊在一起的好幾個 */
+  onHomes: (ids: string[]) => void;
 };
-const start: MapCamera = { center: [25.03, 121.45], zoom: 10 };
-/** 拉近到這一級，臺北市的房子才從小圓點變成租金標籤，全景才不會被蓋滿 */
-const HOME_PRICE_ZOOM = 14;
-const located = (home: RentHome): home is LocatedHome => home.latitude !== null && home.longitude !== null;
-const rentText = (summary: RentSummary | undefined) => summary ? `${money(summary[0])}・${summary[3]} 筆${summary[3] < FEW_RENTS ? '（筆數少，只供參考）' : ''}` : `近一年不到 ${MIN_RENTS} 筆，不列數字`;
+const start: MapCamera = { center: [24.95, 121.3], zoom: 9 };
+/** 換了要看的東西才重新對準；只是換一區或換條件，地圖留在原地 */
+const aimKey = (scene: RentScene) => scene.kind === 'homes' ? `homes|${scene.city}|${scene.selected ?? `${scene.pins.map((pin) => pin.id).join()}|${scene.only.join()}`}` : scene.kind === 'cities' ? 'cities' : `${scene.kind}|${scene.city}`;
 
-export default function RentMap({ shapes, focus, selectedKey, rents, steps, condition, openings, homes, now, panel, onDistrict, onShowOpening }: Props) {
+export default function RentMap({ shapes, scene, panel, onCity, onDistrict, onHomes }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const cameraRef = useRef<MapCamera | undefined>(undefined);
   const renderRef = useRef<(() => void) | null>(null);
-  /** 使用者還沒自己移動地圖前，視窗或面板變了就重新對準縣市；移動過就不再動它 */
+  /** 使用者還沒自己移動地圖前，視窗或面板變了就重新對準；移動過就不再動它 */
   const aimRef = useRef<{ aim: () => void; covered: () => number } | null>(null);
   const movedRef = useRef(false), coveredRef = useRef(0);
-  const focusedRef = useRef<RentFocus | null>(null);
-  const callbacksRef = useRef({ onDistrict });
-  const [hovered, setHovered] = useState<RentArea | null>(null);
-  const [picked, setPicked] = useState<Picked | null>(null);
+  const aimedRef = useRef(''), districtRef = useRef('');
+  const callbacksRef = useRef({ onCity, onDistrict, onHomes });
+  const [hovered, setHovered] = useState<{ key: string; title: string; text: string } | null>(null);
   const { engine, failed, canvasKey } = useMapEngine(containerRef, cameraRef, {
     start, onUserNavigate: () => { movedRef.current = true; },
     onResize: () => { if (!movedRef.current) aimRef.current?.aim(); renderRef.current?.(); },
   });
-  useEffect(() => { callbacksRef.current = { onDistrict }; }, [onDistrict]);
+  useEffect(() => { callbacksRef.current = { onCity, onDistrict, onHomes }; }, [onCity, onDistrict, onHomes]);
   // 面板打開、收起或變高時重新排標籤，價格才不會被蓋住
   useEffect(() => {
     if (!panel.current) return;
@@ -61,71 +65,81 @@ export default function RentMap({ shapes, focus, selectedKey, rents, steps, cond
   useEffect(() => {
     if (!engine) return;
     const container = containerRef.current!;
+    const toLatLng = ([x, y]: XY) => fromWorldPixel(x, y, 0);
+    const size = () => ({ width: container.clientWidth, height: container.clientHeight });
+
+    const line = (key: string, rings: LatLng[][], stroke: string, strokeWeight: number, fillOpacity = 0): MapArea => ({ key, rings, fill: stroke, fillOpacity, stroke, strokeWeight, strokeOpacity: 1 });
+    const cityAreas = (): MapArea[] => scene.kind === 'cities'
+      ? shapes.cities.map(({ key, rings }) => ({ key: `pick:${key}`, rings, fill: CITY_COLORS[key], fillOpacity: .6, stroke: '#ffffff', strokeWeight: 3, strokeOpacity: 1, onClick: () => callbacksRef.current.onCity(key) }))
+      : shapes.cities.filter(({ key }) => key === scene.city).map(({ key, rings }) => scene.kind === 'areas' ? line(`outline:${key}`, rings, '#475569', 2) : line(`only:${key}`, rings, CITY_COLORS[key], 4, scene.kind === 'city' ? .4 : .08));
+
+    const cityPins = (): MapPin[] => shapes.cities.map(({ key, anchor }) => ({
+      point: toLatLng(anchor), width: 78, height: 38, anchor: 'center', className: 'rent-city-host', label: `選${key}`,
+      html: `<span class="rent-city-label">${key}</span>`, onClick: () => callbacksRef.current.onCity(key),
+    }));
+
+    /** 按到疊在一起的房子：一定會拉近，才看得出每一個在哪裡 */
+    const openGroup = (ids: string[]) => {
+      if (scene.kind !== 'homes') return;
+      const camera = viewCamera(scene.pins.filter((pin) => ids.includes(pin.id)).map((pin) => pin.point), size(), covered(), { ...homeMargin(), near: 17 });
+      aimedRef.current = aimKey({ ...scene, selected: null, only: ids });
+      movedRef.current = true;
+      engine.setView(camera.center, Math.min(17, Math.max(camera.zoom, engine.getZoom() + 1)));
+      callbacksRef.current.onHomes(ids);
+    };
+    const homePins = (pins: RentPin[], selected: string | null): MapPin[] => {
+      const byId = new Map(pins.map((pin) => [pin.id, pin])), chosen = selected === null ? undefined : byId.get(selected);
+      const textOf = (ids: string[]) => ids.length > 1 ? `${ids.length} 個房子` : byId.get(ids[0])!.text;
+      // 房子的標籤字比較大（16px 粗體），寬度要跟著放大，金額才不會被切掉
+      const widthOf = (ids: string[]) => Math.ceil(estimateLabelWidth(textOf(ids), undefined, 0) * 1.2) + 28;
+      const draw = (ids: string[]): MapPin => ({
+        point: [0, 1].map((axis) => ids.reduce((sum, id) => sum + byId.get(id)!.point[axis], 0) / ids.length) as LatLng,
+        width: widthOf(ids), height: 38, anchor: 'bottom', className: 'map-pin-host', selected: ids[0] === selected,
+        label: ids.map((id) => byId.get(id)!.label).join('；'), onClick: () => ids.length > 1 ? openGroup(ids) : callbacksRef.current.onHomes(ids),
+        html: `<span class="map-pin rent-pin${ids[0] === selected ? ' is-selected' : ''}">${escapeHtml(textOf(ids))}</span>`,
+      });
+      // 正在看的那一個自己一個標籤，不併進別人那一組
+      const others = pins.filter((pin) => pin !== chosen && engine.contains(pin.point, .12)).map((pin) => ({ id: pin.id, ...engine.project(pin.point) }));
+      return [...groupMapLabels(others, widthOf, 38, 6).map(({ ids }) => draw(ids)), ...(chosen ? [draw([chosen.id])] : [])];
+    };
+
     const render = () => {
       const zoom = engine.getZoom(), center = engine.getCenter();
       cameraRef.current = { center, zoom };
-      const select = (area: RentArea) => { setPicked(null); callbacksRef.current.onDistrict(area.city, area.district); };
-      const hover = (area: RentArea) => (inside: boolean) => setHovered((current) => inside ? area : current?.key === area.key ? null : current);
-
-      const areas = shapes.districts.map((area): MapArea => {
-        const summary = rents.get(area.key);
-        return {
-          key: area.key, rings: area.rings, fill: summary ? rentColor(summary[0], steps) : '#64748b',
-          fillOpacity: !summary ? .16 : summary[3] < FEW_RENTS ? .4 : .7, stroke: '#ffffff', strokeWeight: 1.5, strokeOpacity: .9,
-          onClick: () => select(area), onHover: hover(area),
-        };
-      });
-      const line = (key: string, rings: LatLng[][], stroke: string, strokeWeight: number): MapArea => ({ key, rings, fill: '#000000', fillOpacity: 0, stroke, strokeWeight, strokeOpacity: 1 });
-      const selected = shapes.districts.find((area) => area.key === selectedKey);
-      engine.setAreas([...areas, ...shapes.cities.map(({ key, rings }) => line(`outline:${key}`, rings, '#475569', 2)), ...(selected ? [line(`selected:${selected.key}`, selected.rings, '#0f172a', 4)] : [])]);
-
-      const pins: MapPin[] = [];
-      const addPin = (point: LatLng, text: string, className: string, width: number, label: string, items: Picked) => pins.push({
-        point, width, height: 36, anchor: 'bottom', className: 'map-pin-host', label,
-        html: `<span class="map-pin ${className}">${escapeHtml(text)}</span>`, onClick: () => setPicked(items),
-      });
-      const middle = (points: LatLng[]): LatLng => [0, 1].map((axis) => points.reduce((sum, point) => sum + point[axis], 0) / points.length) as LatLng;
-      /** 靠太近的標籤併成一個，點開再列出每一個 */
-      const grouped = <T extends { id: string | number; latitude: number; longitude: number }>(items: T[], textOf: (group: T[]) => string, draw: (group: T[], text: string, width: number, point: LatLng) => void) => {
-        const byId = new Map(items.map((item) => [String(item.id), item]));
-        const membersOf = (ids: string[]) => ids.map((id) => byId.get(id)!);
-        const widthOf = (ids: string[]) => estimateLabelWidth(textOf(membersOf(ids)), undefined, 26);
-        const points = items.filter((item) => engine.contains([item.latitude, item.longitude], .12)).map((item) => ({ id: String(item.id), ...engine.project([item.latitude, item.longitude]) }));
-        for (const { ids } of groupMapLabels(points, widthOf, 36, 6)) {
-          const members = membersOf(ids);
-          draw(members, textOf(members), widthOf(ids), middle(members.map((item): LatLng => [item.latitude, item.longitude])));
-        }
-      };
-      const places = homes.filter(located);
-      const homeLabel = (home: LocatedHome) => `${home.district}${home.road ?? ''}，每月 ${money(home.rent)}，概略位置`;
-      if (zoom < HOME_PRICE_ZOOM) for (const home of places) pins.push({
-        point: [home.latitude, home.longitude], width: 24, height: 24, anchor: 'center', className: 'rent-dot-host', html: '<span class="rent-dot"></span>',
-        label: homeLabel(home), onClick: () => setPicked({ openings: [], homes: [home] }),
-      });
-      else grouped(places, (group) => group.length > 1 ? `${group.length} 戶出租 ＋` : money(group[0].rent), (group, text, width, point) => addPin(point, text, 'rent-pin-home', width, group.map(homeLabel).join('；'), { openings: [], homes: group }));
-      const openingText = (opening: Opening) => openingState(opening, now) === 'before' ? `${Number(opening.opensAt.slice(5, 7))}/${Number(opening.opensAt.slice(8, 10))} 開放申請` : `可申請・${deadlineText(opening.closesAt, now).text}`;
-      grouped(openings, (group) => group.length > 1 ? `${group.length} 處可申請 ＋` : openingText(group[0]), (group, text, width, point) => addPin(point, text, 'rent-pin-opening', width, group.map((opening) => `${opening.name}，${openingText(opening)}`).join('；'), { openings: group, homes: [] }));
-
-      const size = { width: container.clientWidth, height: container.clientHeight };
-      const middlePixel = worldPixel(center[0], center[1], zoom);
-      const origin = { x: middlePixel.x - size.width / 2, y: middlePixel.y - size.height / 2 };
-      const nameOf = (area: RentArea) => { const count = rents.get(area.key)?.[3]; return count !== undefined && count < FEW_RENTS ? `${area.district}・${count} 筆` : area.district; };
-      const priceOf = (area: RentArea) => { const summary = rents.get(area.key); return summary ? summary[0].toLocaleString('en-US') : '資料不足'; };
-      const labels = shapes.districts.flatMap((area) => {
-        if (!rents.has(area.key) && area.key !== selectedKey) return [];
-        const spot = labelSpot(area, origin, zoom, size);
-        return spot ? [{ key: area.key, ...spot, weight: area.key === selectedKey ? Infinity : rents.get(area.key)![3], nameWidth: estimateLabelWidth(nameOf(area), undefined, 4), priceWidth: estimateLabelWidth(priceOf(area), undefined, 8) }] : [];
-      });
-      const byKey = new Map(shapes.districts.map((area) => [area.key, area]));
-      for (const { key, mode, x, y, width } of placeAreaLabels(labels, occupiedBoxes(container, container.closest('.rent-workspace'), engine, pins))) {
-        const area = byKey.get(key)!;
-        pins.push({
-          point: fromWorldPixel(origin.x + x, origin.y + y, zoom), width, height: LABEL_HEIGHT[mode], anchor: 'center', className: 'map-area-host',
-          html: `<span class="map-area-label">${mode === 'full' ? `<small>${escapeHtml(nameOf(area))}</small>` : ''}<b>${priceOf(area)}</b></span>`,
-          label: `${area.title}，${rentText(rents.get(key))}`, onClick: () => select(area), onHover: hover(area),
-        });
+      if (scene.kind !== 'areas') {
+        engine.setAreas(cityAreas());
+        engine.setPins(scene.kind === 'cities' ? cityPins() : scene.kind === 'homes' ? homePins(scene.pins, scene.selected) : []);
+        return;
       }
-      engine.setPins(pins);
+      const { rents, steps, city, district } = scene, selectedKey = areaKey(city, district);
+      const inCity = shapes.districts.filter((area) => area.city === city);
+      const priceOf = (area: RentArea) => { const summary = rents.get(area.key); return summary ? `${summary[0].toLocaleString('en-US')}${summary[3] < FEW_RENTS ? '＊' : ''}` : '資料不足'; };
+      const say = (area: RentArea) => { const summary = rents.get(area.key); return summary ? `一個月大概 ${money(summary[0])}${summary[3] < FEW_RENTS ? '（租約少，只供參考）' : ''}` : '租約太少，資料不足'; };
+      const select = (area: RentArea) => () => callbacksRef.current.onDistrict(area.city, area.district);
+      const hover = (area: RentArea) => (inside: boolean) => setHovered((current) => inside ? { key: area.key, title: area.title, text: say(area) } : current?.key === area.key ? null : current);
+      const selected = inCity.find((area) => area.key === selectedKey);
+      engine.setAreas([...inCity.map((area): MapArea => {
+        const summary = rents.get(area.key);
+        return { key: area.key, rings: area.rings, fill: summary ? rentColor(summary[0], steps) : '#64748b', fillOpacity: summary ? .7 : .2, stroke: '#ffffff', strokeWeight: 1.5, strokeOpacity: .9, onClick: select(area), onHover: hover(area) };
+      }), ...cityAreas(), ...(selected ? [line(`selected:${selected.key}`, selected.rings, '#0f172a', 4)] : [])]);
+
+      const view = size(), middle = worldPixel(center[0], center[1], zoom), origin = { x: middle.x - view.width / 2, y: middle.y - view.height / 2 };
+      const labels = inCity.flatMap((area) => {
+        if (!rents.has(area.key) && area !== selected) return [];
+        const spot = labelSpot(area, origin, zoom, view, 38);
+        return spot ? [{ key: area.key, ...spot, weight: area === selected ? Infinity : rents.get(area.key)![3], nameWidth: estimateLabelWidth(area.district, undefined, 4), priceWidth: estimateLabelWidth(priceOf(area), undefined, 8) }] : [];
+      });
+      const byKey = new Map(inCity.map((area) => [area.key, area]));
+      // 畫面外也當成被佔住，名稱才不會往外移到被切掉
+      const edges = [-500, view.width + 500].map((x) => ({ x, y: view.height / 2, width: 1000, height: view.height })).concat([-500, view.height + 500].map((y) => ({ x: view.width / 2, y, width: view.width, height: 1000 })));
+      engine.setPins(placeAreaLabels(labels, [...occupiedBoxes(container, container.closest('.rent-workspace'), engine, []), ...edges]).map(({ key, mode, x, y, width }): MapPin => {
+        const area = byKey.get(key)!;
+        return {
+          point: fromWorldPixel(origin.x + x, origin.y + y, zoom), width, height: LABEL_HEIGHT[mode], anchor: 'center', className: 'map-area-host',
+          html: `<span class="map-area-label">${mode === 'full' ? `<small>${escapeHtml(area.district)}</small>` : ''}<b>${priceOf(area)}</b></span>`,
+          label: `${area.title}，${say(area)}`, onClick: select(area), onHover: hover(area),
+        };
+      }));
     };
     renderRef.current = render;
     /** 面板蓋住左邊多寬：打開時才算；手機橫放很矮，收起來也占掉左上一大塊。手機直放的面板在底部，不算 */
@@ -133,50 +147,60 @@ export default function RentMap({ shapes, focus, selectedKey, rents, steps, cond
       const card = panel.current, box = card?.getBoundingClientRect(), frame = container.getBoundingClientRect();
       return box && box.width < frame.width * .6 && (card!.dataset.open === 'true' || box.height > frame.height * .35) ? Math.round(box.right - frame.left) : 0;
     };
+    /** 房子標籤的一半寬度和高度；手機窄，留剛好就好 */
+    const homeMargin = () => ({ x: container.clientWidth < 600 ? 68 : 80, y: 52 });
+    const corners = (areas: { world: XY[][] }[]) => areas.flatMap(({ world }) => {
+      const xs = world[0].map((point) => point[0]), ys = world[0].map((point) => point[1]);
+      return [toLatLng([Math.min(...xs), Math.min(...ys)]), toLatLng([Math.max(...xs), Math.max(...ys)])];
+    });
+    /** 這個畫面要看得到哪些點 */
+    const target = (): { points: LatLng[]; margin: ViewMargin } => {
+      if (scene.kind === 'cities') return { points: shapes.cities.map(({ anchor }) => toLatLng(anchor)), margin: { x: 46, y: container.clientHeight < 260 ? 20 : 30, near: 10 } };
+      const inCity = shapes.districts.filter((area) => area.city === scene.city);
+      if (scene.kind === 'city') return { points: corners(inCity), margin: { x: 12, y: 12, near: 12 } };
+      if (scene.kind === 'homes') {
+        const chosen = scene.pins.filter((pin) => pin.id === scene.selected), group = scene.pins.filter((pin) => scene.only.includes(pin.id));
+        const shown = chosen.length ? chosen : group.length ? group : scene.pins;
+        return shown.length ? { points: shown.map((pin) => pin.point), margin: { ...homeMargin(), near: chosen.length ? 15 : group.length ? 17 : 13 } } : { points: corners(inCity), margin: { x: 12, y: 12, near: 12 } };
+      }
+      // 只對準租約多的行政區：新北市含山區很大，全部塞進畫面會小到看不清楚；手機至少拉近到 11 級才放得下區名
+      const known = inCity.filter((area) => scene.rents.has(area.key)), many = known.filter((area) => scene.rents.get(area.key)![3] >= FEW_RENTS);
+      const shown = many.length > 2 ? many : known.length ? known : inCity, narrow = container.clientWidth < 600;
+      return { points: shown.map(({ anchor }) => toLatLng(anchor)), margin: { x: narrow ? 24 : 40, y: narrow ? 24 : 30, near: 12, far: known.length ? 11 : 8 } };
+    };
     const aim = () => {
-      // 只對準租約多的行政區：新北市含山區很大，全部塞進畫面會小到看不清楚
-      const inCity = shapes.districts.filter((area) => area.city === focus.city);
-      const known = inCity.filter((area) => rents.has(area.key)), many = known.filter((area) => rents.get(area.key)![3] >= FEW_RENTS);
-      const shown = many.length > 2 ? many : known.length ? known : inCity;
-      const points = shown.map(({ anchor: [x, y] }) => fromWorldPixel(x, y, 0));
-      // 可以申請的社會住宅有期限，一打開就要看得到，不能被切在畫面外
-      const urgent = openings.filter((opening) => opening.city === focus.city).map((opening): LatLng => [opening.latitude, opening.longitude]);
       // 一次算好再移動：Google 移動後不會馬上回報新位置，邊移動邊讀會停在舊的地方
+      const { points, margin } = target();
       coveredRef.current = covered();
-      const camera = cityCamera(points, urgent, { width: container.clientWidth, height: container.clientHeight }, known.length ? 11 : 8, coveredRef.current);
+      const camera = viewCamera(points, size(), coveredRef.current, margin);
       engine.setView(camera.center, camera.zoom);
     };
     aimRef.current = { aim, covered };
-    if (focusedRef.current !== focus) {
-      focusedRef.current = focus;
+    const wanted = aimKey(scene), district = scene.kind === 'areas' ? scene.district : '';
+    if (aimedRef.current !== wanted) {
+      aimedRef.current = wanted;
       movedRef.current = false;
       aim();
-      setPicked(null);
       setHovered(null);
+    } else if (district !== districtRef.current && scene.kind === 'areas' && cameraRef.current) {
+      // 從清單選了畫面外的一區，移過去讓人看得到
+      const area = shapes.districts.find((item) => item.key === areaKey(scene.city, district));
+      const center = area && revealPoint(toLatLng(area.anchor), cameraRef.current, size(), covered(), { x: 48, top: 32, bottom: 32 });
+      if (center) { movedRef.current = true; engine.setView(center, cameraRef.current.zoom); }
     }
+    districtRef.current = district;
     render();
     const stop = engine.onSettled(render);
     return () => { stop(); renderRef.current = null; aimRef.current = null; };
-  }, [engine, shapes, focus, selectedKey, rents, steps, openings, homes, now, panel]);
+  }, [engine, shapes, scene, panel]);
 
   return (
-    <div className="rent-map">
+    <div className="rent-map" data-scene={scene.kind}>
       <div className="interactive-map" data-map-engine={engine?.kind ?? 'loading'} lang="zh-Hant-TW">
-        {hovered && !picked && <p className="map-area-info" aria-hidden="true"><b>{hovered.title}</b>{condition}<br />{rentText(rents.get(hovered.key))}</p>}
-        <div key={canvasKey} className="interactive-map-canvas" ref={containerRef} role="application" aria-label="租金地圖，可拖曳移動、使用加減按鈕縮放" />
-        {failed && <p className="map-load-message" role="alert">地圖暫時無法載入，面板裡的行政區選單和清單一樣能用。</p>}
+        {hovered && scene.kind === 'areas' && <p className="map-area-info" aria-hidden="true"><b>{hovered.title}</b>{hovered.text}</p>}
+        <div key={canvasKey} className="interactive-map-canvas" ref={containerRef} role="application" aria-label="租房地圖，可拖曳移動、使用加減按鈕縮放" />
+        {failed && <p className="map-load-message" role="alert">地圖暫時無法載入，用按鈕選一樣可以找房子。</p>}
       </div>
-      {picked && <aside className="rent-map-card" aria-label="地圖上選到的房子" role="status">
-        <button type="button" className="rent-map-close" aria-label="關閉" onClick={() => setPicked(null)}>×</button>
-        {picked.openings.map((opening) => <div key={opening.id}>
-          <strong>{opening.name}・{opening.district}</strong><span>一般家庭月租 {money(Math.min(...opening.rooms.map((room) => room.rent.level2[0])))} 起</span><span>{deadlineLabel(opening.closesAt)} 截止</span>
-          <button type="button" className="rent-link" onClick={() => { setPicked(null); onShowOpening(opening); }}>看房型和申請方式</button>
-        </div>)}
-        {picked.homes.map((home) => <div key={home.id}>
-          <strong>{money(home.rent)}</strong><span>{home.district}{home.road && `・${home.road}`}</span><span>{home.layout}・{home.building}{home.area && `・${home.area} 坪`}</span>
-          <a href={home.url} target="_blank" rel="noreferrer">到官網看這一戶</a>
-        </div>)}
-      </aside>}
     </div>
   );
 }
