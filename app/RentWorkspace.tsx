@@ -189,7 +189,7 @@ function RentPage({ data }: { data: Rentals }) {
                 <span><strong>{money(shownRoom(item, layout).rent)}{item.opening && <em> 起</em>}</strong><span>{item.district}・{item.title}</span>{(!matched || shownRoom(item, layout).layouts.length > 1) && <small>{roomText(shownRoom(item, layout))}</small>}{item.latitude === null && <small>位置未確認，地圖上沒有</small>}{item.opening && <Deadline opening={item.opening} now={now} />}</span>
                 <NextArrow />
               </button></li>)}</ul>
-              <p className="rent-note">這些是政府幫忙出租的房子。一般房東自己出租的，這裡沒有收錄。</p>
+              <p className="rent-note">{shown.some(({ opening }) => opening) && '「起」是一般家庭的最低月租，有低收或中低收證明的更低。'}這些是政府幫忙出租的房子。一般房東自己出租的，這裡沒有收錄。</p>
             </> : <>
               {!shown.length && <>
                 <h3>這裡找得到{city}的房子</h3>
@@ -237,7 +237,7 @@ function PlaceDetail({ place, layout, now, usual, homes, onCheck }: { place: Pla
   return (
     <>
       <div className="rent-hero">
-        <p>{place.district}，{roomText(room)}一個月{opening && '最低'}</p><strong>{money(room.rent)}</strong>
+        <p>{place.district} {roomText(room)}，{opening ? '一般家庭每月最低' : '一個月'}</p><strong>{money(room.rent)}</strong>
         {gap >= 500 ? <small className="good">比附近{opening ? '最多' : ''}便宜約 {money(gap)}</small> : usual && <small>{gap <= -500 ? `比附近貴約 ${money(-gap)}` : '和附近差不多'}</small>}
       </div>
       {usual && <div className="rent-bars">{bar(opening ? '這裡最低' : '這裡', room.rent, true)}{bar(`${place.district}一般`, usual[0], false)}</div>}
@@ -247,6 +247,7 @@ function PlaceDetail({ place, layout, now, usual, homes, onCheck }: { place: Pla
         {opening ? <Out href={opening.applyUrl}>{before ? '到官網看公告' : '到官網申請'}</Out> : <Out href={home!.url}>到官網看照片、約看房</Out>}
         <button type="button" onClick={onCheck}>我能申請嗎？</button>
       </p>
+      {room.highest && room.certificate && <p className="rent-note">月租看收入：一般家庭收入較高的最多 {money(room.highest)}；有低收或中低收證明的 {money(room.certificate)} 起。</p>}
       {opening && <details className="rent-details"><summary>全部房型和租金</summary>
         <table className="rent-table">
           <thead><tr><th scope="col">房型</th><th scope="col">一般家庭月租</th><th scope="col">有低收或中低收證明</th></tr></thead>
