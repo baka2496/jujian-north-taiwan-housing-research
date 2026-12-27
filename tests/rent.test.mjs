@@ -357,6 +357,19 @@ test("houses match the room type, sort by deadline then rent, and compare within
   assert.equal(usualRent({ summary: { 臺北市: { 萬華區: { "5|1|0": { market: [1, 1, 1, FEW_RENTS - 1] } }, [WHOLE_CITY]: { "5|1|0": { market: [1, 1, 1, 900] } } } } }, large, 5), null, "這一區筆數不夠就不比，不能拿整個縣市來比");
 });
 
+test("the lowest rent always says who it is for", async () => {
+  // 2026-12 上線後發現：「一個月最低 NT$20,270」其實只是一般家庭的最低，有低收證明的是 NT$12,420 起，收入較高的要付到 NT$26,930
+  const { openings } = JSON.parse(await read("data/manual/social-housing-openings.json"));
+  for (const opening of openings) openingPlace(opening).rooms.forEach((room, index) => {
+    const { level1, level2, level3 } = opening.rooms[index].rent;
+    assert.deepEqual([room.certificate, room.rent, room.highest], [Math.min(...level1), Math.min(...level2, ...level3), Math.max(...level2, ...level3)], opening.name);
+  });
+  const page = await read("app/RentWorkspace.tsx");
+  assert.match(page, /\{opening \? '一般家庭每月最低' : '一個月'\}/);
+  assert.match(page, /月租看收入：一般家庭收入較高的最多 \{money\(room\.highest\)\}；有低收或中低收證明的 \{money\(room\.certificate\)\} 起/);
+  assert.match(page, /「起」是一般家庭的最低月租，有低收或中低收證明的更低。/);
+});
+
 test("the income buttons split exactly where the answer changes", () => {
   for (const city of Object.keys(LIMITS)) for (const people of [1, 2, 3, 4, 8]) for (const level2Below of [null, 26625]) {
     const bands = incomeBands(city, people, level2Below), { household, monthly } = LIMITS[city], managed = monthly * 12 * people;

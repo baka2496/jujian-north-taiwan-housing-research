@@ -25,19 +25,20 @@ export function layoutsOf(name: string): number[] {
 }
 
 /** layouts 由小到大：「三房型以上」是 [3 房, 4 房以上]，比價時用比較小的那一種，才不會說得太便宜 */
-export type PlaceRoom = { layouts: number[]; rent: number };
+/** rent：一般家庭最低的月租。社會住宅看收入，highest 是一般家庭最高，certificate 是有低收或中低收證明的最低 */
+export type PlaceRoom = { layouts: number[]; rent: number; highest?: number; certificate?: number };
 export type Place = {
   id: string; city: string; district: string; title: string; latitude: number | null; longitude: number | null;
   rooms: PlaceRoom[]; building: number;
   opening?: Opening; home?: RentHome;
 };
 
-/** 一般家庭最低的那一級月租；低收入戶的更低，另外在細節寫 */
+/** 一般家庭最低的那一級月租；有低收或中低收證明的更低，畫面要寫出來，不能把這個數字說成「最低」 */
 export const lowestRent = (room: OpeningRoom) => room.rent.level2[0];
 
 export const openingPlace = (opening: Opening): Place => ({
   id: opening.id, city: opening.city, district: opening.district, title: opening.name, latitude: opening.latitude, longitude: opening.longitude,
-  rooms: opening.rooms.map((room) => ({ layouts: layoutsOf(room.name), rent: lowestRent(room) })), building: 0, opening,
+  rooms: opening.rooms.map((room) => ({ layouts: layoutsOf(room.name), rent: lowestRent(room), highest: room.rent.level3[1], certificate: room.rent.level1[0] })), building: 0, opening,
 });
 export const homePlace = (home: RentHome): Place => ({
   id: `home-${home.id}`, city: home.city, district: home.district, title: home.road ?? home.district, latitude: home.latitude, longitude: home.longitude,
