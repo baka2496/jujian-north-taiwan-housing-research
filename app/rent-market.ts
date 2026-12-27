@@ -59,17 +59,6 @@ export function rentGap(market: RentAnswer | null, social: RentAnswer | null): n
   return Math.round((market.summary[0] - social.summary[0]) / 100) * 100;
 }
 
-/** 一打開先看哪一區、含不含車位：挑兩種租約都最多的，才有得比。換縣市時，原本的車位選項還有得比就不改。 */
-export function firstView(index: RentIndex, city: string, layout: number, building: number, keepParking?: number): { district: string; parking: number } {
-  const views = Object.entries(index.summary[city] ?? {}).filter(([name]) => name !== WHOLE_CITY).flatMap(([district, groups]) => [0, 1].map((parking) => {
-    const group = groups[groupKey(layout, building, parking)];
-    return { district, parking, count: Math.min(group?.market?.[3] ?? 0, group?.social?.[3] ?? 0) };
-  }));
-  views.sort((a, b) => b.count - a.count);
-  const { district, parking } = views.find((view) => view.parking === keepParking && view.count >= MIN_RENTS) ?? views[0] ?? { district: WHOLE_CITY, parking: 0 };
-  return { district, parking };
-}
-
 /** 租金地圖的顏色：同一個色系，越深越貴；用紫色，才不會和建案地圖的房價（橘色）搞混 */
 export const RENT_COLORS = ['#b9a9ee', '#9a82e0', '#7a5bcb', '#5a3aa8', '#3a217a'];
 export const areaKey = (city: string, district: string) => `${city}::${district}`;
