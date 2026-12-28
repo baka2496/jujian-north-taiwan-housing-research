@@ -3,12 +3,12 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { loadMapBlocks, loadRentRecords, loadRentals, type Rentals } from './site-data';
 import { areaGeometry } from './map-areas';
-import { OfficialPhotos, PhotoThumb, RentPhotos } from './RentPhotos';
+import { PhotoThumb, RentPhotos } from './RentPhotos';
 import RentMap, { type RentScene, type RentShapes } from './RentMap';
 import { BackArrow, CityPicture, CoinPicture, CoinsPicture, DownArrow, HousePicture, NextArrow, NoPicture, PaperPicture, PeoplePicture, PhoneMark, RoomPicture, TowerPicture, UnsurePicture, UpArrow, YesPicture } from './rent-icons';
 import { areaKey, BUILDINGS, districtRents, FEW_RENTS, groupKey, LAYOUTS, MIN_RENTS, money, rentAnswer, rentGap, rentSteps, SAME_BUILDING_LIMIT, stepColor, WHOLE_CITY, type RentRecord } from './rent-market';
 import { buildingPage, currentOpenings, daysSince, deadlineLabel, deadlineText, HOUSING_CENTRE, isStale, openingState, spokenPhone, telLink, type HomeDetail, type OpenBuilding, type Opening, type RentRange } from './rent-openings';
-import { CITY_COLORS, commonCondition, districtRanking, homePlace, openingPlace, placesFor, ROOM_CHOICES, roomName, roomText, shownRoom, usualRent, type Place } from './rent-places';
+import { CITY_COLORS, commonCondition, districtRanking, homePlace, openingPlace, placePhotos, placesFor, ROOM_CHOICES, roomName, roomText, shownRoom, usualRent, withRoomPictures, type Place } from './rent-places';
 import { checkEligibility, CITY_RULES, incomeBands, LIMITS, LIMITS_SOURCES, LIMITS_YEAR, type Answers, type Verdict, type YesNo } from './rent-eligibility';
 import './rent.css';
 
@@ -121,7 +121,7 @@ function RentPage({ data }: { data: Rentals }) {
 
   const byCity = useMemo(() => new Map(cities.map((name) => [name, currentOpenings(data.openings, data.buildings, name, now)])), [data, now]);
   const stale = isStale(data.homes, now);
-  const places = useMemo(() => [...[...byCity.values()].flatMap(({ listed }) => listed).map(openingPlace), ...(stale ? [] : data.homes.items).map(homePlace)], [byCity, data, stale]);
+  const places = useMemo(() => [...[...byCity.values()].flatMap(({ listed }) => listed).map((opening) => withRoomPictures(openingPlace(opening), data.buildings.items)), ...(stale ? [] : data.homes.items).map(homePlace)], [byCity, data, stale]);
   const { shown, matched } = useMemo(() => placesFor(places, city, layout), [places, city, layout]);
   const place = shown.find(({ id }) => id === view.place) ?? null;
   // 停在申請準備頁時招租剛好截止：回到清單
@@ -189,7 +189,7 @@ function RentPage({ data }: { data: Rentals }) {
               <h3>{only.length ? `這裡有 ${listed.length} 個房子` : matched ? `有 ${listed.length} 個房子可以${listed.every((item) => item.opening) ? '申請' : '租'}` : `現在沒有${roomName(layout)}，先看別的大小`}</h3>
               {only.length > 0 && <button type="button" className="rent-more" onClick={() => go({ only: null })}>看全部 {shown.length} 個</button>}
               <ul className="rent-places">{listed.map((item) => <li key={item.id}><button type="button" onClick={() => go({ place: item.id })}>
-                {item.home?.photos?.length ? <PhotoThumb id={item.home.photos[0]} fallback={<PlacePicture place={item} />} /> : <PlacePicture place={item} />}
+                <PlaceThumb place={item} layout={layout} />
                 <span><strong>{money(shownRoom(item, layout).rent)}{item.opening && <em> 起</em>}</strong><span>{item.district}・{item.title}</span>{(!matched || shownRoom(item, layout).layouts.length > 1) && <small>{roomText(shownRoom(item, layout))}</small>}{item.latitude === null && <small>位置未確認，地圖上沒有</small>}{item.opening && <Deadline opening={item.opening} now={now} />}</span>
                 <NextArrow />
               </button></li>)}</ul>
@@ -283,15 +283,20 @@ function ApplyGuide({ opening, now }: { opening: Opening; now: Date }) {
   );
 }
 
+function PlaceThumb({ place, layout }: { place: Place; layout: number }) {
+  const [first] = placePhotos(place, layout).photos, fallback = <PlacePicture place={place} />;
+  return first ? <PhotoThumb id={first.id} fallback={fallback} /> : fallback;
+}
+
 type DetailProps = { place: Place; layout: number; now: Date; usual: ReturnType<typeof usualRent>; homes: Rentals['homes']; onApply: () => void; onCheck: () => void };
 function PlaceDetail({ place, layout, now, usual, homes, onApply, onCheck }: DetailProps) {
   const { opening, home } = place, detail = home?.detail, room = shownRoom(place, layout), gap = usual ? Math.round((usual[0] - room.rent) / 100) * 100 : 0;
   const widest = Math.max(room.rent, usual?.[0] ?? 0), age = daysSince(homes.fetchedAt, now);
-  const before = opening && openingState(opening, now) === 'before';
+  const before = opening && openingState(opening, now) === 'before', { photos, big, bigMb } = placePhotos(place, layout);
   const bar = (name: string, rent: number, mine: boolean) => <p className={mine ? 'mine' : ''}><span>{name}</span><i><i style={barLength(rent / widest)} /></i><b>{money(rent)}</b></p>;
   return (
     <>
-      {home?.photos && home.photos.length > 0 && <RentPhotos photos={home.photos} name={`${place.district}${place.title}`} />}
+      {(photos.length > 0 || big.length > 0) && <RentPhotos photos={photos} big={big} bigMb={bigMb} name={`${place.district}${place.title}`} />}
       <div className="rent-hero">
         <p>{place.district} {roomText(room)}，{opening ? '一般家庭每月最低' : '一個月'}</p><strong>{money(room.rent)}</strong>
         {gap >= 500 ? <small className="good">比附近{opening ? '最多' : ''}便宜約 {money(gap)}</small> : usual && <small>{gap <= -500 ? `比附近貴約 ${money(-gap)}` : '和附近差不多'}</small>}
@@ -301,7 +306,7 @@ function PlaceDetail({ place, layout, now, usual, homes, onApply, onCheck }: Det
       {home && detail && <CallAgency detail={detail} home={home} room={roomText(room)} />}
       <div className="rent-actions">
         {opening && <button type="button" className="main" onClick={onApply}>怎麼申請？</button>}
-        {opening && <OfficialPhotos url={buildingPage(opening.photoBuilding)} name={opening.name} showroom={opening.showroom} />}
+        {opening && !place.pictures && <Out href={buildingPage(opening.photoBuilding)}>到官網看房間照片</Out>}
         {home && !detail && <Out href={home.url}>到官網約看房</Out>}
         <button type="button" onClick={onCheck}>我能申請嗎？</button>
       </div>
@@ -321,7 +326,7 @@ function PlaceDetail({ place, layout, now, usual, homes, onApply, onCheck }: Det
         <p className="rent-note">{opening.address}。月租已含管理費、不含車位。{opening.rooms.map((item) => `${item.name} ${item.minPeople} 人以上`).join('、')}才能申請。{opening.drawDate && `${slash(opening.drawDate)} 抽籤。`}{opening.moveInFrom && `最快 ${slash(opening.moveInFrom)} 入住。`}{opening.waitlist && '這次是排候補，有人退租才會通知。'}{opening.notes.join('')}</p>
         <p className="rent-note"><Out href={opening.source.url}>看公告須知（PDF）</Out></p>
       </details>}
-      <p className="rent-source">{usual && `「一般」是${place.district}同樣是${BUILDINGS[place.building]}、${roomName(room.layouts[0])}、不含車位的一般租屋，近一年 ${usual[3]} 筆租約的中間價。`}{home && <>房東委託給臺北市政府合作的業者出租，{age > 0 ? `這是 ${age} 天前（${slash(homes.fetchedAt)}）的資料` : `${slash(homes.fetchedAt)} 更新`}。{home.photos?.length ? '房源和照片' : '房源'}出處：<Out href={home.url}>{homes.source.name}</Out></>}</p>
+      <p className="rent-source">{usual && `「一般」是${place.district}同樣是${BUILDINGS[place.building]}、${roomName(room.layouts[0])}、不含車位的一般租屋，近一年 ${usual[3]} 筆租約的中間價。`}{opening && place.pictures && <>照片出處：<Out href={buildingPage(opening.photoBuilding)}>住都中心安居好室（{place.picturesOf}）</Out></>}{home && <>房東委託給臺北市政府合作的業者出租，{age > 0 ? `這是 ${age} 天前（${slash(homes.fetchedAt)}）的資料` : `${slash(homes.fetchedAt)} 更新`}。{home.photos?.length ? '房源和照片' : '房源'}出處：<Out href={home.url}>{homes.source.name}</Out></>}</p>
     </>
   );
 }

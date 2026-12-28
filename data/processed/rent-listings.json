@@ -1,6 +1,6 @@
 {
  "homes": {
-  "fetchedAt": "2026-12-27",
+  "fetchedAt": "2026-12-28",
   "source": {
    "name": "臺北市社會住宅包租代管服務網",
    "url": "https://leasing-and-management.udd.gov.taipei/",
@@ -231,7 +231,7 @@
     "layout": "三房型以上",
     "building": "公寓",
     "area": 24.28,
-    "rent": 32000,
+    "rent": 28000,
     "postedAt": "2026-11-26",
     "url": "https://leasing-and-management.udd.gov.taipei/house/451",
     "photos": [
@@ -503,11 +503,11 @@
   ]
  },
  "buildings": {
-  "fetchedAt": "2026-12-27",
+  "fetchedAt": "2026-12-28",
   "source": {
    "name": "住都中心安居好室入口網",
    "url": "https://www.socialhousing.tw/portal/FindGoodHouseBuilding",
-   "license": "只引用公告事實並附連結"
+   "license": "版權所有；只引用公告事實，照片直接讀官網的檔案、不另存"
   },
   "items": [
    {
@@ -551,6 +551,134 @@
      {
       "name": "四房型",
       "units": 4
+     }
+    ],
+    "pictures": [
+     {
+      "room": "三房型",
+      "file": "260709/42rntvks.1gs.jpg",
+      "kb": 239
+     },
+     {
+      "room": "三房型",
+      "file": "260709/djamimcs.b4r.jpg",
+      "kb": 153
+     },
+     {
+      "room": "三房型",
+      "file": "260709/4qjn1fuz.pst.jpg",
+      "kb": 145
+     },
+     {
+      "room": "三房型",
+      "file": "260709/onvfyhqv.tyd.jpg",
+      "plan": true,
+      "kb": 930
+     },
+     {
+      "room": "三房型",
+      "file": "260714/tacqbklz.sjo.jpg",
+      "kb": 69
+     },
+     {
+      "room": "三房型",
+      "file": "260714/ljz4actt.ct3.jpg",
+      "kb": 118
+     },
+     {
+      "room": "三房型",
+      "file": "260714/dk2c3kkg.zge.jpg",
+      "kb": 129
+     },
+     {
+      "room": "三房型",
+      "file": "260714/ud5arbrn.h4j.jpg",
+      "plan": true,
+      "kb": 781
+     },
+     {
+      "room": "三房型",
+      "file": "260714/il3w05sm.kcf.jpg",
+      "kb": 234
+     },
+     {
+      "room": "三房型",
+      "file": "260714/drw3t4ck.hcx.jpg",
+      "kb": 220
+     },
+     {
+      "room": "三房型",
+      "file": "260714/fjpp4f15.gxe.jpg",
+      "kb": 170
+     },
+     {
+      "room": "三房型",
+      "file": "260714/rzj0qvpv.xki.jpg",
+      "plan": true,
+      "kb": 932
+     },
+     {
+      "room": "三房型",
+      "file": "260714/pulcywlr.hzg.jpg",
+      "kb": 158
+     },
+     {
+      "room": "三房型",
+      "file": "260714/vsn2fzzr.so0.jpg",
+      "kb": 224
+     },
+     {
+      "room": "三房型",
+      "file": "260714/mdhmmd4w.vpo.jpg",
+      "kb": 227
+     },
+     {
+      "room": "三房型",
+      "file": "260714/bddkh2ku.1li.jpg",
+      "plan": true,
+      "kb": 930
+     },
+     {
+      "room": "三房型",
+      "file": "260714/cfds04c0.zlj.jpg",
+      "kb": 79
+     },
+     {
+      "room": "三房型",
+      "file": "260714/qz0w4lso.0t4.jpg",
+      "kb": 127
+     },
+     {
+      "room": "三房型",
+      "file": "260714/vm0w4law.tvc.jpg",
+      "kb": 124
+     },
+     {
+      "room": "三房型",
+      "file": "260714/1h44jmaa.zl0.jpg",
+      "plan": true,
+      "kb": 1032
+     },
+     {
+      "room": "四房型",
+      "file": "260709/w1a3zhdw.awu.jpg",
+      "kb": 127
+     },
+     {
+      "room": "四房型",
+      "file": "260709/s22yw1cg.kmj.jpg",
+      "kb": 136
+     },
+     {
+      "room": "四房型",
+      "file": "260709/omjf5aci.e0d.jpg",
+      "kb": 83
+     },
+     {
+      "room": "四房型",
+      "file": "260709/nnpkmpbr.chj.jpg",
+      "plan": true,
+      "kb": 1037
      }
     ]
    },
@@ -612,6 +740,71 @@
       "name": "三房型",
       "units": 66
      }
+    ],
+    "pictures": [
+     {
+      "room": "套房",
+      "file": "261113/vvwxcxys.oat.jpg",
+      "kb": 204
+     },
+     {
+      "room": "套房",
+      "file": "261113/bytywj4q.vli.jpg",
+      "kb": 192
+     },
+     {
+      "room": "套房",
+      "file": "261113/xplv5f1z.khx.jpg",
+      "kb": 467
+     },
+     {
+      "room": "套房",
+      "file": "261109/2c1et2jc.ngb.png",
+      "plan": true,
+      "kb": 8
+     },
+     {
+      "room": "二房型",
+      "file": "261113/wyhrsu4h.3kx.jpg",
+      "kb": 190
+     },
+     {
+      "room": "二房型",
+      "file": "261113/nck4brog.t4u.JPG",
+      "kb": 6526
+     },
+     {
+      "room": "二房型",
+      "file": "261113/fblwyjoi.l5p.jpg",
+      "kb": 4357
+     },
+     {
+      "room": "二房型",
+      "file": "261109/2mvqyr1z.vnt.png",
+      "plan": true,
+      "kb": 8
+     },
+     {
+      "room": "三房型",
+      "file": "261113/tracyjxm.h3c.jpg",
+      "kb": 182
+     },
+     {
+      "room": "三房型",
+      "file": "261113/x2dc0bp1.3sy.JPG",
+      "kb": 6151
+     },
+     {
+      "room": "三房型",
+      "file": "261113/cwukns5m.pb1.JPG",
+      "kb": 6842
+     },
+     {
+      "room": "三房型",
+      "file": "261109/30p3beqd.daq.png",
+      "plan": true,
+      "kb": 30
+     }
     ]
    },
    {
@@ -632,6 +825,71 @@
       "name": "三房型",
       "units": 29
      }
+    ],
+    "pictures": [
+     {
+      "room": "套房",
+      "file": "261113/ha4yaoyk.y45.jpg",
+      "kb": 169
+     },
+     {
+      "room": "套房",
+      "file": "261113/xlod13yr.rpd.JPG",
+      "kb": 13266
+     },
+     {
+      "room": "套房",
+      "file": "261113/womavcnn.uyh.JPG",
+      "kb": 15723
+     },
+     {
+      "room": "套房",
+      "file": "261109/4ahowgmx.gpd.png",
+      "plan": true,
+      "kb": 34
+     },
+     {
+      "room": "二房型",
+      "file": "261113/iqaoref1.eya.jpg",
+      "kb": 153
+     },
+     {
+      "room": "二房型",
+      "file": "261113/l23ais2m.5wo.JPG",
+      "kb": 13152
+     },
+     {
+      "room": "二房型",
+      "file": "261113/cpto0mlq.w0d.JPG",
+      "kb": 16392
+     },
+     {
+      "room": "二房型",
+      "file": "261109/ghibwy3e.mee.png",
+      "plan": true,
+      "kb": 48
+     },
+     {
+      "room": "三房型",
+      "file": "261113/woyv5bxi.y5q.jpg",
+      "kb": 169
+     },
+     {
+      "room": "三房型",
+      "file": "261113/sy4xmvko.0iy.JPG",
+      "kb": 4143
+     },
+     {
+      "room": "三房型",
+      "file": "261113/igktgurz.fev.JPG",
+      "kb": 4389
+     },
+     {
+      "room": "三房型",
+      "file": "261109/f243v0fp.3mj.png",
+      "plan": true,
+      "kb": 58
+     }
     ]
    },
    {
@@ -651,6 +909,71 @@
      {
       "name": "三房型",
       "units": 32
+     }
+    ],
+    "pictures": [
+     {
+      "room": "套房",
+      "file": "261113/y5liiirl.m2c.jpg",
+      "kb": 183
+     },
+     {
+      "room": "套房",
+      "file": "261113/pb0ltjav.fwn.jpg",
+      "kb": 151
+     },
+     {
+      "room": "套房",
+      "file": "261113/ymmvvopn.kb1.JPG",
+      "kb": 14055
+     },
+     {
+      "room": "套房",
+      "file": "261112/sgna2csm.0yr.png",
+      "plan": true,
+      "kb": 57
+     },
+     {
+      "room": "二房型",
+      "file": "261113/ii5frpzd.4vl.jpg",
+      "kb": 211
+     },
+     {
+      "room": "二房型",
+      "file": "261113/ggg3vsgu.y2q.JPG",
+      "kb": 16449
+     },
+     {
+      "room": "二房型",
+      "file": "261113/evv4xdj4.dli.JPG",
+      "kb": 15425
+     },
+     {
+      "room": "二房型",
+      "file": "261112/l4wwmf33.ran.png",
+      "plan": true,
+      "kb": 59
+     },
+     {
+      "room": "三房型",
+      "file": "261113/0zxw5qib.zoe.jpg",
+      "kb": 186
+     },
+     {
+      "room": "三房型",
+      "file": "261113/inqno3n1.d2e.JPG",
+      "kb": 15195
+     },
+     {
+      "room": "三房型",
+      "file": "261113/nsznc5sh.pgd.JPG",
+      "kb": 15381
+     },
+     {
+      "room": "三房型",
+      "file": "261112/jvl4drqw.cyc.png",
+      "plan": true,
+      "kb": 63
      }
     ]
    }

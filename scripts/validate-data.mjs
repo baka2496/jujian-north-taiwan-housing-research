@@ -163,8 +163,8 @@ fail(rentListings.homes.items.every((home) => home.rent > 0 && /^https:\/\/leasi
 fail(rentListings.homes.items.every((home) => (home.photos ?? []).every((id) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(id))), "包租代管房源的照片編號無效");
 fail(rentListings.homes.items.every(({ detail }) => !detail || (detail.agency && /^0\d{1,3}-\d{5,8}(#\d+)?$/u.test(detail.phone) && detail.bedrooms > 0 && detail.features.every((name) => FEATURES.includes(name)))), "包租代管房源的電話、房間數或設備無效");
 fail(openings.every((opening) => opening.workProofArea && opening.incomeYear && typeof opening.showroom === "boolean"), "社宅招租缺少公告第 9 點的文件說明（workProofArea、incomeYear），或沒寫照片是不是示範屋（showroom）");
-// 住都中心只寫「版權所有」，沒有開放轉載，照片只能連過去看
-fail(!/photo|\.jpe?g|\.png/iu.test(JSON.stringify(rentListings.buildings)), "社會住宅清單帶了照片；住都中心沒有開放轉載");
+// 住都中心只寫「版權所有」，只能記官網的檔名和大小，不能存照片
+fail(rentListings.buildings.items.every((building) => (building.pictures ?? []).every(({ room, file, kb }) => room && /^\d+\/[\w.-]+\.(jpe?g|png)$/iu.test(file) && kb > 0)), "社會住宅照片的檔名或大小無效");
 fail(openings.every((opening) => opening.buildings.includes(opening.photoBuilding)), "社宅招租缺少有房間照片的那一棟（photoBuilding）");
 for (const home of rentListings.homes.items) {
   if (home.latitude === null) continue;

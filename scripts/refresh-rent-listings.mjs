@@ -14,9 +14,9 @@ const portal = "https://www.socialhousing.tw";
 const cityNames = new Map([["台北市", "臺北市"], ["臺北市", "臺北市"], ["新北市", "新北市"], ["桃園市", "桃園市"], ["新竹市", "新竹市"], ["新竹縣", "新竹縣"]]);
 
 // 臺北市的主機偶爾會中斷連線，隔幾秒再試
-async function readText(url, parse = (text) => text) {
+async function retry(run) {
   for (let attempt = 1; ; attempt += 1) {
-    try { return parse((await fetchBytes(url)).toString("utf8")); }
+    try { return await run(); }
     catch (error) {
       if (attempt === 4) throw error;
       await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
@@ -24,7 +24,16 @@ async function readText(url, parse = (text) => text) {
   }
 }
 
+const readText = (url, parse = (text) => text) => retry(async () => parse((await fetchBytes(url)).toString("utf8")));
 const readApi = (url) => readText(url, JSON.parse);
+/** 只問檔案多大，不下載；照片已經拿掉的回傳 null */
+const fileSize = (url) => retry(async () => {
+  const response = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(30_000) });
+  if (response.status === 404) return null;
+  const bytes = Number(response.headers.get("content-length"));
+  if (!response.ok || !bytes) throw new Error(`${response.status}：讀不到檔案大小`);
+  return bytes;
+});
 
 /**
  * 每一戶的頁面才有業者電話、物件編號、樓層、屋齡和設備；有了電話就能直接約看房，不用再跳去官網。
@@ -102,9 +111,41 @@ export function openBuildings(payload) {
   })).sort((a, b) => a.no.localeCompare(b.no));
 }
 
+/** 社會住宅每種房型的照片和格局圖。只記檔名：住都中心寫「版權所有」，所以不存照片，畫面直接讀官網的檔案並註明出處。 */
+export function roomPictures(payload) {
+  const rooms = payload?.Data?.ROOMS;
+  const pictures = Array.isArray(rooms) ? rooms.flatMap((room) => [...(room.IMGS ?? []).map(({ FILE_PATH }) => [FILE_PATH, {}]), [room.LAYOUT_PATH, { plan: true }]].flatMap(([file, kind]) => {
+    const name = /^Room\\(\d+)\\([\w.-]+\.(?:jpe?g|png))$/i.exec(file ?? "");
+    return name && room.NM_ROOM ? [{ room: room.NM_ROOM, file: `${name[1]}/${name[2]}`, ...kind }] : [];
+  })) : [];
+  if (!pictures.some(({ plan }) => !plan)) throw new Error("住都中心房型照片的資料格式變了");
+  return pictures;
+}
+
+/** wanted：正在受理、要顯示照片的那幾棟。也記下檔案大小：官網有很多 4～16 MB 的相機原圖，不能直接放上來。讀不到就沿用上次的 */
+export async function withPictures(buildings, before = [], wanted, read = readApi, size = fileSize) {
+  const known = new Map(before.map((building) => [building.no, building.pictures]));
+  return Promise.all(buildings.map(async (building) => {
+    if (!wanted.has(building.no)) return building;
+    try {
+      const pictures = [];
+      for (const picture of roomPictures(await read(`${portal}/Portalsvc/api/Building/Normal/${building.no}/Detail`))) {
+        const bytes = await size(`${portal}/portal/Room/${picture.file}`);
+        if (bytes) pictures.push({ ...picture, kb: Math.ceil(bytes / 1024) });
+      }
+      return { ...building, pictures };
+    } catch (error) {
+      console.warn(`⚠ ${building.name}的照片這次沒有讀到（${error.cause?.code ?? error.message}），沿用上次的`);
+      return known.get(building.no) ? { ...building, pictures: known.get(building.no) } : building;
+    }
+  }));
+}
+
+const photoBuildings = async () => new Set(JSON.parse(await readFile(new URL("../data/manual/social-housing-openings.json", import.meta.url), "utf8")).openings.map((opening) => opening.photoBuilding));
+
 const sources = {
   homes: { name: "臺北市社會住宅包租代管服務網", url: `${taipei}/`, license: "政府網站資料開放宣告", load: async (before) => withDetails(taipeiHomes(await readApi(`${taipei}/api/house`)), before) },
-  buildings: { name: "住都中心安居好室入口網", url: `${portal}/portal/FindGoodHouseBuilding`, license: "只引用公告事實並附連結", load: async () => openBuildings(await readApi(`${portal}/Portalsvc/api/Building/Normal/List`)) },
+  buildings: { name: "住都中心安居好室入口網", url: `${portal}/portal/FindGoodHouseBuilding`, license: "版權所有；只引用公告事實，照片直接讀官網的檔案、不另存", load: async (before) => withPictures(openBuildings(await readApi(`${portal}/Portalsvc/api/Building/Normal/List`)), before, await photoBuildings()) },
 };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
