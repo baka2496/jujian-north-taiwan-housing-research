@@ -3,13 +3,13 @@ import { readFile } from "node:fs/promises";
 import { centerToShow, containerPoint, revealPoint, viewCamera } from "../app/map-geo.ts";
 import test from "node:test";
 import { checkEligibility, CITY_RULES, incomeBands, LIMITS, LIMITS_SOURCES } from "../app/rent-eligibility.ts";
-import { CITY_COLORS, commonCondition, homePlace, layoutsOf, openingPlace, placesFor, ROOM_CHOICES, roomText, shownRoom, usualRent } from "../app/rent-places.ts";
+import { BIG_PICTURE_KB, CITY_COLORS, commonCondition, homePlace, layoutsOf, openingPlace, placePhotos, placesFor, ROOM_CHOICES, roomText, shownRoom, usualRent, withRoomPictures } from "../app/rent-places.ts";
 import { areaKey, BUILDINGS, districtRents, FEW_RENTS, groupKey, LAYOUTS, MIN_RENTS, RENT_COLORS, rentAnswer, rentColor, rentGap, rentSteps, SAME_BUILDING_LIMIT, stepColor, summarizeRents, WHOLE_CITY } from "../app/rent-market.ts";
 import { buildingPage, currentOpenings, deadlineLabel, deadlineText, HOUSING_CENTRE, isStale, LISTING_STALE_DAYS, openingState, photoUrl, spokenPhone, telLink } from "../app/rent-openings.ts";
 import { insideDistrict } from "../scripts/district-shapes.mjs";
 import { classifyRent, isCounted, rentRecords, rentRoad } from "../scripts/rent-records.mjs";
 import { FEATURES } from "../scripts/home-features.mjs";
-import { homeDetail, openBuildings, taipeiHomes, withDetails } from "../scripts/refresh-rent-listings.mjs";
+import { homeDetail, openBuildings, roomPictures, taipeiHomes, withDetails, withPictures } from "../scripts/refresh-rent-listings.mjs";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const json = async (path) => JSON.parse(await read(path));
@@ -361,29 +361,72 @@ test("houses match the room type, sort by deadline then rent, and compare within
 });
 
 // 2026-12 使用者：「為甚麼看不到房間的照片」
-test("homes show their own photos with the source, and social housing links to its photo page", async () => {
+test("homes show their own photos with the source", async () => {
   const [page, photos, css] = await Promise.all(["app/RentWorkspace.tsx", "app/RentPhotos.tsx", "app/rent.css"].map(read));
   const homes = listings.homes.items;
   assert.ok(homes.filter((home) => home.photos?.length).length >= homes.length / 2, "大部分房子都該有照片；沒有的話是官網格式變了");
   const all = homes.flatMap((home) => home.photos ?? []);
   assert.equal(new Set(all).size, all.length, "同一張照片不能出現在兩個房子");
   assert.equal(photoUrl(all[0], 480), `https://leasing-and-management.udd.gov.taipei/housephotos/${all[0]}_480.webp`);
-  assert.match(page, /<PhotoThumb id=\{item\.home\.photos\[0\]\}/, "清單要有縮圖");
+  assert.match(page, /<PlaceThumb place=\{item\} layout=\{layout\} \/>/, "清單要有縮圖");
   assert.ok(page.indexOf("<RentPhotos") > 0 && page.indexOf("<RentPhotos") < page.indexOf('<div className="rent-hero">', page.indexOf("function PlaceDetail(")), "照片放在細節最上面");
   assert.match(page, /'房源和照片' : '房源'\}出處：/, "授權條件是要註明出處");
   // 官網斷線時要有替代內容；看照片不把我們的網址告訴別人
   assert.equal(photos.match(/<img /g).length, photos.match(/onError=/g).length);
-  assert.equal(photos.match(/<(?:img|iframe) /g).length, photos.match(/referrerPolicy="no-referrer"/g).length);
+  assert.equal(photos.match(/<img /g).length, photos.match(/referrerPolicy="no-referrer"/g).length);
   assert.match(photos, /照片現在讀不到，可以到官網看。/);
   // 放大要停在按下去的那一張：視窗得在捲動以前打開
   assert.match(photos, /useLayoutEffect\(\(\) => \{ if \(!dialog\.current\?\.open\) dialog\.current\?\.showModal\(\)/);
   // 左右翻的按鈕夠大
   assert.ok(Number(css.match(/\.rent-photos-turn,\.rent-zoom-close \{[^}]*width:(\d+)px/)[1]) >= 48);
-  // 住都中心沒有開放轉載，只能連過去；每一處都要直接連到有房間照片的那一頁
-  assert.match(page, /<OfficialPhotos url=\{buildingPage\(opening\.photoBuilding\)\}/);
+});
+
+// 2026-12-28 使用者：「看不到阿」。把官網整頁嵌進來，那一頁第一次打開要下載 119 MB，一直停在「照片打開中」
+test("social housing photos open at once and never pull megabytes without asking", async () => {
+  const [page, photos, css] = await Promise.all(["app/RentWorkspace.tsx", "app/RentPhotos.tsx", "app/rent.css"].map(read));
+  assert.doesNotMatch(photos + page, /<iframe/, "不能把別人的整頁網站嵌進來等它載完");
+  for (const opening of openings) {
+    assert.ok(opening.buildings.includes(opening.photoBuilding), opening.name);
+    const official = listings.buildings.items.find((building) => building.no === opening.photoBuilding);
+    if (!official) { assert.ok(listings.buildings.fetchedAt > opening.closesAt.slice(0, 10), `${opening.name} 還在受理，官網卻沒有這一棟`); continue; }
+    const place = withRoomPictures(openingPlace(opening), listings.buildings.items);
+    assert.equal(place.picturesOf, official.name);
+    for (const room of opening.rooms) {
+      const layout = layoutsOf(room.name)[0], { photos: shown, big, bigMb } = placePhotos(place, layout);
+      assert.ok(shown.some(({ plan }) => !plan), `${opening.name} ${room.name} 至少要有一張馬上看得到的照片`);
+      const known = (id) => official.pictures.find(({ file }) => file === id);
+      assert.ok([...shown, ...big].every(({ id }) => known(id).room === room.name), "選 2 房就只看 2 房的照片");
+      assert.ok(shown.every(({ id }) => known(id).kb <= BIG_PICTURE_KB) && big.every(({ id }) => known(id).kb > BIG_PICTURE_KB));
+      assert.ok(shown.reduce((total, { id }) => total + known(id).kb, 0) < 4096, `${opening.name} ${room.name} 自動下載的照片加起來要在 4 MB 以下`);
+      if (big.length) assert.ok(bigMb >= 1);
+      for (const { caption, plan } of [...shown, ...big]) assert.equal(caption, plan ? "格局圖" : opening.showroom ? "示範屋，租的時候沒有家具" : undefined);
+    }
+  }
+  // 大檔案要按了才下載，按之前先看到有多大；下載中要寫出來
+  assert.match(photos, /added === null \? \[\] : big/);
+  assert.match(photos, /檔案大，要下載約 \{bigMb\} MB/);
+  assert.match(photos, /照片打開中…/);
+  // 照片直接讀官網並註明出處；一張都沒有時才給官網連結
+  assert.equal(photoUrl("261113/a.b.jpg", 960), "https://www.socialhousing.tw/portal/Room/261113/a.b.jpg");
   assert.equal(buildingPage("F11"), "https://www.socialhousing.tw/portal/BuildDetail?BuildingType=Normal&BuildingNo=F11");
-  for (const opening of openings) assert.ok(opening.buildings.includes(opening.photoBuilding), opening.name);
-  assert.doesNotMatch(photos + page, /socialhousing\.tw\/portal\/(?:Room|Building)\//i);
+  assert.match(page, /照片出處：<Out href=\{buildingPage\(opening\.photoBuilding\)\}>/);
+  assert.match(css, /\.rent-photos-strip img\.plan \{ object-fit:contain/, "格局圖不能被裁掉");
+});
+
+test("official room pictures are read by name and size only, and survive an outage", async () => {
+  const room = (over = {}) => ({ NM_ROOM: "二房型", IMGS: [{ FILE_PATH: "Room\\261113\\a.b.jpg" }, { FILE_PATH: "Room\\261113\\big.JPG" }, { FILE_PATH: "Room\\261113\\gone.jpg" }], LAYOUT_PATH: "Room\\261109\\plan.png", ...over });
+  const payload = { Data: { ROOMS: [room()] } };
+  assert.deepEqual(roomPictures(payload).map(({ file, plan }) => [file, plan]), [["261113/a.b.jpg", undefined], ["261113/big.JPG", undefined], ["261113/gone.jpg", undefined], ["261109/plan.png", true]]);
+  for (const bad of [{}, { Data: { ROOMS: [] } }, { Data: { ROOMS: [room({ IMGS: [{ FILE_PATH: "https://example.com/x.jpg" }] })] } }]) assert.throws(() => roomPictures(bad), /格式變了/);
+
+  const list = [{ no: "F11", name: "甲" }, { no: "F12", name: "乙" }, { no: "F13", name: "丙" }, { no: "F04", name: "丁" }], old = [{ room: "套房", file: "1/old.jpg", kb: 9 }];
+  const asked = [], warn = console.warn; console.warn = () => {};
+  try {
+    const result = await withPictures(list, [{ no: "F12", pictures: old }], new Set(["F11", "F12", "F13"]), async (url) => { asked.push(url); if (url.includes("F11")) return payload; throw new Error("斷線"); }, async (url) => url.includes("gone") ? null : url.includes("big") ? 16_000_000 : 200_000);
+    assert.deepEqual(result[0].pictures.map(({ file, kb }) => [file, kb]), [["261113/a.b.jpg", 196], ["261113/big.JPG", 15625], ["261109/plan.png", 196]], "官網已經拿掉的照片不列");
+    assert.deepEqual([result[1].pictures, result[2].pictures, result[3].pictures], [old, undefined, undefined], "讀不到就沿用上次");
+    assert.equal(asked.length, 3, "沒有要顯示的那一棟不用去問");
+  } finally { console.warn = warn; }
 });
 
 // 2026-12 使用者：「沒辦法自我自己的網站就處理完嗎，一定要跳到別的網站嗎」
@@ -411,10 +454,11 @@ test("each home page gives the agency's phone, floor and equipment", async () =>
 });
 
 test("everything except the final application happens without leaving the site", async () => {
-  const [page, photos, css] = await Promise.all(["app/RentWorkspace.tsx", "app/RentPhotos.tsx", "app/rent.css"].map(read));
+  const [page, css] = await Promise.all(["app/RentWorkspace.tsx", "app/rent.css"].map(read));
   const part = (name) => page.replaceAll("\r\n", "\n").split(name)[1].split("\n}\n")[0];
   const detail = part("function PlaceDetail("), actions = detail.slice(detail.indexOf('<div className="rent-actions">'), detail.indexOf("</div>", detail.indexOf('<div className="rent-actions">')));
-  assert.deepEqual(actions.match(/<Out[^>]*>/g), ["<Out href={home.url}>"], "房子細節的大按鈕只有讀不到電話時才去官網");
+  assert.deepEqual(actions.match(/<Out[^>]*>/g), ["<Out href={buildingPage(opening.photoBuilding)}>", "<Out href={home.url}>"], "房子細節的大按鈕只有讀不到照片或電話時才去官網");
+  assert.match(actions, /opening && !place\.pictures && <Out/);
   assert.match(actions, /home && !detail && <Out/);
   assert.match(actions, /onClick=\{onApply\}>怎麼申請？</);
   const guide = part("function ApplyGuide(").replace(/<details[\s\S]*?<\/details>/g, "");
@@ -424,11 +468,7 @@ test("everything except the final application happens without leaving the site",
   assert.match(HOUSING_CENTRE.phone, /^02-8979-1799$/);
   // 官網沒標不等於沒有
   assert.match(page, /沒寫到的，打電話時問一下/);
-  // 站內看官網照片：沒有複製照片，打不開時還有路可走，也不讓人在嵌入的畫面裡填資料送出
-  assert.match(photos, /<iframe [^>]*sandbox="allow-scripts allow-same-origin"/);
-  assert.match(photos, /看不到就按這裡/);
-  assert.match(photos, /showroom \? '這是示範屋，租的時候沒有家具'/);
-  // 蓋滿畫面的那一層放在按鈕區裡，按鈕區的樣式不能影響到它
+  // 按鈕區的樣式只給直接放在裡面的按鈕
   assert.doesNotMatch(css, /\.rent-actions (?:a|button|\.)/);
 });
 

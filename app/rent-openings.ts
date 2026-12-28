@@ -14,7 +14,7 @@ export type Opening = {
   /** 排候補：有人退租才通知，不是現在就有空屋 */
   waitlist: boolean; units: number | null; level2Below: number; rooms: OpeningRoom[]; notes: string[];
   source: { title: string; url: string }; applyUrl: string; checkedAt: string;
-  /** 官網哪一棟的介紹頁有房間照片；住都中心沒有開放轉載，所以只連過去 */
+  /** 官網哪一棟的介紹頁有房間照片 */
   photoBuilding: string;
   /** 官網照片右下角的小字寫「實品屋示意圖（出租不含家具）」；字太小看不到，畫面要另外寫清楚 */
   showroom: boolean;
@@ -29,7 +29,9 @@ export const telLink = (phone: string) => { const [number, extension] = phone.sp
 /** 02-23685670 太長不好念，分成 02-2368-5670 */
 export const spokenPhone = (phone: string) => phone.replace(/^(0\d{1,3})-(\d{3,4})(\d{4})(?=#|$)/, '$1-$2-$3').replace('#', ' 轉 ');
 export const buildingPage = (no: string) => `https://www.socialhousing.tw/portal/BuildDetail?BuildingType=Normal&BuildingNo=${no}`;
-export type OpenBuilding = { no: string; city: string; district: string; name: string; rooms: { name: string; units: number | null }[] };
+/** 官網的檔名（不存照片）和大小；plan 是格局圖 */
+export type RoomPicture = { room: string; file: string; kb: number; plan?: true };
+export type OpenBuilding = { no: string; city: string; district: string; name: string; rooms: { name: string; units: number | null }[]; pictures?: RoomPicture[] };
 export type RentHome = { id: number; city: string; district: string; road: string | null; layout: string; building: string; area: number | null; rent: number; postedAt: string; url: string;
   /** 概略位置（取到小數第三位，約 100 公尺內）；官網座標不在該行政區內時是 null，只列在清單 */
   latitude: number | null; longitude: number | null;
@@ -38,8 +40,8 @@ export type RentHome = { id: number; city: string; district: string; road: strin
   /** 官網每一戶頁面上的內容；讀不到時是 null，畫面改放官網連結 */
   detail?: HomeDetail | null };
 export type HomeDetail = { agency: string; phone: string; caseNo: string | null; bedrooms: number; halls: number | null; baths: number | null; floor: number | null; floors: number | null; age: number | null; features: string[] };
-/** 臺北市官網已經縮好的照片：480 給縮圖，960 給大圖 */
-export const photoUrl = (id: string, width: 480 | 960) => `https://leasing-and-management.udd.gov.taipei/housephotos/${id}_${width}.webp`;
+/** 直接讀官網的照片。臺北市已經縮好：480 給縮圖，960 給大圖；住都中心（有資料夾的）只有一種尺寸 */
+export const photoUrl = (id: string, width: 480 | 960) => id.includes('/') ? `https://www.socialhousing.tw/portal/Room/${id}` : `https://leasing-and-management.udd.gov.taipei/housephotos/${id}_${width}.webp`;
 export type Listing<T> = { fetchedAt: string; source: { name: string; url: string; license: string }; items: T[] };
 
 const DAY = 86_400_000;

@@ -1,7 +1,7 @@
 // 租房頁的「房子」：住都中心的社會住宅和臺北市的包租代管，用同一種形狀放進清單和地圖。
 
 import { BUILDINGS, FEW_RENTS, groupKey, LAYOUTS, MIN_RENTS, WHOLE_CITY, type RentIndex, type RentSummary } from './rent-market.ts';
-import type { Opening, OpeningRoom, RentHome } from './rent-openings.ts';
+import type { OpenBuilding, Opening, OpeningRoom, RentHome, RoomPicture } from './rent-openings.ts';
 
 /** 每個縣市一個顏色，按鈕和地圖一樣。順序照地圖上誰和誰相鄰，相鄰的顏色色盲也分得出來；地圖上都直接寫名字，不只靠顏色 */
 export const CITY_COLORS: Record<string, string> = { 臺北市: '#257de0', 新北市: '#f47230', 桃園市: '#00b894', 新竹縣: '#f2a600', 新竹市: '#ee7fac' };
@@ -31,6 +31,8 @@ export type Place = {
   id: string; city: string; district: string; title: string; latitude: number | null; longitude: number | null;
   rooms: PlaceRoom[]; building: number;
   opening?: Opening; home?: RentHome;
+  /** 社會住宅的照片，和照片是哪一棟的 */
+  pictures?: RoomPicture[]; picturesOf?: string;
 };
 
 /** 一般家庭最低的那一級月租；有低收或中低收證明的更低，畫面要寫出來，不能把這個數字說成「最低」 */
@@ -40,6 +42,11 @@ export const openingPlace = (opening: Opening): Place => ({
   id: opening.id, city: opening.city, district: opening.district, title: opening.name, latitude: opening.latitude, longitude: opening.longitude,
   rooms: opening.rooms.map((room) => ({ layouts: layoutsOf(room.name), rent: lowestRent(room), highest: room.rent.level3[1], certificate: room.rent.level1[0] })), building: 0, opening,
 });
+/** 加上官網那一棟的照片 */
+export function withRoomPictures(place: Place, buildings: OpenBuilding[]): Place {
+  const building = buildings.find(({ no }) => no === place.opening?.photoBuilding);
+  return building?.pictures?.length ? { ...place, pictures: building.pictures, picturesOf: building.name } : place;
+}
 /** 官網清單只寫「三房型以上」，每一戶的頁面才寫清楚幾間；知道幾間就不要同時放進 3 房和 4 房以上 */
 export function homeLayouts(home: RentHome): number[] {
   const layouts = layoutsOf(home.layout), exact = home.detail ? Math.min(home.detail.bedrooms + 2, 6) : 0;
@@ -56,6 +63,22 @@ const cheapest = (rooms: PlaceRoom[]) => rooms.length ? rooms.reduce((best, room
 export const roomFor = (place: Place, layout: number) => cheapest(place.rooms.filter((room) => room.layouts.includes(layout)));
 /** 要給人看的那一間：有要的房型就是它，沒有就是整個房子最便宜的 */
 export const shownRoom = (place: Place, layout: number) => roomFor(place, layout) ?? cheapest(place.rooms)!;
+
+/**
+ * 2026-12-28 使用者看不到照片：那時把官網整頁嵌進來，那一頁第一次打開要下載 119 MB，畫面一直停在「照片打開中」。
+ * 官網的原圖一張 4～16 MB，超過這個大小的不自動打開，先寫清楚多大，按了才下載。
+ */
+export const BIG_PICTURE_KB = 500;
+export type Photo = { id: string; caption?: string; plan?: boolean };
+/** 清單縮圖和細節最上面的照片；社會住宅只放要看的那種房型 */
+export function placePhotos(place: Place, layout: number): { photos: Photo[]; big: Photo[]; bigMb: number } {
+  if (place.home) return { photos: (place.home.photos ?? []).map((id) => ({ id })), big: [], bigMb: 0 };
+  const { layouts } = shownRoom(place, layout);
+  const pictures = (place.pictures ?? []).filter(({ room }) => layoutsOf(room).some((value) => layouts.includes(value)));
+  const photo = ({ file, plan }: RoomPicture): Photo => ({ id: file, plan, caption: plan ? '格局圖' : place.opening?.showroom ? '示範屋，租的時候沒有家具' : undefined });
+  const big = pictures.filter(({ kb }) => kb > BIG_PICTURE_KB);
+  return { photos: pictures.filter(({ kb }) => kb <= BIG_PICTURE_KB).map(photo), big: big.map(photo), bigMb: Math.max(1, Math.round(big.reduce((total, { kb }) => total + kb, 0) / 1024)) };
+}
 
 /** 先看要的房型；這個縣市一個都沒有，就列出其他房型，並由畫面講清楚。快截止的排前面，再來由便宜到貴 */
 export function placesFor(places: Place[], city: string, layout: number): { shown: Place[]; matched: boolean } {
