@@ -71,7 +71,7 @@ export default function RentMap({ shapes, scene, panel, onCity, onDistrict, onHo
     const line = (key: string, rings: LatLng[][], stroke: string, strokeWeight: number, fillOpacity = 0): MapArea => ({ key, rings, fill: stroke, fillOpacity, stroke, strokeWeight, strokeOpacity: 1 });
     const cityAreas = (): MapArea[] => scene.kind === 'cities'
       ? shapes.cities.map(({ key, rings }) => ({ key: `pick:${key}`, rings, fill: CITY_COLORS[key], fillOpacity: .6, stroke: '#ffffff', strokeWeight: 3, strokeOpacity: 1, onClick: () => callbacksRef.current.onCity(key) }))
-      : shapes.cities.filter(({ key }) => key === scene.city).map(({ key, rings }) => scene.kind === 'areas' ? line(`outline:${key}`, rings, '#475569', 2) : line(`only:${key}`, rings, CITY_COLORS[key], 4, scene.kind === 'city' ? .4 : .08));
+      : shapes.cities.filter(({ key }) => key === scene.city).map(({ key, rings }) => scene.kind === 'areas' ? line(`outline:${key}`, rings, '#475569', 2) : line(`only:${key}`, rings, '#0b0b0b', 3, scene.kind === 'city' ? .12 : .04));
 
     const cityPins = (): MapPin[] => shapes.cities.map(({ key, anchor }) => ({
       point: toLatLng(anchor), width: 78, height: 38, anchor: 'center', className: 'rent-city-host', label: `選${key}`,

@@ -98,6 +98,12 @@ function estimateTotal(needs: Needs, project: ProjectFacts): Estimate | { missin
   };
 }
 
+/** 尺上的位置：估計總價的中位數（萬）。算不出來就是 null，不放在尺上 */
+export function estimateMedian(needs: Needs, project: ProjectFacts): number | null {
+  const estimate = estimateTotal(needs, project);
+  return 'missing' in estimate ? null : estimate.median;
+}
+
 /**
  * 看屋前的預判：只用政府歷史成交、登記日期與道路網估算，不會讓候選「通過」任何條件，
  * 只會把「明確不符」的候選往後排或先收起來；查不到的寫「未確認」，不當成符合。

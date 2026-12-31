@@ -21,7 +21,7 @@ export default function ProjectMiniMap({ location, district, eager = false }: { 
   return <div className={`mini-map ${imageKey ? 'mini-map-google' : ''}`} aria-label={`位置參考：${location.label || district}`}>
     {imageKey ? <GoogleImage apiKey={imageKey} location={location} /> : <OpenStreetMapTiles location={location} eager={eager} />}
     {approximate ? <span className="mini-map-area" style={{ width: radiusPx * 2, height: radiusPx * 2 }} /> : <span className="mini-map-pin" />}
-    <small className="mini-map-label">{approximate ? (radiusMeters ? `概略位置・約 ${radiusMeters} 公尺內` : '概略位置') : '官方路口參考點'}</small>
+    {approximate && <small className="mini-map-label">{radiusMeters ? `約 ${radiusMeters} 公尺內` : '概略位置'}</small>}
     {!imageKey && <small className="mini-map-credit">© OpenStreetMap</small>}
   </div>;
 }

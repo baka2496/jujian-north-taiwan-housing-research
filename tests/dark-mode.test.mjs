@@ -28,8 +28,8 @@ async function themed(path) {
 test("dark mode covers every colour in the stylesheets and leaves light mode untouched", async () => {
   for (const path of STYLES) {
     const { root, tokens } = await themed(path);
-    // 租房頁的樣式檔很小，本來就沒有那麼多種顏色
-    assert.ok(tokens.size > (path === "app/rent.css" ? 10 : 50), `${path} 幾乎沒有顏色被換成變數`);
+    // 找房、租房的樣式檔很小，本來就沒有那麼多種顏色
+    assert.ok(tokens.size > (path === "app/globals.css" ? 50 : 10), `${path} 幾乎沒有顏色被換成變數`);
     const missed = [];
     root.walkDecls((declaration) => {
       if (!roleOf(declaration.prop) || declaration.parent.selector?.includes("[data-theme")) return;
@@ -84,23 +84,19 @@ test("cards stand out from the page and buttons stand out from cards in dark mod
 test("the street view cover stays readable before the picture loads, in both themes", async () => {
   const cover = (await read("app/globals.css")).match(/\.project-visual \{[^}]*linear-gradient\(145deg,(#\w+),(#\w+)\)/);
   for (const color of cover.slice(1)) for (const background of [color, darken("bg", color)]) assert.ok(contrast("#ffffff", background) >= 4.5, background);
-  // 街景載好才顯示，不會先閃一塊白底；點開互動時一定看得到
-  assert.match(await read("app/globals.css"), /\.project-visual iframe \{ color-scheme:light; opacity:0;[^}]*\}\s*\.project-visual iframe\[data-ready\],\.project-visual\.interactive iframe \{ opacity:1; \}/);
+  // 街景載好才顯示，不會先閃一塊白底
+  assert.match(await read("app/globals.css"), /\.project-visual iframe \{ color-scheme:light; opacity:0;[^}]*\}\s*\.project-visual iframe\[data-ready\] \{ opacity:1; \}/);
   assert.match(await read("app/Home.tsx"), /onLoad=\{\(event\) => \{ event\.currentTarget\.dataset\.ready = "true"; \}\}/);
-  // 360° 圓圈的白框蓋在街景照片上，深色模式也要是白的
-  assert.equal(darken("bd", "rgba(255,255,255,.9)"), "#ffffffe6");
 });
 
-// 2026-12：價格卡片黏在一起、品質頁文字貼著框線；其中一條修正曾被後來的改動蓋掉
-test("detail page cards and notes keep their spacing", async () => {
-  const css = (await read("app/globals.css")).replaceAll("\r\n", "\n");
-  for (const rule of [
-    ".drawer-content .region-benchmark + .drawer-facts,.drawer-content .drawer-facts + .drawer-note { margin-top:9px; }",
-    ".drawer-content .quality-events .original-source-copy > p { padding:0 12px 10px; }",
-    ".drawer-content .quality-empty-note { padding:10px 12px; }",
-    ".drawer-content .quality-review-details > div { margin-top:0; padding:0 12px 12px; }",
-    ".drawer-content .quality-method-note { margin-top:10px; }",
-  ]) assert.ok(css.includes(rule), rule);
+// 尺的樣式不經過自動換算：每個顏色都要自己有深色版，而且兩種都看得清楚
+test("the ruler styles define both themes and stay readable", async () => {
+  const css = await read("app/ruler.css");
+  const theme = (selector) => Object.fromEntries([...css.match(new RegExp(`${selector} \\{([^}]*)\\}`))[1].matchAll(/--ruler-(paper|ink|off|sub|red):(#[0-9a-f]+)/g)].map(([, name, color]) => [name, color]));
+  const light = theme(":root"), dark = theme(':root\\[data-theme="dark"\\]');
+  assert.deepEqual(Object.keys(light), Object.keys(dark));
+  for (const { paper, ink, sub, red } of [light, dark]) for (const color of [ink, sub, red]) assert.ok(contrast(color, paper) >= 4.5, `${color} 在 ${paper}`);
+  assert.doesNotMatch(css.slice(css.indexOf("html,body")), /#[0-9a-f]{3,8}\b|rgba?\(/, "顏色一律用 --ruler-* 變數");
 });
 
 // 使用者 2026-11：「黑白的看得很不清楚」——深色模式也不准動地圖底圖的顏色
@@ -146,7 +142,7 @@ test("the theme follows the device until the visitor picks one", () => {
   const page = runThemeScript({});
   page.system.matches = true; page.listeners.system();
   assert.equal(page.root.dataset.theme, "dark");
-  assert.equal(page.bar.content, "#161c26");
+  assert.equal(page.bar.content, "#0b0b0b");
   page.store.value = "light"; page.listeners.storage();
   assert.equal(page.root.dataset.theme, "light");
 });

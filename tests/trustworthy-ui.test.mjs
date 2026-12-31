@@ -119,9 +119,8 @@ test("opening a project has its own address, the back button closes it, and it i
   assert.doesNotMatch(home, /估計總價<\/span>.*室內 \{buyer/);
   // 無法估算時每一處都要說出來，不能整塊消失（地圖快速資訊曾漏掉）
   assert.doesNotMatch(home, /budget\.total && <div/);
-  // 「怎麼算」會跳到價格頁，無法估算時那裡也要說明原因
-  assert.match(home, /\{activeEstimate && <div className=\{`price-estimate/);
-  assert.match(home, /price-estimate.*activeEstimate\.budget\.total \?\? "無法估算"/);
+  // 無法估算時，打開那一行也要說明原因
+  assert.match(home, /<summary><span>估計總價<\/span><b>\{activeEstimate\.budget\.total \?\? "無法估算"\}<\/b><\/summary>\s*<p>\{activeEstimate\.budget\.detail\}/);
 });
 
 test("unreviewed quality is never coloured like a pass", async () => {
@@ -129,12 +128,12 @@ test("unreviewed quality is never coloured like a pass", async () => {
   assert.doesNotMatch(home, /activeQualityAttention \? "attention" : "clear"/);
 });
 
-test("on phones the requirements collapse to one line so results are on the first screen", async () => {
-  const css = await read("app/decision.css");
-  const phone = css.slice(css.lastIndexOf("@media(max-width:640px)"));
-  assert.match(phone, /\.decision-preferences form,\.decision-preferences \.decision-storage\{display:none\}/);
-  assert.match(phone, /\.decision-preferences\.is-editing form\{display:grid/);
-  assert.match(await read("app/DecisionWorkspace.tsx"), /className="decision-preferences-summary" aria-expanded=\{editing\}/);
+test("the requirements are one sentence made of native menus, so results are on the first screen", async () => {
+  const workspace = await read("app/DecisionWorkspace.tsx");
+  const sentence = workspace.slice(workspace.indexOf('className="ruler-say"'), workspace.indexOf("</h1>"));
+  for (const label of ["縣市", "行政區", "買或租", "室內坪數", "屋齡", "車位", "電梯", "單程最多幾分鐘"]) assert.ok(sentence.includes(`<Pick label="${label}"`), label);
+  assert.doesNotMatch(sentence, /<input/);
+  assert.match(await read("app/Ruler.tsx"), /<select aria-label=\{label\}/);
 });
 
 const luminance = (hex) => {

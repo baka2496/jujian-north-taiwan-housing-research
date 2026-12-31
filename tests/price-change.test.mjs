@@ -213,19 +213,18 @@ test('on real sales the answer uses only matching homes and rarely sees a trend 
 
 test('every place that shows prices also shows the change, and none of them calls special sales "no sales"', async () => {
   const [home, workspace, panel, client] = await Promise.all(['app/Home.tsx', 'app/DecisionWorkspace.tsx', 'app/PriceChange.tsx', 'scripts/build-client-data.mjs'].map(read));
-  // 建案列表、地圖快速資訊、詳細頁總覽、比較表各一處，價格頁用完整說明；找房卡片與「我的清單」比較表各一處
+  // 建案列表、地圖快速資訊、詳細頁那一行、比較表各一處，打開那一行有完整說明；找房清單與「我的清單」比較表各一處
   assert.equal(home.match(/priceChangeText\(/gu).length, 4);
   assert.match(home, /<PriceChangePanel /);
   assert.match(home, /value="cheaper">比以前便宜最多/);
   assert.equal(workspace.match(/priceChangeText\(/gu).length, 2);
   assert.match(workspace, /只看比以前便宜的/);
-  assert.match(workspace, /withinCount = candidates\.filter/); // 曾經出現「21 個建案、801 個在預算內」
   assert.match(home, /onlySpecialSales\(project\)\) return "沒有市場行情"/);
   assert.match(workspace, /onlySpecialSales\(p\) \? p\.priceEvidence\.statusLabel/);
   assert.match(panel, /都不含車位/);
   for (const source of [home, workspace, panel]) assert.match(source, /noChangeReason\(/);
-  // 切到「我的清單」要關掉篩選，否則清單有 3 個卻顯示 0 個
-  assert.match(workspace, /setTab\('saved'\); setQuery\(''\); setOnlyCheaper\(false\)/);
+  // 切到「記住的」要關掉篩選，否則清單有 3 個卻顯示 0 個
+  assert.match(workspace, /setTab\(next\); setQuery\(''\); setOnlyCheaper\(false\)/);
   // 林口、A7 由另一支程式處理，說明要一致
   for (const name of ['refresh-regional-prices', 'refresh-project-prices']) assert.match(await read(`scripts/${name}.mjs`), /specialSaleLabel\([\s\S]*\$\{SALE_SCOPE\}|\$\{SALE_SCOPE\}[\s\S]*specialSaleLabel\(/);
   // 清單和詳細頁要用同一個日期、同一套計算
