@@ -304,11 +304,16 @@ test("picking a district only moves the map when that district is out of sight, 
 });
 
 // 2026-12 使用者：「我覺得用起來很不直覺，不知道到底在幹嘛」「我需要一個連三歲小孩都會用的UIUX」
-test("the rent page asks one thing at a time with big picture buttons", async () => {
+test("the rent page opens on a ruler and never guesses hidden conditions", async () => {
   const [page, map, css, home] = await Promise.all(["app/RentWorkspace.tsx", "app/RentMap.tsx", "app/rent.css", "app/Home.tsx"].map(read));
-  // 一打開先問住哪裡，不替使用者選縣市或行政區
-  assert.match(page, /const FIRST: View = \{ step: 'where', city: '', layout: 4, show: null, district: WHOLE_CITY, place: null, only: null \};/);
-  for (const question of ["你想住在哪裡？", "你要幾個房間？", "我能申請嗎？"]) assert.ok(page.includes(question), question);
+  // 2027-01 使用者要極簡、獨特：一打開就是租金尺，縣市、區、房型寫成一句可以點的話
+  assert.match(page, /const FIRST: View = \{ step: 'ruler', city: '', layout: 2, rent: 15000, show: null, district: WHOLE_CITY, place: null, only: null \};/);
+  const ruler = await read("app/RentRuler.tsx");
+  for (const label of ["縣市", "行政區", "買或租", "房型"]) assert.ok(ruler.includes(`<Pick label="${label}"`), label);
+  // 和行情頁同一個算法：不含車位、同一門牌重複太多的不算；租約太少不報行情
+  assert.match(ruler, /row\[1\] === layout && !row\[3\] && !\(row\[8\] & 4\)/);
+  assert.match(ruler, /leases\.length < MIN_RENTS \? '租約太少，看不出行情'/);
+  assert.ok(page.includes("我能申請嗎？"));
   // 不用打字；下拉選單只能放在收起來的「租金怎麼算的、換條件」裡
   assert.doesNotMatch(page, /<input|<textarea/);
   const details = page.slice(page.indexOf("function RentDetails("), page.indexOf("function Records("));
@@ -317,13 +322,11 @@ test("the rent page asks one thing at a time with big picture buttons", async ()
   // 地圖一次只畫一件事：有租金顏色的時候沒有房子標籤，有房子標籤的時候沒有租金顏色
   assert.match(map, /if \(scene\.kind !== 'areas'\) \{\s+engine\.setAreas\(cityAreas\(\)\);\s+engine\.setPins\(scene\.kind === 'cities' \? cityPins\(\) : scene\.kind === 'homes' \? homePins\(scene\.pins, scene\.selected\) : \[\]\);\s+return;/);
   assert.equal(map.match(/homePins\(/g).length, 1);
-  // 主要按鈕要夠大、有圖、字要夠大
+  // 主要按鈕要夠大、字要夠大
   const rule = (selector) => css.slice(css.indexOf(`\n${selector} {`), css.indexOf("}", css.indexOf(`\n${selector} {`)));
   const size = (selector, property) => Number(rule(selector).match(new RegExp(`[ ;{]${property}:(\\d+)px`))?.[1]);
-  for (const selector of [".rent-pick", ".rent-switch button", ".rent-actions > a,.rent-actions > button", ".rent-places button,.rent-big"]) assert.ok(size(selector, "min-height") >= 64, selector);
-  for (const selector of [".rent-pick b", ".rent-hero p", ".rent-switch button", ".rent-places span span", ".rent-actions > a,.rent-actions > button", ".rent-ranks button", ".rent-more"]) assert.ok(size(selector, "font-size") >= 16, selector);
-  assert.equal(page.match(/className="rent-pick"/g).length, 3);
-  for (const button of page.match(/<button type="button" className="rent-pick".*?<\/button>/g)) assert.match(button, /Picture |choice\.picture/);
+  for (const selector of [".rent-switch button", ".rent-actions > a,.rent-actions > button", ".rent-places button,.rent-big"]) assert.ok(size(selector, "min-height") >= 64, selector);
+  for (const selector of [".rent-hero p", ".rent-switch button", ".rent-places span span", ".rent-actions > a,.rent-actions > button", ".rent-ranks button", ".rent-more"]) assert.ok(size(selector, "font-size") >= 16, selector);
   // 手機往回滑就是回上一步；所得不能放進網址或瀏覽紀錄
   assert.match(page, /window\.history\[newStep \? 'pushState' : 'replaceState'\]\(\{ rent: next \}, ''\)/);
   assert.doesNotMatch(page.match(/type View = \{.+\};/)[0], /income|people|answers/);

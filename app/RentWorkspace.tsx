@@ -4,12 +4,13 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { loadMapBlocks, loadRentRecords, loadRentals, type Rentals } from './site-data';
 import { areaGeometry } from './map-areas';
 import { PhotoThumb, RentPhotos } from './RentPhotos';
+import RentRuler from './RentRuler';
 import RentMap, { type RentScene, type RentShapes } from './RentMap';
-import { BackArrow, CityPicture, CoinPicture, CoinsPicture, DownArrow, HousePicture, NextArrow, NoPicture, PaperPicture, PeoplePicture, PhoneMark, PhonePicture, RoomPicture, TowerPicture, UnsurePicture, UpArrow, YesPicture } from './rent-icons';
+import { BackArrow, CoinPicture, CoinsPicture, DownArrow, HousePicture, NextArrow, NoPicture, PaperPicture, PeoplePicture, PhoneMark, PhonePicture, TowerPicture, UnsurePicture, UpArrow, YesPicture } from './rent-icons';
 import { areaKey, BUILDINGS, districtRents, FEW_RENTS, groupKey, LAYOUTS, MIN_RENTS, money, rentAnswer, rentGap, rentSteps, SAME_BUILDING_LIMIT, stepColor, WHOLE_CITY, type RentRecord } from './rent-market';
 import { buildingPage, currentOpenings, daysSince, deadlineLabel, deadlineText, highestRent, HOUSING_CENTRE, isStale, openingState, spokenPhone, telLink, type HomeDetail, type OpenBuilding, type Opening, type RentRange } from './rent-openings';
 import { MANAGED_FORM, type ManagedCity } from './rent-managed';
-import { CITY_COLORS, commonCondition, districtRanking, homePlace, openingPlace, placePhotos, placesFor, ROOM_CHOICES, roomName, roomText, shownRoom, usualRent, withRoomPictures, type Place } from './rent-places';
+import { commonCondition, districtRanking, homePlace, openingPlace, placePhotos, placesFor, roomName, roomText, shownRoom, usualRent, withRoomPictures, type Place } from './rent-places';
 import { checkEligibility, CITY_RULES, incomeBands, LIMITS, LIMITS_SOURCES, LIMITS_YEAR, type Answers, type Verdict, type YesNo } from './rent-eligibility';
 import './rent.css';
 
@@ -22,7 +23,7 @@ const Out = ({ href, children }: { href: string; children: ReactNode }) => <a hr
 type Link = { name: string; note: string; url: string };
 const cityLinks: Record<string, Link[]> = {
   臺北市: [
-    { name: '臺北市社宅統一登記平台', note: '有新的招租會通知你', url: 'https://uni-one.thurc.org.taipei/' },
+    { name: '臺北市社宅統一登記平台', note: '先登記，有招租會通知', url: 'https://uni-one.thurc.org.taipei/' },
     { name: '臺北市安心樂租網', note: '臺北市自己蓋的社會住宅招租公告', url: 'https://rent.thurc.org.taipei/' },
     { name: '臺北市包租代管服務網', note: '約看房、業者電話', url: 'https://leasing-and-management.udd.gov.taipei/' },
   ],
@@ -49,7 +50,7 @@ const askHere: Record<string, { text: string; note: string; url: string }> = {
   新竹縣: { text: '打電話問 (03) 551-8101 轉 6180', note: '新竹縣產業發展處；沒有查到公開的房源網站', url: 'tel:+88635518101,6180' },
 };
 
-export default function RentWorkspace() {
+export default function RentWorkspace({ startCity, onBuy }: { startCity: string; onBuy: () => void }) {
   const [data, setData] = useState<Rentals | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -61,7 +62,7 @@ export default function RentWorkspace() {
   return (
     <section className="rent-workspace" aria-label="租房">
       <h1 className="rent-title">租房</h1>
-      {data ? <RentPage data={data} />
+      {data ? <RentPage data={data} startCity={startCity} onBuy={onBuy} />
         : failed ? <div className="rent-map rent-map-empty" role="alert"><p>租房資料沒有載入成功。<button type="button" className="rent-link" onClick={() => { setFailed(false); setAttempt((value) => value + 1); }}>再試一次</button></p></div>
           : <div className="rent-map rent-map-empty" role="status">租房資料載入中…</div>}
     </section>
@@ -70,22 +71,22 @@ export default function RentWorkspace() {
 
 /**
  * 2026-12 使用者：「我覺得用起來很不直覺，不知道到底在幹嘛」「我需要一個連三歲小孩都會用的UIUX」。
- * 一次只問一件事，用大圖示按鈕選：住哪裡 → 幾個房間 → 看房子。地圖只畫那一步要看的東西，細節收起來，想看再打開。
+ * 2027-01 使用者要極簡、不要像模板：先看一把租金尺（RentRuler），再看能申請的房子。地圖只畫那一步要看的東西，細節收起來，想看再打開。
  */
-type Step = 'where' | 'rooms' | 'see' | 'apply' | 'check' | 'managed';
+type Step = 'ruler' | 'see' | 'apply' | 'check' | 'managed';
 type Show = 'homes' | 'areas';
-type View = { step: Step; city: string; layout: number; show: Show | null; district: string; place: string | null; only: string[] | null };
-const FIRST: View = { step: 'where', city: '', layout: 4, show: null, district: WHOLE_CITY, place: null, only: null };
+type View = { step: Step; city: string; layout: number; rent: number; show: Show | null; district: string; place: string | null; only: string[] | null };
+const FIRST: View = { step: 'ruler', city: '', layout: 2, rent: 15000, show: null, district: WHOLE_CITY, place: null, only: null };
 /** 每一步都記在瀏覽器的「上一頁」裡，手機往回滑就是回上一步；只記按了什麼，不記所得 */
 const savedView = (): View => {
   const saved = (window.history.state as { rent?: View } | null)?.rent;
   return saved && cities.includes(saved.city) && LAYOUTS[saved.layout] ? { ...FIRST, ...saved } : FIRST;
 };
 
-function RentPage({ data }: { data: Rentals }) {
+function RentPage({ data, startCity, onBuy }: { data: Rentals; startCity: string; onBuy: () => void }) {
   const { market } = data;
   const [now] = useState(() => new Date());
-  const [view, setView] = useState(savedView);
+  const [view, setView] = useState(() => { const saved = savedView(); return saved.city ? saved : { ...saved, city: cities.includes(startCity) ? startCity : '新北市' }; });
   const [custom, setCustom] = useState<{ of: string; building: number; parking: number } | null>(null);
   const [open, setOpen] = useState(true);
   const panelRef = useRef<HTMLElement>(null), headRef = useRef<HTMLHeadingElement>(null), bodyRef = useRef<HTMLDivElement>(null);
@@ -100,7 +101,7 @@ function RentPage({ data }: { data: Rentals }) {
     return () => { cancelled = true; };
   }, []);
   useEffect(() => {
-    const follow = () => setView(savedView());
+    const follow = () => setView((current) => { const saved = savedView(); return saved.city ? saved : { ...FIRST, city: current.city, layout: current.layout, rent: current.rent, district: current.district }; });
     window.addEventListener('popstate', follow);
     return () => window.removeEventListener('popstate', follow);
   }, []);
@@ -147,20 +148,19 @@ function RentPage({ data }: { data: Rentals }) {
     return [{ id: item.id, point: [item.latitude, item.longitude] as [number, number], text, label: `${item.district}${item.title}，一個月 ${text}${item.home ? '，概略位置' : ''}` }];
   }), [shown, layout]);
   const scene = useMemo((): RentScene => {
-    if (step === 'where') return { kind: 'cities' };
     if (step !== 'see' && step !== 'apply' && !(step === 'managed' && view.place)) return { kind: 'city', city };
     return show === 'homes' || view.place ? { kind: 'homes', city, pins, selected: view.place, only } : { kind: 'areas', city, rents, steps, district };
   }, [step, city, show, pins, view.place, only, rents, steps, district]);
 
-  const title = step === 'where' ? '你想住在哪裡？' : step === 'rooms' ? '你要幾個房間？' : step === 'check' ? '我能申請嗎？' : step === 'managed' ? '包租代管怎麼租？' : step === 'apply' ? `申請${place!.title}` : place ? place.title : `${city}・${roomName(layout)}`;
-  const chooseCity = (name: string) => go({ step: 'rooms', city: name, show: null, district: WHOLE_CITY, place: null, only: null });
-  const chooseRooms = (next: number) => go({ step: 'see', layout: next, show: null, district: WHOLE_CITY, place: null, only: null });
+  const title = step === 'check' ? '我能申請嗎？' : step === 'managed' ? '包租代管怎麼租？' : step === 'apply' ? `申請${place!.title}` : place ? place.title : `${city}・${roomName(layout)}`;
   const here = byCity.get(city), elsewhere = cities.filter((name) => name !== city).map((name) => ({ name, count: places.filter((item) => item.city === name).length })).filter(({ count }) => count);
   const widest = ranked.at(-1)?.summary[0] ?? 1;
 
+  if (step === 'ruler') return <RentRuler data={data} cities={cities} places={matched ? shown : []} search={{ city, district, layout, rent: view.rent }} onSearch={(patch) => go(patch)} onBuy={onBuy}
+    onHomes={() => go({ step: 'see', show: 'homes', place: null, only: null })} onHome={(id) => go({ step: 'see', show: 'homes', place: id, only: null })} onManaged={() => go({ step: 'managed', place: null })} />;
   return (
     <>
-      {shapes ? <RentMap shapes={shapes} scene={scene} panel={panelRef} onCity={chooseCity}
+      {shapes ? <RentMap shapes={shapes} scene={scene} panel={panelRef} onCity={(name) => go({ city: name, show: null, district: WHOLE_CITY, place: null, only: null })}
         onDistrict={(_, name) => go({ show: 'areas', district: name === city ? WHOLE_CITY : name })}
         onHomes={(ids) => go(ids.length === 1 ? { place: ids[0] } : { place: null, only: ids, show: 'homes' })} />
         : <div className="rent-map rent-map-empty" role={shapes === null ? 'alert' : 'status'}>{shapes === null ? '地圖暫時無法載入，用按鈕選一樣可以找房子。' : '地圖載入中…'}</div>}
@@ -169,13 +169,11 @@ function RentPage({ data }: { data: Rentals }) {
       </div>}
       <aside className="rent-panel" data-open={open} data-step={step} aria-label="找租房" ref={panelRef}>
         <header className="rent-head">
-          {step !== 'where' && <button type="button" className="rent-round" aria-label="回上一步" onClick={() => window.history.back()}><BackArrow /></button>}
+          <button type="button" className="rent-round" aria-label="回上一步" onClick={() => window.history.back()}><BackArrow /></button>
           <h2 ref={headRef} tabIndex={-1}>{title}</h2>
           <button type="button" className="rent-round rent-toggle" aria-expanded={open} aria-controls="rent-body" aria-label={open ? '收起，看大地圖' : '打開'} onClick={() => setOpen(!open)}>{open ? <DownArrow /> : <UpArrow />}</button>
         </header>
         <div className="rent-body" id="rent-body" ref={bodyRef} hidden={!open}>
-          {step === 'where' && <div className="rent-picks rent-picks-city">{cities.map((name) => <button type="button" className="rent-pick" key={name} onClick={() => chooseCity(name)}><CityPicture rings={shapes?.cities.find((item) => item.key === name)?.rings} color={CITY_COLORS[name]} /><b>{name}</b></button>)}</div>}
-          {step === 'rooms' && <div className="rent-picks">{ROOM_CHOICES.map((choice) => <button type="button" className="rent-pick" key={choice.layout} onClick={() => chooseRooms(choice.layout)}><RoomPicture layout={choice.layout} /><b>{choice.name}</b><small>{choice.note}</small></button>)}</div>}
           {step === 'see' && place && <PlaceDetail key={place.id} place={place} layout={layout} now={now} usual={usualRent(market, place, shownRoom(place, layout).layouts[0])} homes={data.homes} onApply={() => go({ step: 'apply' })} onCheck={() => go({ step: 'check' })} onManaged={() => go({ step: 'managed' })} />}
           {step === 'apply' && place?.opening && <ApplyGuide opening={place.opening} now={now} />}
           {step === 'managed' && <ManagedGuide city={city} layout={layout} managed={data.managed[city]} home={place?.home} />}
@@ -193,10 +191,10 @@ function RentPage({ data }: { data: Rentals }) {
               {only.length > 0 && <button type="button" className="rent-more" onClick={() => go({ only: null })}>看全部 {shown.length} 個</button>}
               <ul className="rent-places">{listed.map((item) => <li key={item.id}><button type="button" onClick={() => go({ place: item.id })}>
                 <PlaceThumb place={item} layout={layout} />
-                <span><strong>{money(shownRoom(item, layout).rent)}{item.opening && <em> 起</em>}</strong><span>{item.district}・{item.title}</span>{(!matched || shownRoom(item, layout).layouts.length > 1) && <small>{roomText(shownRoom(item, layout))}</small>}{item.latitude === null && <small>位置未確認，地圖上沒有</small>}{item.opening && <Deadline opening={item.opening} now={now} />}{item.opening?.waitlist && <small>排候補，不是現在就有空屋</small>}</span>
+                <span><strong>{money(shownRoom(item, layout).rent)}{item.opening && <em> 起</em>}</strong><span>{item.district}・{item.title}</span>{(!matched || shownRoom(item, layout).layouts.length > 1) && <small>{roomText(shownRoom(item, layout))}</small>}{item.latitude === null && <small>位置未確認，地圖上沒有</small>}{item.opening && <Deadline opening={item.opening} now={now} />}{item.opening?.waitlist && <small>排候補</small>}</span>
                 <NextArrow />
               </button></li>)}</ul>
-              <p className="rent-note">{shown.some(({ opening }) => opening) && '「起」是一般家庭的最低月租，有低收或中低收證明的更低。'}只收錄政府幫忙出租的房子。</p>
+              <details className="rent-details"><summary>租金說明</summary><p className="rent-note">{shown.some(({ opening }) => opening) && '「起」是一般家庭的最低月租，有低收或中低收證明的更低。'}只收錄政府幫忙出租的房子。</p></details>
             </> : <>
               {!shown.length && <>
                 <h3>這裡找得到{city}的房子</h3>
@@ -214,8 +212,7 @@ function RentPage({ data }: { data: Rentals }) {
             {here && here.ended.length > 0 && <p className="rent-note">{names(here.ended)}的公告已經截止，但官網還標示招租中，能不能申請<Out href={data.buildings.source.url}>請看官網</Out>。</p>}
             {stale && city === '臺北市' && <p className="rent-note">包租代管的房子上次更新是 {slash(data.homes.fetchedAt)}，很可能已經租出，所以不列出來。<Out href={data.homes.source.url}>到官網看現在的房源</Out></p>}
             {!shown.length && <button type="button" className="rent-big" onClick={() => go({ step: 'check' })}><UnsurePicture /><b>我能申請嗎？</b><NextArrow /></button>}
-            <button type="button" className="rent-big" onClick={() => go({ step: 'managed' })}><PhonePicture /><b>打電話找包租代管</b><NextArrow /></button>
-            {city === '臺北市' && <p className="rent-note">想抽臺北市社會住宅：先到<Out href={cityLinks.臺北市[0].url}>統一登記平台</Out>登記，有招租會通知。</p>}
+            <button type="button" className="rent-big" onClick={() => go({ step: 'managed' })}><PhonePicture /><b>包租代管怎麼租</b><NextArrow /></button>
             <details className="rent-details"><summary>還有哪裡可以找</summary><ul className="rent-links">{[...cityLinks[city], ...commonLinks].map((link) => <li key={link.url}><Out href={link.url}>{link.name}</Out><span>{link.note}</span></li>)}</ul></details>
             <RentDetails market={market} city={city} district={district} layout={layout} building={building} parking={parking} recordFile={data.recordFiles[city]}
               onLayout={(next) => go({ layout: next, only: null })} onCondition={(next) => setCustom({ of, building, parking, ...next })} />
@@ -249,7 +246,17 @@ function CallAgency({ detail, home, room }: { detail: HomeDetail; home: NonNulla
   return (
     <>
       <p className="rent-actions"><a className="rent-call" href={telLink(detail.phone)}><span><PhoneMark />打電話約看房</span><b>{spokenPhone(detail.phone)}</b></a></p>
-      <p className="rent-say"><b>電話裡這樣說</b>「我想看{home.district}{home.road}、月租 {home.rent.toLocaleString('en-US')} 元的{/^\d/.test(room) && ' '}{room}{detail.caseNo && `，編號 ${detail.caseNo}`}，還在嗎？」</p>
+      <details className="rent-details"><summary>電話怎麼說</summary><p className="rent-say">「我想看{home.district}{home.road}、月租 {home.rent.toLocaleString('en-US')} 元的{/^\d/.test(room) && ' '}{room}{detail.caseNo && `，編號 ${detail.caseNo}`}，還在嗎？」</p></details>
+    </>
+  );
+}
+
+/** 先看到要帶哪幾份；去哪裡拿、哪天以後申請的才算，按開再看 */
+function Papers({ papers }: { papers: { icon: ReactNode; name: string; note: string; where: string }[] }) {
+  return (
+    <>
+      <ul className="rent-papers">{papers.map(({ icon, name }) => <li key={name}>{icon}<b>{name}</b></li>)}</ul>
+      <details className="rent-details"><summary>去哪裡拿、日期限制</summary><ul className="rent-links">{papers.map(({ name, note, where }) => <li key={name}><b>{name}</b><span>{note}{where}</span></li>)}</ul></details>
     </>
   );
 }
@@ -267,9 +274,8 @@ function ApplyGuide({ opening, now }: { opening: Opening; now: Date }) {
     <>
       <p className="rent-when"><Deadline opening={opening} now={now} /><b>{before ? `${slash(opening.opensAt.slice(0, 10))} 開始申請` : `${deadlineLabel(opening.closesAt)} 以前要送出`}</b></p>
       <h3>1. 準備 3 份文件</h3>
-      <ul className="rent-papers">{papers.map(({ icon, name, note, where }) => <li key={name}>{icon}<span><b>{name}</b><span>{note}</span><small>{where}</small></span></li>)}</ul>
-      <p className="rent-note">可用手機拍，整頁、字要清楚。</p>
-      <details className="rent-details"><summary>特殊情況要多準備</summary>
+      <Papers papers={papers} />
+      <details className="rent-details"><summary>特殊情況</summary>
         <ul className="rent-links">
           <li>戶口不在{opening.workProofArea}，但在那裡上班或上學<span>{issued ? `${issued}開立` : '今年'}的在職或在學證明，上面要有姓名和身分證字號</span></li>
           <li>有低收或中低收入戶、身心障礙<span>今年的低收或中低收入戶證明、還有效的身心障礙證明</span></li>
@@ -279,12 +285,11 @@ function ApplyGuide({ opening, now }: { opening: Opening; now: Date }) {
         </ul>
       </details>
       <h3>2. 有問題打電話</h3>
-      <p className="rent-actions"><a className="rent-call plain" href={telLink(office.phone)}><span><PhoneMark />打給{office.name}</span><b>{spokenPhone(office.phone)}</b></a></p>
-      <p className="rent-note">{office.hours}</p>
+      <p className="rent-actions"><a className="rent-call plain" href={telLink(office.phone)}><span><PhoneMark />打給{office.name}</span><b>{spokenPhone(office.phone)}</b><small>{office.hours}</small></a></p>
       <h3>3. {before ? '等開放申請' : '送出申請'}</h3>
       <p className="rent-actions"><Out href={opening.applyUrl}>{before ? '到官網看公告' : '到官網送出'}</Out></p>
-      <p className="rent-note">只有這一步要去官網，我們不能代收。</p>
-      {office.places.length > 0 && <><p className="rent-note"><b>也可以帶文件到現場交</b>（不收郵寄）：</p><ul className="rent-links">{office.places.map(({ name, address, phone }) => <li key={name}>{name}<span>{address}・<a href={telLink(phone)}>{spokenPhone(phone)}</a></span></li>)}</ul></>}
+      <p className="rent-note">只有這一步要去官網。{opening.waitlist && '這次是排候補，不是現在就有空屋。'}</p>
+      {office.places.length > 0 && <details className="rent-details"><summary>現場交件（不收郵寄）</summary><ul className="rent-links">{office.places.map(({ name, address, phone }) => <li key={name}>{name}<span>{address}・<a href={telLink(phone)}>{spokenPhone(phone)}</a></span></li>)}</ul></details>}
       {(opening.drawDate || opening.moveInFrom) && <p className="rent-note">{opening.drawDate && `${slash(opening.drawDate)} 抽籤。`}{opening.moveInFrom && `最快 ${slash(opening.moveInFrom)} 入住。`}</p>}
     </>
   );
@@ -300,23 +305,24 @@ function ManagedGuide({ city, layout, managed, home }: { city: string; layout: n
   ];
   return (
     <>
-      <p>房東的房子，由政府合作的業者出租。<b>不用抽籤，有空房就能租。</b></p>
+      <p><b>不用抽籤，有空房就能租。</b></p>
       {!home && <>
-        <h3>1. 打電話問有沒有房子</h3>
-        <p className="rent-say"><b>電話裡這樣說</b>「我想在{city}租包租代管的{/^\d/.test(roomName(layout)) && ' '}{roomName(layout)}，現在有嗎？一個月多少錢？」</p>
+        <h3>1. 打電話問</h3>
         <ul className="rent-agencies">{managed.agencies.map(({ name, phone, note }) => <li key={name}><a href={telLink(phone)}><PhoneMark /><span><b>{name}</b><span>{spokenPhone(phone)}</span>{note && <small>{note}</small>}</span></a></li>)}</ul>
-        <p className="rent-note">{managed.note}名單 {slash(managed.checkedAt)} 核對。出處：<Out href={managed.source.url}>{managed.source.name}</Out></p>
+        <details className="rent-details"><summary>電話怎麼說、名單出處</summary>
+          <p className="rent-say"><b>電話裡這樣說</b>「我想在{city}租包租代管的{/^\d/.test(roomName(layout)) && ' '}{roomName(layout)}，現在有嗎？一個月多少錢？」</p>
+          <p className="rent-note">{managed.note}名單 {slash(managed.checkedAt)} 核對。出處：<Out href={managed.source.url}>{managed.source.name}</Out></p></details>
       </>}
-      <h3>{home ? '1' : '2'}. 準備這些文件</h3>
-      <ul className="rent-papers">{papers.map(({ icon, name, note, where }) => <li key={name}>{icon}<span><b>{name}</b><span>{note}</span><small>{where}</small></span></li>)}</ul>
+      <h3>{home ? '1' : '2'}. 準備文件</h3>
+      <Papers papers={papers} />
       <h3>{home ? '2' : '3'}. 看房、審查、簽約</h3>
       <ul className="rent-links">
-        <li>先看房子，喜歡再交文件送審<span>通過後一年內有效</span></li>
-        <li>押金最多 2 個月房租<span>超過就不要付，先問縣市政府</span></li>
-        <li>租約至少 1 年<span>續租要重新審查</span></li>
-        <li>可以請業者幫忙申請租金補貼<span>不能同時領其他租金補貼</span></li>
+        <li>先看房，再送審</li>
+        <li>押金最多 2 個月房租，超過不要付</li>
+        <li>租約至少 1 年</li>
+        <li>可請業者幫忙申請租金補貼</li>
       </ul>
-      <p className="rent-source">依據：<Out href={LIMITS_SOURCES.managed.url}>社會住宅包租代管第三期至第五期計畫執行要點</Out>、<Out href={MANAGED_FORM.url}>{MANAGED_FORM.name}</Out></p>
+      <details className="rent-details"><summary>續租、補貼與依據</summary><p className="rent-source">送審通過後一年內有效；續租要重新審查；不能同時領其他租金補貼。依據：<Out href={LIMITS_SOURCES.managed.url}>社會住宅包租代管第三期至第五期計畫執行要點</Out>、<Out href={MANAGED_FORM.url}>{MANAGED_FORM.name}</Out></p></details>
     </>
   );
 }
@@ -339,7 +345,7 @@ function PlaceDetail({ place, layout, now, usual, homes, onApply, onCheck, onMan
         {gap >= 500 ? <small className="good">比附近{opening ? '最多' : ''}便宜約 {money(gap)}</small> : usual && <small>{gap <= -500 ? `比附近貴約 ${money(-gap)}` : '和附近差不多'}</small>}
       </div>
       {opening && <p className="rent-when"><Deadline opening={opening} now={now} /><b>{before ? `${slash(opening.opensAt.slice(0, 10))} 開始申請` : `${deadlineLabel(opening.closesAt)} 以前要申請`}</b></p>}
-      {opening?.waitlist && <p className="rent-note"><b>這次是排候補，</b>輪到才會通知，不是現在就有空屋。</p>}
+      {opening?.waitlist && <p className="rent-note"><b>排候補，</b>不是現在就有空屋。</p>}
       {home && detail && <CallAgency detail={detail} home={home} room={roomText(room)} />}
       <div className="rent-actions">
         {opening && <button type="button" className="main" onClick={onApply}>怎麼申請？</button>}
@@ -349,10 +355,11 @@ function PlaceDetail({ place, layout, now, usual, homes, onApply, onCheck, onMan
         <button type="button" onClick={onCheck}>我能申請嗎？</button>
       </div>
       {detail && <ul className="rent-features" aria-label="官網寫有附的東西">{detail.features.map((name) => <li key={name}>{FEATURE_NAMES[name] ?? name}</li>)}</ul>}
-      {detail && <p className="rent-note">{detail.features.length ? '沒寫到的，打電話時問一下。' : '官網沒有寫附哪些東西，打電話時問一下。'}</p>}
-      {home && <p className="rent-note">{home.building}{detail && sizeText(detail, home.layout)}{home.area && `・${home.area} 坪`}{detail?.age && `・屋齡 ${Math.round(detail.age)} 年`}・{slash(home.postedAt)} 刊登。{home.latitude === null ? '位置未確認。' : '地圖是概略位置。'}可能已經租出，以{detail ? '業者說的' : '官網'}為準。</p>}
+      {home && <p className="rent-note">可能已經租出，以{detail ? '業者說的' : '官網'}為準。{home.latitude === null && '位置未確認。'}</p>}
+      <details className="rent-details"><summary>更多資料</summary>
+      {home && <p className="rent-note">{home.building}{detail && sizeText(detail, home.layout)}{home.area && `・${home.area} 坪`}{detail?.age && `・屋齡 ${Math.round(detail.age)} 年`}・{slash(home.postedAt)} 刊登。{home.latitude !== null && '地圖是概略位置。'}{detail && (detail.features.length ? '沒寫到的，打電話時問一下。' : '官網沒有寫附哪些東西，打電話時問一下。')}</p>}
       {room.highest && room.certificate && <p className="rent-note">月租看收入：一般家庭收入較高的最多 {money(room.highest)}；有低收或中低收證明的 {money(room.certificate)} 起。{opening?.showroom && '官網照片是示範屋，出租不含家具。'}</p>}
-      {opening && <details className="rent-details"><summary>全部房型和租金</summary>
+      {opening && <>
         <table className="rent-table">
           <thead><tr><th scope="col">房型</th><th scope="col">一般家庭月租</th><th scope="col">有低收或中低收證明</th></tr></thead>
           <tbody>{opening.rooms.map((item) => <tr key={item.name}>
@@ -363,8 +370,9 @@ function PlaceDetail({ place, layout, now, usual, homes, onApply, onCheck, onMan
         </table>
         <p className="rent-note">{opening.address}。月租已含管理費、不含車位。{opening.rooms.map((item) => `${item.name} ${item.minPeople} 人以上`).join('、')}才能申請。{opening.drawDate && `${slash(opening.drawDate)} 抽籤。`}{opening.moveInFrom && `最快 ${slash(opening.moveInFrom)} 入住。`}{opening.notes.join('')}</p>
         <p className="rent-note"><Out href={opening.source.url}>看{opening.source.title}</Out></p>
-      </details>}
+      </>}
       <p className="rent-source">{usual && `「附近」是${place.district}${BUILDINGS[place.building]}${roomName(room.layouts[0])}、不含車位，近一年 ${usual[3]} 筆租約的中間價 ${money(usual[0])}。`}{opening?.photoBuilding && place.pictures && <>照片出處：<Out href={buildingPage(opening.photoBuilding)}>住都中心安居好室（{place.picturesOf}）</Out></>}{home && <>{age > 0 ? `${age} 天前（${slash(homes.fetchedAt)}）的資料` : `${slash(homes.fetchedAt)} 更新`}。{home.photos?.length ? '房源和照片' : '房源'}出處：<Out href={home.url}>{homes.source.name}</Out></>}</p>
+      </details>
     </>
   );
 }

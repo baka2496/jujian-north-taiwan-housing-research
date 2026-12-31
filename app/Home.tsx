@@ -1,19 +1,21 @@
 "use client";
 
-import { useMemo, useState, useRef, useEffect, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useState, useRef, useEffect, type ReactNode } from "react";
 import regionConfig from "@/data/regions.json";
-import { matchesGeography, toggleComparison, comparableProjects, priceSampleLabel, paginateProjects, regionAfterMapNavigation, displayBuilder, isMinorListing, medianValue, missingDataLabels, matchesSearch, hasMissingCharacter, onlySpecialSales, sameBuilder } from "./catalogue";
+import { matchesGeography, toggleComparison, comparableProjects, priceSampleLabel, paginateProjects, regionAfterMapNavigation, displayBuilder, isMinorListing, medianValue, matchesSearch, hasMissingCharacter, onlySpecialSales, sameBuilder } from "./catalogue";
 import InteractiveMap, { type MapCamera } from "./InteractiveMap";
 import MapExplorer from "./MapExplorer";
-import AskingPrice from "./AskingPrice";
+import ProjectRuler from "./ProjectRuler";
+import ProjectMiniMap from "./ProjectMiniMap";
 import PriceChangePanel from "./PriceChange";
 import { noChangeReason, priceChangeRank, priceChangeText } from "./price-change";
-import DecisionWorkspace from "./DecisionWorkspace";
+import DecisionWorkspace, { type Buyer } from "./DecisionWorkspace";
 import RentWorkspace from "./RentWorkspace";
 import ThemeToggle from "./ThemeToggle";
 import { commuteHubs, loadAmenityPois, projectById, projects, site, type AmenityCategory, type AmenityPoi, type AmenityProfileKey, type AmenityWeights, type FullQuality, type NearestAmenity, type Project, type ProjectDetail, type SupplyChange } from "./site-data";
 import { useProjectDetails } from "./useProjectDetails";
-import { prescreenCandidate, type Needs, type Prescreen, type Visit } from "./decision";
+import { prescreenCandidate, type Prescreen } from "./decision";
+import "./ruler.css"; // 放最後：新的極簡樣式要蓋過前面各頁的舊樣式
 
 type InterfaceIconName = "search" | "filter" | "list" | "map" | "arrow" | "check";
 
@@ -108,10 +110,6 @@ function amenityGrade(score: number | null) {
 function amenityScoreText(project: Project, weights: AmenityWeights) {
   const score = amenityScoreFor(project, weights);
   return score === null ? "待補" : `${score} 分`;
-}
-
-function amenityReliabilityText(project: Project) {
-  return project.amenity.scoreReliability === "verified" ? "位置已核對" : project.amenity.location.label;
 }
 
 function amenityNearbyCountText(detail: ProjectDetail, category: AmenityCategory) {
@@ -327,7 +325,8 @@ export default function Home() {
   const [advancedFiltersOpen, setAdvancedFiltersOpen] = useState(false);
   const [amenityLayers, setAmenityLayers] = useState<AmenityCategory[]>([]);
   const [amenityPois, setAmenityPois] = useState<AmenityPoi[]>([]);
-  const [buyer, setBuyer] = useState<{ needs: Needs; today: string; visits: Record<string, Visit> } | null>(null);
+  const [buyer, setBuyer] = useState<Buyer | null>(null);
+  const [rentCity, setRentCity] = useState("新北市");
   const [urlReady, setUrlReady] = useState(false);
   const [shared, setShared] = useState(false);
   const [notice, setNotice] = useState("");
@@ -407,14 +406,12 @@ export default function Home() {
     : activeQualityAttention
       ? "合約有項目要注意"
       : active.quality.status === "reviewed" ? "目前沒找到明確的房屋問題" : "品質尚未查核";
-  const activeConfidence = dataConfidence(active);
   const estimateFor = (project: Project): Prescreen | null => buyer ? prescreenCandidate(buyer.needs, project, buyer.today, commuteHubs) : null;
   const activeEstimate = estimateFor(active);
   const detailPending = failedIds.includes(active.id)
     ? <div className="drawer-empty" role="alert"><strong>細節沒有載入成功</strong><p>可能是網路不穩。</p><button type="button" className="detail-retry" onClick={retry}>再試一次</button></div>
     : <p className="detail-loading" role="status">載入中…</p>;
   const activeRegionalSupply = regionalSupplyData.regions[active.region];
-  const activeRegionMedian = regionMedian(active);
   const estimatedPrivateArea = Math.round(costArea * (1 - publicRatio / 100) * 10) / 10;
   const annualManagementFee = Math.round(costArea * managementFeePerPing * 12);
   const annualParkingManagementFee = Math.round(parkingManagementFee * 12);
@@ -452,6 +449,7 @@ export default function Home() {
     const modal = document.querySelector<HTMLElement>(methodOpen ? ".method-modal" : compareOpen ? ".compare-modal" : detailOpen ? ".detail-drawer" : ".advanced-filter-panel");
     modal?.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
     function onKey(event: KeyboardEvent) {
+      if (document.querySelector("dialog[open]")) return; // 看屋紀錄疊在上面時，按鍵歸它管
       if (event.key === "Escape") {
         event.preventDefault();
         if (methodOpen) setMethodOpen(false);
@@ -684,23 +682,16 @@ export default function Home() {
   return (
     <main className={`app-shell ${homeMode === "history" && viewMode === "map" ? "map-mode" : "list-mode"} ${homeMode === "history" && compareIds.length > 0 ? "has-compare" : ""}`}>
       <header className="site-header">
-        <a className="site-brand" href="#top" aria-label="居鑑首頁，看屋前的功課" onClick={(event) => { event.preventDefault(); event.currentTarget.blur(); changeHomeMode("decision"); }}>
-          <span>居</span>
-          <div><strong>居鑑</strong><small>看屋前的功課</small></div>
-        </a>
-        <nav className="home-navigation" aria-label="主要功能">
-          <button type="button" className={homeMode === "decision" ? "active" : ""} aria-current={homeMode === "decision" ? "page" : undefined} onClick={() => changeHomeMode("decision")}>找房</button>
-          <button type="button" className={homeMode === "history" ? "active" : ""} aria-current={homeMode === "history" ? "page" : undefined} onClick={() => { changeHomeMode("history"); setViewMode("map"); }}>地圖</button>
-          <button type="button" className={homeMode === "rent" ? "active" : ""} aria-current={homeMode === "rent" ? "page" : undefined} onClick={() => changeHomeMode("rent")}>租房</button>
-        </nav>
+        <a className="site-brand" href="#top" aria-label="居鑑首頁" onClick={(event) => { event.preventDefault(); event.currentTarget.blur(); changeHomeMode("decision"); }}><strong>居鑑</strong></a>
         <div className="header-tools">
+          <button type="button" className="ruler-link" onClick={() => { changeHomeMode(homeMode === "history" ? "decision" : "history"); setViewMode("map"); }}>{homeMode === "history" ? "回到尺" : "地圖"}</button>
           <ThemeToggle />
         </div>
       </header>
 
-      <div hidden={homeMode !== "decision"}><DecisionWorkspace onNeeds={setBuyer} onMethod={() => setMethodOpen(true)} onOpen={(id) => { setSelectedId(id); setDetailTab("summary"); setDetailOpen(true); }} /></div>
+      <DecisionWorkspace hidden={homeMode !== "decision"} onNeeds={setBuyer} onMethod={() => setMethodOpen(true)} onRent={(from) => { setRentCity(from); changeHomeMode("rent"); }} onOpen={(id) => { setSelectedId(id); setDetailTab("summary"); setDetailOpen(true); }} />
 
-      {homeMode === "rent" && <RentWorkspace />}
+      {homeMode === "rent" && <RentWorkspace startCity={rentCity} onBuy={() => changeHomeMode("decision")} />}
 
       {homeMode === "history" && <>
       <section className={`filter-bar ${viewMode === "map" ? "map-toolbar" : ""}`} id="top" aria-label="歷史建案搜尋篩選">
@@ -767,13 +758,12 @@ export default function Home() {
                 <header>
                   <div><span>{active.region}</span><b className={projectStage(active)}>{projectStageText(active)}</b></div>
                   <h2>{active.name}</h2>
-                  <p>{displayBuilder(active.builder)}</p>
                   {!hasMapReferencePoint(active) && <p role="status">位置未確認，不在地圖上</p>}
                 </header>
                 <div className="map-preview-summary">
                   <div><span>歷史成交價</span><strong>{priceText(active)}</strong><small>{onlySpecialSales(active) ? active.priceEvidence.statusLabel : priceComparison(active)}</small>{active.priceChange && <small className={`change-text-${active.priceChange.level}`}>同樣的房子{priceChangeText(active.priceChange)}</small>}</div>
                   <div className={activeDefectEvents.length || activeQualityAttention ? "attention" : active.quality.status === "reviewed" ? "clear" : "missing"}><span>房屋品質</span><strong>{activeQualityHeadline}</strong></div>
-                  <div className={activeAmenityScore === null ? "missing" : "clear"}><span>生活機能</span><strong>{activeAmenityScore === null ? "資料待補" : `${activeAmenityScore} 分`}</strong>{activeAmenityScore !== null && <small>{amenityReliabilityText(active)}</small>}</div>
+                  <div className={activeAmenityScore === null ? "missing" : "clear"}><span>生活機能</span><strong>{activeAmenityScore === null ? "資料待補" : `${activeAmenityScore} 分`}</strong></div>
                   {activeEstimate && <div><span>估計總價</span><strong>{activeEstimate.budget.total ?? "無法估算"}</strong><small>{activeEstimate.budget.total ? estimateScope(activeEstimate) : activeEstimate.budget.short}</small></div>}
                 </div>
                 <footer>
@@ -791,21 +781,17 @@ export default function Home() {
           ) : (
             <div className="project-grid">
               {pageProjects.map((project) => {
-                // 九成以上的建案都還沒查核品質，每張卡片都寫等於沒寫；詳細頁會說明
-                const missing = missingDataLabels(project).filter((label) => label !== "品質查核");
                 const compared = compareIds.includes(project.id);
                 return (
                   <article className="project-grid-card" key={project.id}>
                     <button type="button" className="grid-card-main" onClick={() => { selectProject(project, true); if (sortBy === "quality") setDetailTab("quality"); }}>
                       <div className="grid-card-copy">
-                        <div className="card-eyebrow"><span>{project.city} · {project.district}</span>{project.quality.status === "reviewed" && <i className={project.quality.defectEventCount ? "attention" : hasQualityAttention(project) ? "attention" : project.quality.events.length ? "has-result" : "reviewed"}>{qualityBadgeText(project)}</i>}</div>
+                        <div className="card-eyebrow"><span>{project.city}{project.district}</span>{project.quality.status === "reviewed" && <i className={project.quality.defectEventCount ? "attention" : hasQualityAttention(project) ? "attention" : project.quality.events.length ? "has-result" : "reviewed"}>{qualityBadgeText(project)}</i>}</div>
                         <h2>{project.name}</h2>
-                        <p>{displayBuilder(project.builder)}</p>
-                        <p className="card-location">{project.address || "坐落地址待補"}</p>
-                        {project.price && <div className="card-price"><strong>{priceText(project)}</strong><span>{project.price.count} 筆成交</span></div>}
+                        <div className="card-price"><strong>{priceText(project)}</strong></div>
                         {project.priceChange && project.priceChange.level !== "same" && <p className={`card-change change-text-${project.priceChange.level}`}>同樣的房子{priceChangeText(project.priceChange)}</p>}
-                        <dl><div><dt>戶數</dt><dd>{project.households > 0 ? `${project.households} 戶` : "—"}</dd></div><div><dt>備查</dt><dd>{formatDate(project.declaredDate)}</dd></div>{project.amenity.score !== null && <div><dt>生活機能</dt><dd>{amenityScoreText(project, amenityWeights)}</dd></div>}</dl>
-                        {missing.length > 0 && <small className="card-data-note">尚缺：{missing.join("、")}</small>}
+                        {sortBy === "households" && <p>{project.households > 0 ? `${project.households} 戶` : "戶數待補"}</p>}
+                        {sortBy === "newest" && <p>備查 {formatDate(project.declaredDate)}</p>}
                       </div>
                     </button>
                     <footer className="card-actions"><button type="button" className={`grid-compare ${compared ? "checked" : ""}`} aria-pressed={compared} aria-label={`比較${project.name}`} onClick={() => toggleCompare(project.id)}><span>{compared ? <InterfaceIcon name="check" /> : null}</span>比較</button></footer>
@@ -819,137 +805,81 @@ export default function Home() {
       )}
       </>}
 
-      {detailOpen && (<>
-        <button type="button" className="detail-backdrop" aria-label="關閉建案詳情" onClick={() => setDetailOpen(false)} />
+      {detailOpen && (
         <aside className="detail-drawer" role="dialog" aria-modal="true" aria-label={`${active.name} 詳細資料`}>
-          <header><button type="button" onClick={() => setDetailOpen(false)} aria-label={homeMode === "decision" ? "返回找房清單" : viewMode === "map" ? "返回地圖" : "返回建案結果"}>← 返回</button><button type="button" className="drawer-share" onClick={shareProject} aria-live="polite">{shared ? "已複製網址" : "分享"}</button><div className="drawer-header-meta"><span>{active.city}{active.district}</span><b className={projectStage(active)}>{projectStageText(active)}</b></div><h2>{active.name}</h2>{hasMissingCharacter(active.name) && <p className="missing-character-note">□ 是官方檔案缺少的字，完整名稱請向建商確認</p>}</header>
-          <nav className="detail-primary-nav">
-            <button type="button" className={detailTab === "summary" ? "active" : ""} onClick={() => setDetailTab("summary")}>總覽</button>
-            <button type="button" className={detailTab === "price" ? "active" : ""} onClick={() => setDetailTab("price")}>價格</button>
-            <button type="button" className={detailTab === "quality" ? "active" : ""} onClick={() => setDetailTab("quality")}>品質</button>
-            <button type="button" className={detailTab === "amenity" ? "active" : ""} onClick={() => setDetailTab("amenity")}>機能</button>
-          </nav>
-          <div className="drawer-content">
-            {detailTab === "summary" && (
-              <section className="summary-dashboard">
-                <div className="summary-answer-list">
-                  {activeEstimate && buyer && <button type="button" className={`total estimate-${activeEstimate.budget.level}`} onClick={() => setDetailTab("price")}>
-                    <span>估計總價</span><strong>{activeEstimate.budget.total ?? "無法估算"}</strong><small>{activeEstimate.budget.total ? `${estimateScope(activeEstimate)}` : activeEstimate.budget.detail}</small><b>›</b>
-                  </button>}
-                  <button type="button" className="price" onClick={() => setDetailTab("price")}>
-                    <span>成交價格</span><strong>{priceText(active)}</strong><small>{active.price ? `${priceComparison(active)} · ${active.price.count} 筆成交` : active.priceEvidence.statusLabel}{active.priceChange && <span className={`change-text-${active.priceChange.level}`}>同樣的房子{priceChangeText(active.priceChange)}</span>}</small><b>›</b>
-                  </button>
-                  <button type="button" className={activeDefectEvents.length || activeQualityAttention ? "attention" : active.quality.status === "reviewed" ? "clear" : "unavailable"} onClick={() => setDetailTab("quality")}>
-                    <span>房屋品質</span><strong>{activeQualityHeadline}</strong><small>{activeContractEvents.length ? `另有 ${activeContractEvents.length} 筆官方合約抽查` : active.quality.status === "reviewed" ? "沒有紀錄不代表沒有問題" : ""}</small><b>›</b>
-                  </button>
-                  <button type="button" className={activeAmenityScore === null ? "unavailable" : "clear"} onClick={() => setDetailTab("amenity")}>
-                    <span>生活機能</span><strong>{activeAmenityScore === null ? hasMapReferencePoint(active) ? "機能資料待補" : "位置未確認" : `${activeAmenityScore} 分 · ${amenityGrade(activeAmenityScore)}`}</strong><small>{activeAmenityScore === null ? locationLabel(active) : `${amenityReliabilityText(active)} · ${active.amenity.walk.station?.routes.walking ? `最近車站步行 ${active.amenity.walk.station.routes.walking.durationMinutes} 分` : locationLabel(active)}`}</small><b>›</b>
-                  </button>
-                </div>
-                <button type="button" className="summary-data-confidence" onClick={() => setMethodOpen(true)}>{activeConfidence.label}（{activeConfidence.covered}／4 項可核對）<b>資料說明 ›</b></button>
-                <details className="summary-official-details">
-                  <summary>官方基本資料</summary>
-                  {!detail ? detailPending : <><div className="drawer-facts"><div><span>申報備查</span><strong>{formatDate(active.declaredDate)}</strong></div><div><span>建照日期</span><strong>{formatDate(detail.permitDate)}</strong></div><div><span>首次登記</span><strong>{formatDate(active.firstRegistrationDate)}</strong></div><div><span>主要建材</span><strong>{detail.material}</strong></div><div><span>主要用途</span><strong>{detail.mainUse}</strong></div><div><span>使用分區</span><strong>{detail.zoning}</strong></div></div>
-                  <div className="drawer-address"><span>坐落街道</span><strong>{active.city}{active.district}{active.address}</strong><span>坐落基地</span><strong>{detail.buildingLand}</strong><small>{locationLabel(active)}，非精確基地界址。</small>{detail.quality.locationReview.parcel && <a className="parcel-map-link" href={detail.quality.locationReview.parcel.officialMapUrl} target="_blank" rel="noreferrer">用國土測繪圖資服務雲核對地號 ↗</a>}</div>
-                  <p className="summary-permit">建照：{detail.permitNo}<br />備查編號：{detail.registryNumber}</p></>}
-                </details>
-                <details className="summary-builder-details" key={`builder-${active.id}`}>
-                  <summary>建商的其他建案（{builderProjects.length - 1}）</summary>
-                  <p className="builder-disclaimer">{displayBuilder(active.builder)}。售後處理資料不足，暫不評分；只列本站收錄的建案，不以建案數量推測售後品質。</p>
-                  <div className="builder-projects">{builderProjects.filter((project) => project.id !== active.id).map((project) => <button type="button" onClick={() => selectBuilderProject(project)} key={project.id}><span className={projectStage(project)}>{projectStageText(project)}</span><div><strong>{project.name}</strong><small>{project.city}{project.district} · 備查 {formatDate(project.declaredDate)}</small></div><b>{priceText(project)}</b></button>)}</div>
-                </details>
-                {active.amenity.location.method !== "region-center" && <details className="summary-visual-details">
-                  <summary>附近實景</summary>
-                  <section className="project-visual" aria-label={`${active.name} 附近街景`}>
-                    <iframe
-                      key={active.id}
-                      title={`${active.name} 附近 Google Street View`}
-                      src={streetViewEmbedUrl(active)}
-                      loading="lazy"
-                      allowFullScreen
-                      referrerPolicy="no-referrer-when-downgrade"
-                      onLoad={(event) => { event.currentTarget.dataset.ready = "true"; }}
-                    />
-                    <span className="visual-source">附近實景 · Google Street View</span>
-                  </section>
-                  <p className="project-visual-note">不一定正對建案入口；預售屋可能是施工前或尚未更新的畫面。</p>
-                </details>}
-              </section>
-            )}
-            {detailTab === "price" && (
-              <section>
-                {activeEstimate && <div className={`price-estimate estimate-${activeEstimate.budget.level}`}><span>估計總價</span><strong>{activeEstimate.budget.total ?? "無法估算"}</strong><p>{activeEstimate.budget.detail}。{activeEstimate.budget.total && "不是開價。"}</p></div>}
-                {buyer && <AskingPrice key={active.id} project={active} saved={buyer.visits[active.id]} today={buyer.today} sales={detail?.sales ?? (failedIds.includes(active.id) ? null : undefined)} />}
-                {active.price && <PriceChangePanel key={`change-${active.id}`} project={active} today={site.generatedAt.slice(0, 10)} sales={detail?.sales ?? (failedIds.includes(active.id) ? null : undefined)} />}
-                {active.price ? <>
-                  <div className="drawer-price"><span>中位單價</span><strong>{active.price.median}</strong><small>萬／坪</small><p>{active.price.low}–{active.price.high} 萬／坪</p></div>
-                  <div className="region-benchmark"><span>{benchmarkName(active)}中位數</span><strong>{activeRegionMedian ?? "待補"} 萬／坪</strong><b>{priceComparison(active)}</b></div>
-                                    <p className="drawer-note">{priceSampleLabel(active.price)}。{active.price.count < 10 ? "少於 10 筆，個別樓層就可能影響中位數。" : ""}歷史成交，不是開價。來源：{active.price.source}。</p>
+          <header>
+            <button type="button" className="ruler-link" onClick={() => setDetailOpen(false)} aria-label={homeMode === "decision" ? "返回尺" : viewMode === "map" ? "返回地圖" : "返回建案結果"}>返回</button>
+            <span>{buyer && <button type="button" className="ruler-link" aria-pressed={buyer.saved.includes(active.id)} onClick={() => buyer.toggle(active.id)}>{buyer.saved.includes(active.id) ? "已記住" : "記住"}</button>}<button type="button" className="ruler-link drawer-share" onClick={shareProject} aria-live="polite">{shared ? "已複製網址" : "分享"}</button></span>
+          </header>
+          <div className="detail-ruler ruler-page" key={active.id}>
+            <div className="ruler-say"><h2>{active.name}</h2><p>{active.city}{active.district}　{projectStageText(active)}{!hasMapReferencePoint(active) && "　位置未確認"}</p>{hasMissingCharacter(active.name) && <p>□ 是官方檔案缺少的字，完整名稱請向建商確認</p>}</div>
+            <ProjectRuler key={JSON.stringify(buyer?.visits[active.id] ?? null)} project={active} saved={buyer?.visits[active.id]} today={buyer?.today ?? site.generatedAt.slice(0, 10)} sales={detail?.sales ?? (failedIds.includes(active.id) ? null : undefined)} total={activeEstimate?.budget.total ? `${activeEstimate.budget.total}，${estimateScope(activeEstimate)}` : null} />
+          </div>
+          <div className="drawer-content" key={`rows-${active.id}`}>
+            {activeEstimate && <details>
+              <summary><span>估計總價</span><b>{activeEstimate.budget.total ?? "無法估算"}</b></summary>
+              <p>{activeEstimate.budget.detail}。</p>
+            </details>}
+            <details>
+              <summary><span>成交單價</span><b>{priceText(active)}</b></summary>
+              {active.price ? <>
+                  <p>多數成交在 {active.price.low}–{active.price.high} 萬／坪，{priceComparison(active)}。{active.price.count < 10 && `只有 ${active.price.count} 筆成交，僅供參考。`}</p>
+                  <p>{priceSampleLabel(active.price)}。歷史成交，不是開價。來源：{active.price.source}。</p>
                 </> : <div className="drawer-empty price-unavailable"><span>{active.priceEvidence.statusLabel}</span><strong>{onlySpecialSales(active) ? "官方有成交，但不是一般住宅的市場價" : active.priceEvidence.status === "official-no-match" ? "目前沒有可安全歸戶的官方成交" : "成交資料尚待配對"}</strong><p>{onlySpecialSales(active) ? "安置住宅、親友或地主的交易，以及店面和辦公室，價格和一般買方買住宅不同，所以不拿來當行情。" : active.priceEvidence.status === "official-no-match" ? "已核對官方已發布資料；這不代表建案沒有銷售，近期交易可能尚未申報或公開。" : "目前來源未成功配對，不代表沒有交易。"}</p>{detail && <small>查核更新 {formatDate(detail.priceEvidence.lastCheckedAt)} · {detail.priceEvidence.matchMethod}</small>}<a href={active.priceEvidence.sourceUrl} target="_blank" rel="noreferrer">查看官方資料入口 ↗</a></div>}
-              <details className="holding-cost-section" key={`cost-${active.id}`}>
-                <summary>買下後，每月還要付多少？</summary>
-                <p className="holding-cost-intro">只算自住，不含房貸、水電、保險與修繕。管理費是示範值，請改成你的。</p>
-                <div className={`holding-cost-total ${taxesComplete ? "complete" : "partial"}`}>
-                  <span>{taxesComplete ? "自住固定支出" : "目前算得到的固定支出"}</span>
-                  <div><small>平均每月約</small><strong>NT$ {formatCurrency(monthlyHoldingCost)}</strong></div>
-                  <p>一年約 NT$ {formatCurrency(annualHoldingCost)}</p>
-                  {!taxesComplete && <b>尚未含完整稅金</b>}
-                </div>
-
-                                <div className="holding-cost-inputs">
-                  <label><span>權狀坪數</span><div><input type="number" min="1" max="300" step="0.1" value={costArea} onChange={(event) => setCostArea(clampNumber(Number(event.target.value), 1, 300))} /><small>坪</small></div></label>
-                  <label><span>公設比</span><div><input type="number" min="0" max="60" step="0.1" value={publicRatio} onChange={(event) => setPublicRatio(clampNumber(Number(event.target.value), 0, 60))} /><small>%</small></div></label>
-                  <label><span>管理費</span><div><input type="number" min="0" max="1000" step="1" value={managementFeePerPing} onChange={(event) => setManagementFeePerPing(clampNumber(Number(event.target.value), 0, 1000))} /><small>元／坪／月</small></div></label>
-                  <label><span>車位管理費</span><div><input type="number" min="0" max="20000" step="100" value={parkingManagementFee} onChange={(event) => setParkingManagementFee(clampNumber(Number(event.target.value), 0, 20000))} /><small>元／月</small></div></label>
-                </div>
-
-                <div className="public-ratio-result">
-                  <strong>主建物＋附屬建物約 {estimatedPrivateArea} 坪</strong>
-                  <p>含陽台，這不是室內淨坪。</p>
-                  {effectivePrivateUnitPrice !== null && <small>依本案成交中位數，換算約 {effectivePrivateUnitPrice} 萬／坪。</small>}
-                </div>
-
-                                <div className="holding-tax-inputs">
-                  <label><span>房屋課稅現值</span><input type="number" min="0" step="1000" value={houseTaxableValue || ""} placeholder="看房屋稅單，不是買價" onChange={(event) => setHouseTaxableValue(clampNumber(Number(event.target.value), 0, 1000000000))} /><small>以自住 1.2% 保守試算；全國單一自住可能適用 1.0%。</small></label>
-                  <label><span>土地課稅地價持分</span><input type="number" min="0" step="1000" value={landTaxableValue || ""} placeholder="看地價稅單上的持分" onChange={(event) => setLandTaxableValue(clampNumber(Number(event.target.value), 0, 1000000000))} /><small>以自用住宅用地 2‰ 試算，需符合資格並申請。</small></label>
-                </div>
-
-                                <div className="holding-cost-breakdown">
-                  <div><span>管理費</span><strong>NT$ {formatCurrency(annualManagementFee)}</strong><small>每年</small></div>
-                  <div><span>車位管理費</span><strong>NT$ {formatCurrency(annualParkingManagementFee)}</strong><small>每年</small></div>
-                  <div className={houseTaxableValue ? "" : "missing"}><span>房屋稅</span><strong>{houseTaxableValue ? `NT$ ${formatCurrency(annualHouseTax)}` : "待輸入"}</strong><small>每年</small></div>
-                  <div className={landTaxableValue ? "" : "missing"}><span>地價稅</span><strong>{landTaxableValue ? `NT$ ${formatCurrency(annualLandTax)}` : "待輸入"}</strong><small>每年</small></div>
-                </div>
-
-                <div className="holding-cost-sources"><a href="https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-saving-manual/local/house-tax/5qYVKWW" target="_blank" rel="noreferrer">房屋稅說明 ↗</a><a href="https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-saving-secret/3A3RBO0" target="_blank" rel="noreferrer">地價稅說明 ↗</a></div>
-                <p className="holding-cost-disclaimer">實際金額以稅捐機關稅單、社區規約與管委會公告為準。</p>
-              </details>
-                {activeRegionalSupply && (
-                  <details className="regional-supply-card" aria-label="區域待售新成屋">
-                    <summary>區域新屋供給：{activeRegionalSupply.geography} {activeRegionalSupply.units === null ? "待補" : `${formatCurrency(activeRegionalSupply.units)} 宅`}</summary>
-                    <p className={`supply-trend ${activeRegionalSupply.quarterlyChange?.direction ?? "unavailable"}`}>{supplyTrendText(activeRegionalSupply.quarterlyChange)}</p>
-                    {activeRegionalSupply.fallbackReason && <p className="supply-scope-note">{activeRegionalSupply.fallbackReason}</p>}
-                    {activeRegionalSupply.note && <p className="supply-scope-note">{activeRegionalSupply.note}</p>}
-                    <aside>這是區域內可能待售的新成屋總量，不是本案剩餘戶數。</aside>
-                    <p>{regionalSupplyData.definition}{regionalSupplyData.methodology.interpretation}</p>
-                    <a href={regionalSupplyData.sources.bulletin.url} target="_blank" rel="noreferrer">查看內政部統計來源 ↗</a>
-                  </details>
+            </details>
+            {active.price && <details>
+              <summary><span>和以前比</span><b>{active.priceChange ? priceChangeText(active.priceChange) : "看不出來"}</b></summary>
+              <PriceChangePanel project={active} today={site.generatedAt.slice(0, 10)} sales={detail?.sales ?? (failedIds.includes(active.id) ? null : undefined)} />
+            </details>}
+            <details>
+              <summary><span>生活機能</span><b>{activeAmenityScore === null ? hasMapReferencePoint(active) ? "資料待補" : "位置未確認" : `${activeAmenityScore} 分`}</b></summary>
+              {!detail ? detailPending : <>
+                {active.amenity.score === null ? (
+                  <div className="amenity-unavailable"><strong>位置未確認，暫不評分</strong><p>{amenityData.methodology.scoreDisclaimer}</p><dl><div><dt>官方坐落街道</dt><dd>{active.city}{active.district}{active.address}</dd></div><div><dt>官方坐落基地</dt><dd>{detail.buildingLand}</dd></div></dl>{detail.quality.locationReview.parcel && <a href={detail.quality.locationReview.parcel.officialMapUrl} target="_blank" rel="noreferrer">用國土測繪圖資服務雲核對地號 ↗</a>}</div>
+                ) : (
+                  <>
+                    <p>{amenityGrade(activeAmenityScore)}。{active.amenity.scoreReliability !== "verified" && "位置是概略的，分數只是估算。"}</p>
+                    <div className="drawer-amenities amenity-priority">{activePriorityAmenityEntries.map(([category, meta]) => { const nearest = detail.amenity.nearest[category]; return <div key={category}><i className={`poi-${category}`}>{meta.symbol}</i><span>{meta.label}</span>{nearest ? <><strong>{nearest.name}</strong><p>{primaryRouteTimeText(category, nearest)}</p></> : <><strong>附近資料不足</strong><p>不計入分數</p></>}</div>; })}</div>
+                    <details className="amenity-more-details">
+                      <summary>其餘 {activeMoreAmenityEntries.length} 類設施</summary>
+                      <div className="drawer-amenities">{activeMoreAmenityEntries.map(([category, meta]) => { const nearest = detail.amenity.nearest[category]; return <div key={category}><i className={`poi-${category}`}>{meta.symbol}</i><span>{meta.label}</span>{nearest ? <><strong>{nearest.name}</strong><p>{routeTimeText(nearest)}</p><small>{amenityNearbyCountText(detail, category)}</small></> : <><strong>附近資料不足</strong><p>不計入分數</p></>}</div>; })}</div>
+                    </details>
+                    <details className="amenity-weight-editor">
+                      <summary>調整評分方式</summary>
+                      <div className="amenity-profiles">
+                        {amenityProfileEntries.map(([profile, config]) => <button type="button" aria-pressed={amenityProfile === profile} className={amenityProfile === profile ? "active" : ""} onClick={() => applyAmenityProfile(profile)} key={profile}>{config.label}</button>)}
+                      </div>
+                      <div className="amenity-weights">{amenityEntries.map(([category, meta]) => <label key={category}><span>{meta.label}</span><input type="range" min="0" max="30" step="1" value={amenityWeights[category]} onChange={(event) => updateAmenityWeight(category, Number(event.target.value))} /><strong>{amenityWeights[category]}</strong></label>)}</div>
+                    </details>
+                    <details className="amenity-score-breakdown">
+                      <summary>{activeAmenityScore} 分怎麼算</summary>
+                      <div className="amenity-score-formula"><span><b>{amenityData.methodology.scoreFormula.routeWeightPercent}%</b> 路線時間</span><span><b>{amenityData.methodology.scoreFormula.densityWeightPercent}%</b> 附近選擇</span></div>
+                      <div className="amenity-score-rows">
+                        {amenityEntries.map(([category, meta]) => {
+                          const nearest = detail.amenity.nearest[category];
+                          return <div key={category}><strong>{meta.label}</strong><span>{nearest ? primaryRouteTimeText(category, nearest) : "附近資料不足"}</span><small>{amenityNearbyCountText(detail, category)} · 權重 {amenityWeights[category]}</small><b>{active.amenity.categoryScores[category]} 分</b></div>;
+                        })}
+                      </div>
+                      <p>{amenityData.methodology.scoreFormula.description}</p>
+                      <p>{amenityData.methodology.scoreFormula.densityDisclaimer}</p>
+                    </details>
+                    <details className="amenity-advanced-details">
+                      <summary>設施地圖與路線時間</summary>
+                      <div className="drawer-map"><InteractiveMap projects={[active]} activeId={active.id} compact districtCenters={regionConfig.districtMap.centers} pois={activeNearestPois} visibleAmenityCategories={amenityEntries.map(([category]) => category)} /></div>
+                      <small className="drawer-map-note">地圖標記為各類最近設施；時間依道路網預先估算，不是即時導航。{amenityData.methodology.locationDisclaimer}</small>
+                      <div className="amenity-route-method"><p>{locationLabel(active)}。資料更新 {formatDate(amenityData.generatedAt)}。</p><p>{amenityData.methodology.disclaimer}</p><p>{amenityData.methodology.peakDisclaimer}</p><a href={amenityData.methodology.routing.providerUrl} target="_blank" rel="noreferrer">{amenityData.methodology.routing.provider} 說明 ↗</a></div>
+                    </details>
+                  </>
                 )}
-              </section>
-            )}
-            {detailTab === "quality" && !detail && detailPending}
-            {detailTab === "quality" && detail && (
-              <section>
-                <div className={`defect-summary ${activeDefectEvents.length ? "attention" : "reviewed"}`}>
-                  <div>
-                    <span>目前找到的房屋問題</span>
-                    <strong>{activeDefectEvents.length ? `${activeDefectEvents.length} 筆` : active.quality.status === "reviewed" ? "0 筆" : "尚未查核"}</strong>
-                  </div>
-                  <p>{activeDefectEvents.length
-                    ? "也要看是否修好、後來有沒有再發生。"
-                    : active.quality.status !== "reviewed" ? "還沒查過官方資料，不能推論品質好壞。" : "官方資料裡沒有找到本案的漏水或施工問題，但不代表一定沒有問題。"}</p>
-                  {detail.quality.lastReviewedAt && <small>上次查資料：{formatDate(detail.quality.lastReviewedAt)}</small>}
-                </div>
+                <a className="amenity-source-link" href={amenityData.source.url} target="_blank" rel="noreferrer">{amenityData.source.name} · {amenityData.source.license} ↗</a>
+              </>}
+            </details>
+            <details open={detailTab === "quality"}>
+              <summary><span>房屋品質</span><b>{activeQualityHeadline}</b></summary>
+              {!detail ? detailPending : <>
+                <p>{activeDefectEvents.length
+                  ? "也要看是否修好、後來有沒有再發生。"
+                  : active.quality.status !== "reviewed" ? "還沒查過官方資料，不能推論品質好壞。" : "不代表一定沒有問題。"}{detail.quality.lastReviewedAt && `上次查資料：${formatDate(detail.quality.lastReviewedAt)}。`}</p>
 
                 {activeDefectEvents.length > 0 && (
                   <>
@@ -1020,54 +950,92 @@ export default function Home() {
                   <p className="quality-method-note">{qualityData.methodology.publishRule}</p>
                   <p className="quality-method-note">{qualityData.methodology.normalizationDisclaimer}</p>
                 </details>
-              </section>
-            )}
-            {detailTab === "amenity" && !detail && detailPending}
-            {detailTab === "amenity" && detail && (
-              <section>
-                {active.amenity.score === null ? (
-                  <div className="amenity-unavailable"><strong>位置未確認，暫不評分</strong><p>{amenityData.methodology.scoreDisclaimer}</p><dl><div><dt>官方坐落街道</dt><dd>{active.city}{active.district}{active.address}</dd></div><div><dt>官方坐落基地</dt><dd>{detail.buildingLand}</dd></div></dl>{detail.quality.locationReview.parcel && <a href={detail.quality.locationReview.parcel.officialMapUrl} target="_blank" rel="noreferrer">用國土測繪圖資服務雲核對地號 ↗</a>}</div>
-                ) : (
-                  <>
-                    <div className="amenity-score-card"><div className="amenity-score-ring" style={{ "--amenity-score": `${activeAmenityScore ?? 0}%` } as CSSProperties}><strong>{activeAmenityScore}</strong><span>分</span></div><div><span>{active.amenity.scoreReliability === "verified" ? "可信定位評估" : "概略位置估算"}</span><strong>{amenityGrade(activeAmenityScore)}</strong><p>{locationLabel(active)} · 資料更新 {formatDate(amenityData.generatedAt)}</p></div></div>
-                    <div className="drawer-amenities amenity-priority">{activePriorityAmenityEntries.map(([category, meta]) => { const nearest = detail.amenity.nearest[category]; return <div key={category}><i className={`poi-${category}`}>{meta.symbol}</i><span>{meta.label}</span>{nearest ? <><strong>{nearest.name}</strong><p>{primaryRouteTimeText(category, nearest)}</p><small>{amenityNearbyCountText(detail, category)}</small></> : <><strong>附近資料不足</strong><p>不計入分數</p></>}</div>; })}</div>
-                    <details className="amenity-more-details">
-                      <summary>其餘 {activeMoreAmenityEntries.length} 類設施</summary>
-                      <div className="drawer-amenities">{activeMoreAmenityEntries.map(([category, meta]) => { const nearest = detail.amenity.nearest[category]; return <div key={category}><i className={`poi-${category}`}>{meta.symbol}</i><span>{meta.label}</span>{nearest ? <><strong>{nearest.name}</strong><p>{routeTimeText(nearest)}</p><small>{amenityNearbyCountText(detail, category)}</small></> : <><strong>附近資料不足</strong><p>不計入分數</p></>}</div>; })}</div>
-                    </details>
-                    <details className="amenity-weight-editor">
-                      <summary>調整評分方式</summary>
-                      <div className="amenity-profiles">
-                        {amenityProfileEntries.map(([profile, config]) => <button type="button" aria-pressed={amenityProfile === profile} className={amenityProfile === profile ? "active" : ""} onClick={() => applyAmenityProfile(profile)} key={profile}>{config.label}</button>)}
-                      </div>
-                      <div className="amenity-weights">{amenityEntries.map(([category, meta]) => <label key={category}><span>{meta.label}</span><input type="range" min="0" max="30" step="1" value={amenityWeights[category]} onChange={(event) => updateAmenityWeight(category, Number(event.target.value))} /><strong>{amenityWeights[category]}</strong></label>)}</div>
-                    </details>
-                    <details className="amenity-score-breakdown">
-                      <summary>{activeAmenityScore} 分怎麼算</summary>
-                      <div className="amenity-score-formula"><span><b>{amenityData.methodology.scoreFormula.routeWeightPercent}%</b> 路線時間</span><span><b>{amenityData.methodology.scoreFormula.densityWeightPercent}%</b> 附近選擇</span></div>
-                      <div className="amenity-score-rows">
-                        {amenityEntries.map(([category, meta]) => {
-                          const nearest = detail.amenity.nearest[category];
-                          return <div key={category}><strong>{meta.label}</strong><span>{nearest ? primaryRouteTimeText(category, nearest) : "附近資料不足"}</span><small>{amenityNearbyCountText(detail, category)} · 權重 {amenityWeights[category]}</small><b>{active.amenity.categoryScores[category]} 分</b></div>;
-                        })}
-                      </div>
-                      <p>{amenityData.methodology.scoreFormula.description}</p>
-                      <p>{amenityData.methodology.scoreFormula.densityDisclaimer}</p>
-                    </details>
-                    <details className="amenity-advanced-details">
-                      <summary>設施地圖與路線時間</summary>
-                      <div className="drawer-map"><InteractiveMap projects={[active]} activeId={active.id} compact districtCenters={regionConfig.districtMap.centers} pois={activeNearestPois} visibleAmenityCategories={amenityEntries.map(([category]) => category)} /></div>
-                      <small className="drawer-map-note">地圖標記為各類最近設施；時間依道路網預先估算，不是即時導航。{amenityData.methodology.locationDisclaimer}</small>
-                      <div className="amenity-route-method"><p>{amenityData.methodology.disclaimer}</p><p>{amenityData.methodology.peakDisclaimer}</p><a href={amenityData.methodology.routing.providerUrl} target="_blank" rel="noreferrer">{amenityData.methodology.routing.provider} 說明 ↗</a></div>
-                    </details>
-                  </>
-                )}
-                <a className="amenity-source-link" href={amenityData.source.url} target="_blank" rel="noreferrer">{amenityData.source.name} · {amenityData.source.license} ↗</a>
-              </section>
-            )}
+              </>}
+            </details>
+            {active.amenity.location.method !== "region-center" && <details>
+              <summary><span>位置與附近實景</span></summary>
+              <ProjectMiniMap location={active.amenity.location} district={active.district} />
+                  <section className="project-visual" aria-label={`${active.name} 附近街景`}>
+                    <iframe
+                      key={active.id}
+                      title={`${active.name} 附近 Google Street View`}
+                      src={streetViewEmbedUrl(active)}
+                      loading="lazy"
+                      allowFullScreen
+                      referrerPolicy="no-referrer-when-downgrade"
+                      onLoad={(event) => { event.currentTarget.dataset.ready = "true"; }}
+                    />
+                    <span className="visual-source">附近實景 · Google Street View</span>
+                  </section>
+                  <p className="project-visual-note">不一定正對建案入口；預售屋可能是施工前或尚未更新的畫面。</p>
+                
+            </details>}
+            <details className="holding-cost-section">
+              <summary><span>每月還要付多少</span></summary>
+                <p className="holding-cost-intro">只算自住，不含房貸、水電、保險與修繕。管理費是示範值，請改成你的。</p>
+                <div className={`holding-cost-total ${taxesComplete ? "complete" : "partial"}`}>
+                  <span>{taxesComplete ? "自住固定支出" : "目前算得到的固定支出"}</span>
+                  <div><small>平均每月約</small><strong>NT$ {formatCurrency(monthlyHoldingCost)}</strong></div>
+                  <p>一年約 NT$ {formatCurrency(annualHoldingCost)}</p>
+                  {!taxesComplete && <b>尚未含完整稅金</b>}
+                </div>
+
+                                <div className="holding-cost-inputs">
+                  <label><span>權狀坪數</span><div><input type="number" min="1" max="300" step="0.1" value={costArea} onChange={(event) => setCostArea(clampNumber(Number(event.target.value), 1, 300))} /><small>坪</small></div></label>
+                  <label><span>公設比</span><div><input type="number" min="0" max="60" step="0.1" value={publicRatio} onChange={(event) => setPublicRatio(clampNumber(Number(event.target.value), 0, 60))} /><small>%</small></div></label>
+                  <label><span>管理費</span><div><input type="number" min="0" max="1000" step="1" value={managementFeePerPing} onChange={(event) => setManagementFeePerPing(clampNumber(Number(event.target.value), 0, 1000))} /><small>元／坪／月</small></div></label>
+                  <label><span>車位管理費</span><div><input type="number" min="0" max="20000" step="100" value={parkingManagementFee} onChange={(event) => setParkingManagementFee(clampNumber(Number(event.target.value), 0, 20000))} /><small>元／月</small></div></label>
+                </div>
+
+                <div className="public-ratio-result">
+                  <strong>主建物＋附屬建物約 {estimatedPrivateArea} 坪</strong>
+                  <p>含陽台，這不是室內淨坪。</p>
+                  {effectivePrivateUnitPrice !== null && <small>依本案成交中位數，換算約 {effectivePrivateUnitPrice} 萬／坪。</small>}
+                </div>
+
+                                <div className="holding-tax-inputs">
+                  <label><span>房屋課稅現值</span><input type="number" min="0" step="1000" value={houseTaxableValue || ""} placeholder="看房屋稅單，不是買價" onChange={(event) => setHouseTaxableValue(clampNumber(Number(event.target.value), 0, 1000000000))} /><small>以自住 1.2% 保守試算；全國單一自住可能適用 1.0%。</small></label>
+                  <label><span>土地課稅地價持分</span><input type="number" min="0" step="1000" value={landTaxableValue || ""} placeholder="看地價稅單上的持分" onChange={(event) => setLandTaxableValue(clampNumber(Number(event.target.value), 0, 1000000000))} /><small>以自用住宅用地 2‰ 試算，需符合資格並申請。</small></label>
+                </div>
+
+                                <div className="holding-cost-breakdown">
+                  <div><span>管理費</span><strong>NT$ {formatCurrency(annualManagementFee)}</strong><small>每年</small></div>
+                  <div><span>車位管理費</span><strong>NT$ {formatCurrency(annualParkingManagementFee)}</strong><small>每年</small></div>
+                  <div className={houseTaxableValue ? "" : "missing"}><span>房屋稅</span><strong>{houseTaxableValue ? `NT$ ${formatCurrency(annualHouseTax)}` : "待輸入"}</strong><small>每年</small></div>
+                  <div className={landTaxableValue ? "" : "missing"}><span>地價稅</span><strong>{landTaxableValue ? `NT$ ${formatCurrency(annualLandTax)}` : "待輸入"}</strong><small>每年</small></div>
+                </div>
+
+                <div className="holding-cost-sources"><a href="https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-saving-manual/local/house-tax/5qYVKWW" target="_blank" rel="noreferrer">房屋稅說明 ↗</a><a href="https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-saving-secret/3A3RBO0" target="_blank" rel="noreferrer">地價稅說明 ↗</a></div>
+                <p className="holding-cost-disclaimer">實際金額以稅捐機關稅單、社區規約與管委會公告為準。</p>
+              
+            </details>
+            {activeRegionalSupply && <details className="regional-supply-card">
+              <summary><span>附近待售新成屋</span><b>{activeRegionalSupply.units === null ? "待補" : `${formatCurrency(activeRegionalSupply.units)} 宅`}</b></summary>
+                    <p className={`supply-trend ${activeRegionalSupply.quarterlyChange?.direction ?? "unavailable"}`}>{supplyTrendText(activeRegionalSupply.quarterlyChange)}</p>
+                    {activeRegionalSupply.fallbackReason && <p className="supply-scope-note">{activeRegionalSupply.fallbackReason}</p>}
+                    {activeRegionalSupply.note && <p className="supply-scope-note">{activeRegionalSupply.note}</p>}
+                    <aside>這是區域內可能待售的新成屋總量，不是本案剩餘戶數。</aside>
+                    <p>{regionalSupplyData.definition}{regionalSupplyData.methodology.interpretation}</p>
+                    <a href={regionalSupplyData.sources.bulletin.url} target="_blank" rel="noreferrer">查看內政部統計來源 ↗</a>
+                  
+            </details>}
+            <details className="summary-official-details">
+              <summary><span>官方基本資料</span></summary>
+                  {!detail ? detailPending : <><div className="drawer-facts"><div><span>申報備查</span><strong>{formatDate(active.declaredDate)}</strong></div><div><span>建照日期</span><strong>{formatDate(detail.permitDate)}</strong></div><div><span>首次登記</span><strong>{formatDate(active.firstRegistrationDate)}</strong></div><div><span>主要建材</span><strong>{detail.material}</strong></div><div><span>主要用途</span><strong>{detail.mainUse}</strong></div><div><span>使用分區</span><strong>{detail.zoning}</strong></div></div>
+                  <div className="drawer-address"><span>坐落街道</span><strong>{active.city}{active.district}{active.address}</strong><span>坐落基地</span><strong>{detail.buildingLand}</strong><small>{locationLabel(active)}，非精確基地界址。</small>{detail.quality.locationReview.parcel && <a className="parcel-map-link" href={detail.quality.locationReview.parcel.officialMapUrl} target="_blank" rel="noreferrer">用國土測繪圖資服務雲核對地號 ↗</a>}</div>
+                  <p className="summary-permit">建照：{detail.permitNo}<br />備查編號：{detail.registryNumber}</p></>}
+                
+            </details>
+            {builderProjects.length > 1 && <details className="summary-builder-details">
+              <summary><span>建商的其他建案</span><b>{builderProjects.length - 1} 個</b></summary>
+                  <p className="builder-disclaimer">{displayBuilder(active.builder)}。售後處理資料不足，暫不評分；只列本站收錄的建案，不以建案數量推測售後品質。</p>
+                  <div className="builder-projects">{builderProjects.filter((project) => project.id !== active.id).map((project) => <button type="button" onClick={() => selectBuilderProject(project)} key={project.id}><span className={projectStage(project)}>{projectStageText(project)}</span><div><strong>{project.name}</strong><small>{project.city}{project.district} · 備查 {formatDate(project.declaredDate)}</small></div><b>{priceText(project)}</b></button>)}</div>
+                
+            </details>}
+            <p className="drawer-links">{buyer && <button type="button" className="ruler-link" onClick={() => buyer.record(active)}>記錄看屋</button>}<button type="button" className="ruler-link" onClick={() => setMethodOpen(true)}>資料說明</button></p>
           </div>
         </aside>
-      </>)}
+      )}
 
       {homeMode === "history" && compareIds.length > 0 && !detailOpen && !compareOpen && !methodOpen && !advancedFiltersOpen && <div className="compare-bar"><div>{compareProjects.map((project) => <button type="button" key={project.id} onClick={() => toggleCompare(project.id)}>{project.name}<span>×</span></button>)}</div><small>已選 {compareIds.length}／3</small><button type="button" disabled={compareIds.length < 2} onClick={() => setCompareOpen(true)}>{compareIds.length < 2 ? "再選 1 案" : "開始比較"}</button>{notice && <em role="status">{notice}</em>}</div>}
 

@@ -12,7 +12,7 @@ export const DAYLIGHT = ".interactive-map-canvas,.map-price-legend,.map-area-inf
 /** 同一個顏色在不同用途要變成不同的深色：背景的白變成深灰，文字的白還是白。 */
 export const HAND_PICKED = {
   // 整頁的底色要比卡片更深，卡片才浮得出來；eef1e8 是比較表左欄，自動算會變成土黃
-  bg: { f6f7f9: "#0c121b", f3f5f5: "#0c121b", f4f5f5: "#0c121b", eef1e8: "#22262d" },
+  bg: { f6f7f9: "#0b0b0b", f3f5f5: "#0b0b0b", f4f5f5: "#0b0b0b", eef1e8: "#262626" },
 };
 
 const SOURCES = ["../app/globals.css", "../app/decision.css", "../app/rent.css"];
@@ -58,7 +58,6 @@ function fromOklch({ L, C, H }) {
 }
 
 const hex = (rgb, alpha = 1) => `#${[...rgb, ...(alpha < 1 ? [Math.round(alpha * 255)] : [])].map((part) => part.toString(16).padStart(2, "0")).join("")}`;
-const SLATE = 4.57; // 中性灰帶一點藍，和淺色版的石板灰一致
 
 /** 依用途算出深色版。role：bg 背景、fg 文字、bd 框線、sh 陰影。 */
 export function darken(role, text) {
@@ -67,7 +66,7 @@ export function darken(role, text) {
   if (picked && alpha === 1) return picked;
   const { L, C, H } = toOklch(rgb);
   const neutral = C < .012;
-  const paint = (lightness, chroma, opacity = alpha) => hex(fromOklch({ L: lightness, C: neutral ? Math.max(chroma, .014) : chroma, H: neutral ? SLATE : H }), opacity);
+  const paint = (lightness, chroma, opacity = alpha) => hex(fromOklch({ L: lightness, C: neutral ? 0 : chroma, H }), opacity);
 
   if (role === "bg") {
     if (alpha < .4) return hex(rgb, alpha); // 蓋在深色上的薄薄一層

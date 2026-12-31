@@ -16,12 +16,12 @@
 .rent-round .ui-icon { width:24px; height:24px; }
 .rent-panel > .rent-body { flex:1 1 auto; min-height:0; padding:4px 16px 20px; overflow:auto; overscroll-behavior:contain; }
 .rent-body h3 { margin:20px 0 10px; font-size:18px; font-weight:800; line-height:1.4; }
-.rent-workspace a { color:#065f46; font-weight:600; }
+.rent-workspace a { color:#0b0b0b; font-weight:600; }
 .rent-note,.rent-source { color:var(--ui-sub); font-size:14px; }
 .rent-body .rent-note { margin-top:10px; }
 .rent-note b { color:#b45309; font-weight:600; }
 .rent-body .rent-source { margin-top:14px; font-size:13px; }
-.rent-link { margin-left:8px; padding:0; border:0; background:none; color:#065f46; font:inherit; font-weight:600; text-decoration:underline; cursor:pointer; }
+.rent-link { margin-left:8px; padding:0; border:0; background:none; color:#0b0b0b; font:inherit; font-weight:600; text-decoration:underline; cursor:pointer; }
 
 /* 大圖示按鈕 */
 .rent-icon { display:block; flex:0 0 auto; width:48px; height:48px; }
@@ -30,24 +30,24 @@
 .rent-pick .rent-icon { width:100%; max-width:84px; height:52px; }
 .rent-pick b { font-size:18px; font-weight:800; }
 .rent-pick small { color:var(--ui-sub); font-size:13px; }
-.rent-pick:hover,.rent-places button:hover,.rent-big:hover { border-color:#047857; background:#ecfdf5; }
+.rent-pick:hover,.rent-places button:hover,.rent-big:hover { border-color:#0b0b0b; background:#f3f3f3; }
 .rent-pick:active,.rent-places button:active,.rent-big:active { transform:scale(.97); }
-.rent-picks-city .rent-pick:nth-child(n+4),.rent-picks-two .rent-pick { grid-column:span 3; }
+.rent-picks-two .rent-pick { grid-column:span 3; }
 .rent-picks-many { grid-template-columns:repeat(8,minmax(0,1fr)); }
 .rent-picks-many .rent-pick { min-height:96px; }
 
 /* 選完先看到的一句話和一個數字 */
-.rent-hero { padding:14px 18px; border-radius:20px; background:#ecfdf5; }
+.rent-hero { padding:14px 18px; border-radius:20px; background:#f3f3f3; }
 .rent-hero p { font-size:16px; font-weight:600; }
 .rent-hero strong { display:block; font-size:36px; font-weight:800; line-height:1.2; letter-spacing:-.01em; }
 .rent-hero strong.none { font-size:26px; }
 .rent-hero small { display:block; color:var(--ui-sub); font-size:14px; }
-.rent-hero small.good { color:#047857; font-size:17px; font-weight:800; }
+.rent-hero small.good { color:#0b0b0b; font-size:17px; font-weight:800; }
 .rent-hero small b { color:#b45309; font-weight:600; }
 .rent-switch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
 .rent-switch button { display:flex; align-items:center; justify-content:center; gap:8px; min-height:64px; padding:0 6px; border:2px solid var(--ui-border); border-radius:20px; background:#fff; color:var(--ui-text); font:inherit; font-size:16px; font-weight:800; cursor:pointer; }
 .rent-switch .rent-icon { width:32px; height:32px; }
-.rent-switch button[aria-pressed="true"] { border-color:#047857; background:#ecfdf5; box-shadow:inset 0 0 0 1px #047857; }
+.rent-switch button[aria-pressed="true"] { border-color:#0b0b0b; background:#f3f3f3; box-shadow:inset 0 0 0 1px #0b0b0b; }
 
 .rent-places,.rent-ranks,.rent-verdicts { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
 .rent-places button,.rent-big { display:flex; align-items:center; gap:12px; width:100%; min-height:84px; padding:10px 12px; border:2px solid var(--ui-border); border-radius:20px; background:#fff; color:var(--ui-text); font:inherit; line-height:1.4; text-align:left; cursor:pointer; transition:transform .12s; }
@@ -73,8 +73,8 @@
 /* 哪一區便宜：由便宜到貴，長條越長越貴 */
 .rent-ranks { gap:6px; }
 .rent-ranks button { display:grid; grid-template-columns:72px minmax(0,1fr) 104px; align-items:center; gap:10px; width:100%; min-height:48px; padding:0 12px; border:2px solid transparent; border-radius:14px; background:none; color:var(--ui-text); font:inherit; font-size:16px; text-align:left; cursor:pointer; }
-.rent-ranks button:hover,.rent-ranks button[aria-pressed="true"] { background:#ecfdf5; }
-.rent-ranks button[aria-pressed="true"] { border-color:#047857; }
+.rent-ranks button:hover,.rent-ranks button[aria-pressed="true"] { background:#f3f3f3; }
+.rent-ranks button[aria-pressed="true"] { border-color:#0b0b0b; }
 .rent-ranks span { font-weight:700; text-align:right; white-space:nowrap; }
 .rent-ranks button > i { display:block; min-width:0; }
 .rent-ranks i i { display:block; width:calc(var(--part) * 100%); height:12px; border-radius:4px; background:#7a5bcb; }
@@ -82,23 +82,23 @@
 .rent-when { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:16px !important; font-size:17px; }
 .rent-actions { display:grid; gap:10px; margin-top:16px !important; }
 .rent-actions > a,.rent-actions > button { display:flex; align-items:center; justify-content:center; min-height:64px; padding:0 14px; border:2px solid var(--ui-border); border-radius:20px; background:#fff; color:var(--ui-text); font:inherit; font-size:18px; font-weight:800; text-align:center; text-decoration:none; cursor:pointer; }
-.rent-actions > a,.rent-actions > .main { border-color:#047857; background:#047857; color:#fff; }
+.rent-actions > a,.rent-actions > .main { border-color:#0b0b0b; background:#0b0b0b; color:#fff; }
 .rent-actions > a.plain { border-color:var(--ui-border); background:#fff; color:var(--ui-text); }
 
 .rent-actions > .rent-call { flex-direction:column; gap:0; padding:12px 14px; }
 .rent-call span { display:flex; align-items:center; gap:8px; }
 .rent-call .ui-icon { width:24px; height:24px; }
 .rent-call b { font-size:26px; font-weight:800; line-height:1.25; white-space:nowrap; }
-.rent-say { margin-top:10px !important; padding:12px 16px; border-radius:16px; background:#ecfdf5; font-size:16px; }
+.rent-say { margin-top:10px !important; padding:12px 16px; border-radius:16px; background:#f3f3f3; font-size:16px; }
 .rent-say b { display:block; }
 .rent-features { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; padding:0; list-style:none; }
-.rent-features li { padding:4px 14px; border-radius:999px; background:#ecfdf5; font-size:16px; font-weight:700; }
+.rent-features li { padding:4px 14px; border-radius:999px; background:#f3f3f3; font-size:16px; font-weight:700; }
 .rent-agencies { display:grid; gap:8px; margin:12px 0; padding:0; list-style:none; }
 .rent-agencies a { display:flex; align-items:center; gap:12px; min-height:64px; padding:8px 16px; border:2px solid var(--ui-border); border-radius:16px; background:#fff; color:var(--ui-text); text-decoration:none; }
-.rent-agencies a:hover { border-color:#047857; }
-.rent-agencies .ui-icon { flex:none; width:24px; height:24px; color:#047857; }
+.rent-agencies a:hover { border-color:#0b0b0b; }
+.rent-agencies .ui-icon { flex:none; width:24px; height:24px; color:#0b0b0b; }
 .rent-agencies b,.rent-agencies span span { display:block; font-size:17px; }
-.rent-agencies span span { font-weight:700; color:#047857; }
+.rent-agencies span span { font-weight:700; color:#0b0b0b; }
 .rent-agencies small { display:block; color:var(--ui-sub); font-size:14px; }
 .rent-papers { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
 .rent-papers li { display:flex; align-items:flex-start; gap:12px; padding:12px; border:2px solid var(--ui-border); border-radius:20px; }
@@ -113,7 +113,7 @@
 .rent-photos-strip > * { flex:0 0 100%; min-width:0; height:100%; padding:0; border:0; background:none; scroll-snap-align:start; scroll-snap-stop:always; }
 .rent-photos-strip > * { position:relative; }
 .rent-photos-strip > button { cursor:zoom-in; }
-.rent-photos-strip > button:focus-visible { outline:4px solid #047857; outline-offset:-4px; }
+.rent-photos-strip > button:focus-visible { outline:4px solid #0b0b0b; outline-offset:-4px; }
 .rent-photos-strip img { position:relative; display:block; width:100%; height:100%; object-fit:cover; }
 .rent-photos-strip img.plan { object-fit:contain; }
 .rent-photos-wait { position:absolute; inset:0; display:grid; place-items:center; color:var(--ui-text); font-size:16px; font-weight:700; }
@@ -155,9 +155,9 @@
 .rent-quiz > .rent-note { margin:0 0 14px; font-size:15px; }
 .rent-quiz .rent-dots { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; margin:0; }
 .rent-dots i { height:8px; border-radius:999px; background:#e2e8f0; }
-.rent-dots i.done { background:#047857; }
+.rent-dots i.done { background:#0b0b0b; }
 .rent-result { display:flex; align-items:center; gap:14px; padding:16px 18px; border-radius:20px; background:#eef0f3; }
-.rent-result.good { background:#ecfdf5; }
+.rent-result.good { background:#f3f3f3; }
 .rent-result.bad { background:#fff1f2; }
 .rent-result h3 { margin:0; font-size:24px; }
 .rent-verdicts { margin-top:14px; }
@@ -171,7 +171,7 @@
 .rent-map .leaflet-bottom.leaflet-right { display:flex; flex-direction:column-reverse; align-items:flex-end; }
 .rent-map-empty { display:grid; place-items:center; padding:20px; background:#f1f5f9; color:var(--ui-sub); font-size:16px; }
 /* 地圖維持淺色底圖，畫在上面的標籤也固定用這幾組顏色，深色模式不變 */
-.map-pin.rent-pin { height:38px; padding:8px 12px; background:#047857; color:#fff; font-size:16px; font-weight:800; line-height:22px; }
+.map-pin.rent-pin { height:38px; padding:8px 12px; background:#0b0b0b; color:#fff; font-size:16px; font-weight:800; line-height:22px; }
 .map-pin-host:hover .rent-pin,.map-pin.rent-pin.is-selected { background:#0f172a; color:#fff; }
 .rent-city-host { border:0; background:none; cursor:pointer; }
 .rent-city-host:focus-visible { outline:3px solid rgba(5,150,105,.6); outline-offset:2px; border-radius:999px; }
@@ -216,3 +216,7 @@
   .rent-map .map-area-info { left:calc(min(320px,50%) + 24px); }
 }
 @media (prefers-reduced-motion:reduce) { .rent-pick,.rent-places button,.rent-big { transition:none; } }
+
+/* 2026-12-31 使用者：「字還是太多了」 */
+.rent-papers li b { align-self:center; }
+.rent-call small { font-size:13px; font-weight:400; }

@@ -14,7 +14,7 @@ function apply(){
   root.dataset.theme=theme;
   var bar=document.querySelector('meta[name="theme-color"]');
   if(!bar){bar=document.createElement("meta");bar.name="theme-color";document.head.appendChild(bar)}
-  bar.content=theme==="dark"?"#161c26":"#ffffff";
+  bar.content=theme==="dark"?"#0b0b0b":"#ffffff";
 }
 apply();
 system.addEventListener("change",apply);

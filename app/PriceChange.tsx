@@ -13,14 +13,9 @@ export default function PriceChangePanel({ project, sales, today }: { project: P
   const change = project.priceChange;
   const detail = change && sales ? explainPriceChange(sales, today) : null;
   const pairs = detail ? [...detail.pairs].reverse() : [];
-  return <section className="quote-check" aria-labelledby="change-heading">
-    <h4 id="change-heading">比以前便宜還是貴？</h4>
-    {!change ? <p className="change-empty">{noChangeReason(project)}，所以看不出變便宜或變貴。</p>
-      : <div className={`quote-result change-${change.level}`}>
-        <span>近一年成交的房子</span>
-        <strong>{priceChangeText(change)}</strong>
-        {!detail && <p>{sales === null ? '逐筆成交沒有載入成功，暫時看不到明細。重新整理後可以再試。' : '正在讀取逐筆成交…'}</p>}
-      </div>}
+  if (!change) return <p className="change-empty">{noChangeReason(project)}，所以看不出變便宜或變貴。</p>;
+  return <section aria-label="和以前比">
+    <p>近一年成交的房子{priceChangeText(change)}。{!detail && (sales === null ? '逐筆成交沒有載入成功，重新整理後可以再試。' : '正在讀取逐筆成交…')}</p>
     {detail && <details className="quote-sales change-sales"><summary>怎麼看出來的</summary>
       <ul>{detail.facts.map(fact => <li key={fact}><DateText>{fact}</DateText></li>)}</ul>
       <ul className="quote-cautions">{detail.cautions.map(caution => <li key={caution}><DateText>{caution}</DateText></li>)}</ul>
