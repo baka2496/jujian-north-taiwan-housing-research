@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { deflateRawSync } from "node:zlib";
 import { updateProblems } from "../scripts/check-update-size.mjs";
-import { carryOverRoutes, needsOfficialLookup, reusableAmenity } from "../scripts/enrich-amenities.mjs";
+import { carryOverRoutes, needsOfficialLookup, needsRetry, reusableAmenity } from "../scripts/enrich-amenities.mjs";
 import { referencePeakDate } from "../scripts/enrich-route-times.mjs";
 import { readZipEntries, releasesIn, seasonsIn } from "../scripts/official-sales.mjs";
 import { latestTransactions } from "../scripts/transaction-records.mjs";
@@ -84,6 +84,10 @@ test("routes are reused only when the location and the facility are unchanged", 
   assert.equal(needsOfficialLookup({ method: "region-center", officialLookup: "no-match" }, true), false);
   assert.equal(needsOfficialLookup({ method: "nlsc-road-extent" }, true), false);
   assert.equal(needsOfficialLookup({ method: "official-house-number" }, true), false);
+  const missed = { method: "region-center", officialLookup: "no-match" };
+  const project = (address) => ({ city: "桃園市", district: "新屋區", address });
+  assert.deepEqual(["三民路一段873號旁", "後庄21號旁", "中山路與民生路口", "三民路一段"].map((address) => needsRetry(project(address), missed)), [true, true, true, false], "只重查寫了門牌或路口的建案");
+  assert.equal(needsRetry(project("三民路一段873號旁"), { method: "official-house-number" }), false, "已有位置的不動");
 });
 
 // 2026-12：分享到 LINE 的說明與圖片寫了「環境風險」「建商售後」，但網站沒有這些資料。

@@ -14,9 +14,10 @@ import {
   roadNameVariants,
   townCodes,
 } from "./nlsc-intersections.mjs";
-import { twd97ToWgs84 } from "./house-numbers.mjs";
+import { declaredSection, parseDeclaredHouse, parseDeclaredPlace, twd97ToWgs84, wgs84ToTwd97 } from "./house-numbers.mjs";
 import { addressDatasets } from "./house-number-source.mjs";
-import { houseMethodNames, refineByHouseNumbers } from "./locate-by-houses.mjs";
+import { agreesWithSection, houseLocation, houseMethodNames, refineByHouseNumbers } from "./locate-by-houses.mjs";
+import { isApproximateRoad, officialSectionName } from "./road-aliases.mjs";
 import { regionFor } from "./regions.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -334,7 +335,16 @@ export function needsOfficialLookup(location, newOnly) {
   return retryableLocationMethods.has(location?.method) && location.officialLookup !== "no-match";
 }
 
+/** --retry-unlocated：定位規則改進時，把寫了門牌或路口卻查不到的建案再查一次；已有位置的不動。 */
+export function needsRetry(project, location) {
+  if (!retryableLocationMethods.has(location?.method)) return false;
+  const address = cleanDeclaredAddress(project.address, project.city, project.district);
+  return Boolean(parseDeclaredHouse(address)?.number || parseDeclaredPlace(address) || extractIntersectionRoads(address));
+}
+
 function canUseHouseNumbers(location) {
+  // 國土測繪中心的路口已經比整條路的門牌範圍精確
+  if (location?.officialReference?.provider === "NLSC" && location.officialReference.crossRoad) return false;
   return retryableLocationMethods.has(location?.method) || location?.method === "nlsc-road-extent" || houseMethodNames.has(location?.method);
 }
 
@@ -363,8 +373,10 @@ function canUseOfficialIntersection(location) {
   return ["region-center", "catalogue-fallback", "nominatim-road", "nlsc-road-extent"].includes(location?.method) || houseMethodNames.has(location?.method);
 }
 
-async function refineOfficialIntersections(locations, allProjects, newOnly) {
-  const projects = allProjects.filter((project) => needsOfficialLookup(locations[project.id], newOnly));
+async function refineOfficialIntersections(locations, allProjects, newOnly, retryUnlocated) {
+  const projects = allProjects.filter((project) => (retryUnlocated
+    ? needsRetry(project, locations[project.id])
+    : needsOfficialLookup(locations[project.id], newOnly)));
   if (!projects.length) return locations;
   const cache = await readJson(intersectionCachePath, {});
   const admin = await loadNlscAdminCodes(projects);
@@ -402,6 +414,15 @@ async function refineOfficialIntersections(locations, allProjects, newOnly) {
     return [];
   }
 
+  const sections = await sectionLookup();
+  const projectById = new Map(projects.map((project) => [project.id, project]));
+  // 新補的路口和道路範圍要和申報地段對得上；以前採用的不回頭重驗。
+  const inDeclaredSection = async (projectId, match) => {
+    const { buildingLand, city, district } = projectById.get(projectId);
+    const section = officialSectionName(declaredSection(buildingLand), city, district);
+    return agreesWithSection(wgs84ToTwd97(match.latitude, match.longitude), section, sections.lookup);
+  };
+
   for (const [projectId, spec] of Object.entries(specs)) {
     let match = findCrossRoad(await crossRoadsFor(spec), spec.cross);
     let matchedRoad = spec.road;
@@ -415,6 +436,17 @@ async function refineOfficialIntersections(locations, allProjects, newOnly) {
       console.warn(`官方路口尚未匹配：${spec.road} × ${spec.cross}`);
       continue;
     }
+    if (newOnly && !await inDeclaredSection(projectId, match)) {
+      console.warn(`官方路口和申報地段對不上，不採用：${spec.road} × ${spec.cross}`);
+      continue;
+    }
+    matchedCount += 1;
+    const { address, city, district } = projectById.get(projectId);
+    if ([matchedRoad, matchedCross].some((road) => !address.includes(road) && isApproximateRoad(road, city, district))) {
+      const point = wgs84ToTwd97(match.latitude, match.longitude);
+      locations[projectId] = houseLocation({ kind: "crossing", ...point, road: matchedRoad, crossRoad: matchedCross, radiusMeters: 300 }, locations[projectId].queryAddress, "NLSC");
+      continue;
+    }
     locations[projectId] = {
       latitude: match.latitude,
       longitude: match.longitude,
@@ -424,7 +456,6 @@ async function refineOfficialIntersections(locations, allProjects, newOnly) {
       queryAddress: locations[projectId].queryAddress,
       officialReference: { provider: "NLSC", road: matchedRoad, crossRoad: matchedCross },
     };
-    matchedCount += 1;
   }
   console.log(`NLSC 官方路口：${matchedCount}/${Object.keys(specs).length} 案匹配，本次新增 ${fetchedCount} 筆道路快取`);
 
@@ -444,6 +475,7 @@ async function refineOfficialIntersections(locations, allProjects, newOnly) {
         roadTooLong += 1;
         break;
       }
+      if (newOnly && !await inDeclaredSection(project.id, extent)) continue;
       locations[project.id] = {
         latitude: extent.latitude,
         longitude: extent.longitude,
@@ -459,7 +491,6 @@ async function refineOfficialIntersections(locations, allProjects, newOnly) {
   }
   console.log(`NLSC 道路概略位置：新增 ${roadMatched} 案；${roadTooLong} 案道路太長無法判斷位置，改用門牌與地段判斷`);
 
-  const sections = await sectionLookup();
   let roadQueue = Promise.resolve();
   const failedCities = await refineByHouseNumbers({
     projects: projects.filter((project) => canUseHouseNumbers(locations[project.id])),
@@ -731,12 +762,13 @@ async function main() {
   const newOnly = process.argv.includes("--new-only");
   // 定位規則改進時用：全部重新定位，但位置沒變的建案沿用設施與路線，不用重算三千多案。
   const relocate = process.argv.includes("--relocate");
+  const retryUnlocated = process.argv.includes("--retry-unlocated");
   await mkdir(cacheDirectory, { recursive: true });
   const projectDataset = await readJson(projectsPath, null);
   const previousDataset = await readJson(outputPath, { projects: {} });
   const { locationProjects, scoredProjects } = splitAmenityWork(projectDataset.projects);
   const geocoded = await geocodeProjects(locationProjects, previousDataset.projects || {});
-  const locations = await applyManualOverrides(await refineOfficialIntersections(geocoded, locationProjects, newOnly && !relocate));
+  const locations = await applyManualOverrides(await refineOfficialIntersections(geocoded, locationProjects, newOnly && !relocate, retryUnlocated));
   const outside = locationProjects.filter((project) => locations[project.id].confidence !== "estimated" && !insideAmenityBounds(locations[project.id]));
   if (outside.length) throw new Error(`建案位置超出設施查詢範圍：${outside.map((project) => project.name).join("、")}`);
   const reused = new Map(newOnly ? scoredProjects.flatMap((project) => {

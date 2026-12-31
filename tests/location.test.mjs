@@ -63,6 +63,7 @@ test("road extent uses the centre of official intersections and reports a rounde
   assert.equal(extent.latitude, 25.001);
   assert.equal(extent.radiusMeters, 150); // 111 公尺進位到 50 公尺
   assert.equal(roadExtent([{ name: "A", latitude: 25, longitude: 121 }]), null);
+  assert.equal(roadExtent([{ latitude: 25, longitude: 121 }, { latitude: 25, longitude: 121 }]), null, "同一點的兩個路口不代表整條路");
 });
 
 test("every road-estimated location states its error radius and stays within the limit", () => {
@@ -109,4 +110,21 @@ test("costco stores exclude warehouses and are chosen by measured peak driving t
   }
   // 人工實測（Valhalla 平日 8 時）：京懋明日和到南崁店 20 分、中和店 28 分、中壢店 31 分。
   assert.equal(amenities.projects["new-taipei-87b8ebf622"].nearest.costco.id, "way-183547237");
+});
+
+// 2026-12-31：這些寫法以前拆不出兩條路，或把地段、「內叉路」當成路名
+test("other ways of writing a crossing still give the two real roads", () => {
+  const roads = (address) => extractIntersectionRoads(cleanDeclaredAddress(address));
+  assert.deepEqual(roads("福山路二段及山大路交差路口"), ["福山路二段", "山大路"]);
+  assert.deepEqual(roads("文發路文智路交接口"), ["文發路", "文智路"]);
+  assert.deepEqual(roads("新北大道一段 忠孝路三段口"), ["新北大道一段", "忠孝路三段"]);
+  assert.deepEqual(roads("客運一段園航路及園六街交叉口"), ["園航路", "園六街"]);
+  assert.equal(roads("三民路二段435巷內叉路口附近"), null);
+  assert.equal(cleanDeclaredAddress("民族路雙連三段12號"), "民族路雙連三段12號", "路名裡的段要留著");
+});
+
+test("two sections meeting at the same junction are one crossing", () => {
+  const at = (name, latitude) => ({ name, latitude, longitude: 121 });
+  assert.ok(findCrossRoad([at("中華路二段", 25), at("中華路三段", 25.0003)], "中華路"));
+  assert.equal(findCrossRoad([at("中華路二段", 25), at("中華路三段", 25.01)], "中華路"), null);
 });

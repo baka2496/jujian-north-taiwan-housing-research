@@ -1,3 +1,5 @@
+import { officialRoadNames } from "./road-aliases.mjs";
+
 const roadTokenPattern = /[\p{Script=Han}0-9]+?(?:大道(?:[一二三四五六七八九十0-9]+段)?|路(?:[一二三四五六七八九十0-9]+段)?|街)(?:[0-9]+(?:之[0-9]+)?巷)?(?:[0-9]+弄)?/gu;
 
 function decodeXml(value) {
@@ -19,6 +21,9 @@ function sectionNumberText(value) {
   return "二十";
 }
 
+// 申報地址對「路口」的各種寫法；「巷內叉路口」是巷子裡的岔路，不是另一條路。
+const junctionWords = /內?(?:交岔路口|交叉路口|交差路口|叉路口|交叉口|交岔口|交接口|交叉處|交接處|交界處)/gu;
+
 export function normalizeRoadName(value = "") {
   return value
     .normalize("NFKC")
@@ -27,7 +32,7 @@ export function normalizeRoadName(value = "") {
     // 「內厝11路」的官方路名是「內厝十一路」
     .replace(/(?<=\p{Script=Han})([0-9]{1,2})(?=[路街])/gu, (number) => sectionNumberText(number))
     .replace(/[\s，,、。．·・()（）]/gu, "")
-    .replace(/(?:交岔路口|交叉路口|交叉口|交界處)$/gu, "")
+    .replace(junctionWords, "")
     .replace(/路口$/u, "路")
     .replace(/街口$/u, "街")
     .replace(/(?:附近|旁|對面|工地)$/gu, "")
@@ -41,16 +46,16 @@ export function roadTokens(value) {
 }
 
 export function extractIntersectionRoads(address = "") {
-  const hasExplicitIntersection = /交叉|交岔|交界|(?:路|街|巷|道)口/u.test(address);
+  const hasExplicitIntersection = /交叉|交岔|交差|交接|交界|(?:路|街|巷|道|段)口/u.test(address);
   const hasTwoRoadJoin = /(?:與|及|跟|和|、|，|,|\+|；|;|\.|。)/u.test(address) && !/\d+(?:之\d+)?號/u.test(address);
   if (!hasExplicitIntersection && !hasTwoRoadJoin) return null;
   const normalized = address
     .normalize("NFKC")
-    .replace(/交岔路口|交叉路口|交叉口|交界處/gu, "")
-    .replace(/(?:路口|街口)(?=附近|旁|對面|工地|$)/gu, (value) => value[0])
+    .replace(junctionWords, "")
+    .replace(/(?<=[路街道巷段])口(?=附近|旁|對面|工地|$)/gu, "")
     .replace(/(?:附近|旁|對面工地|對面|工地)$/gu, "")
     .trim();
-  let chunks = normalized.split(/(?:與|及|跟|、|，|,|\+|；|;|\.|。|間|近)/u).map((part) => part.trim()).filter(Boolean);
+  let chunks = normalized.split(/(?:與|及|跟|、|，|,|\+|；|;|\.|。|間|近|(?<=[路街道巷段])\s+(?=\p{Script=Han}))/u).map((part) => part.trim()).filter(Boolean);
   if (chunks.length === 1 && normalized.includes("和")) {
     const andChunks = normalized.split("和").map((part) => part.trim()).filter(Boolean);
     if (andChunks.length === 2 && andChunks.every((part) => roadTokens(part).length === 1)) chunks = andChunks;
@@ -96,7 +101,9 @@ export function findCrossRoad(crossRoads, targetRoad) {
     const name = normalizeRoadName(item.name);
     return name.startsWith(target) && /^[一二三四五六七八九十]+段$/u.test(name.slice(target.length));
   });
-  return sectioned.length === 1 ? sectioned[0] : null;
+  if (sectioned.length < 2) return sectioned[0] || null;
+  // 「中華路」在同一個路口剛好從二段換成三段：各段路口都在 100 公尺內，不影響位置。
+  return sectioned.every((item) => distanceMeters(sectioned[0], item) <= 100) ? sectioned[0] : null;
 }
 
 // 內政部備查資料的新竹市只寫「新竹市」，但官方路口資料分成東區、北區、香山區三個代碼。
@@ -124,7 +131,11 @@ export function cleanDeclaredAddress(address = "", city = "", district = "") {
   for (const prefix of [city, city.replace("臺", "台"), district, ...Object.keys(citySubdistricts[city] || {})]) {
     if (prefix && value.startsWith(prefix)) value = value.slice(prefix.length);
   }
-  return value.replace(/\d+(?:\.\d+)?(?:米|公尺|M|m)(?=[\p{Script=Han}])/gu, "");
+  value = value
+    .replace(/\d+(?:\.\d+)?(?:米|公尺|M|m)(?=[\p{Script=Han}])/gu, "")
+    // 「客運一段園航路」「和平段萬興街」前面是地段，不是路名
+    .replace(/^[^路街道巷弄號0-9\s]{1,6}段(?=\p{Script=Han}{1,6}(?:大道|路|街))/u, "");
+  return officialRoadNames(value, city, district);
 }
 
 function distanceMeters(from, to) {
@@ -146,7 +157,10 @@ export function roadExtent(crossRoads = []) {
     latitude: crossRoads.reduce((total, item) => total + item.latitude, 0) / crossRoads.length,
     longitude: crossRoads.reduce((total, item) => total + item.longitude, 0) / crossRoads.length,
   };
-  const radiusMeters = Math.ceil(Math.max(...crossRoads.map((item) => distanceMeters(center, item))) / 50) * 50;
+  const reach = Math.max(...crossRoads.map((item) => distanceMeters(center, item)));
+  // 幾個路口其實是同一點（路的一端），說明不了這條路有多長。
+  if (reach < 10) return null;
+  const radiusMeters = Math.ceil(reach / 50) * 50;
   return {
     latitude: Number(center.latitude.toFixed(6)),
     longitude: Number(center.longitude.toFixed(6)),
