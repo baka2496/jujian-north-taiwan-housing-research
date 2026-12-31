@@ -141,7 +141,7 @@ export async function withPictures(buildings, before = [], wanted, read = readAp
   }));
 }
 
-const photoBuildings = async () => new Set(JSON.parse(await readFile(new URL("../data/manual/social-housing-openings.json", import.meta.url), "utf8")).openings.map((opening) => opening.photoBuilding));
+const photoBuildings = async () => new Set(JSON.parse(await readFile(new URL("../data/manual/social-housing-openings.json", import.meta.url), "utf8")).openings.flatMap((opening) => opening.photoBuilding ?? []));
 
 const sources = {
   homes: { name: "臺北市社會住宅包租代管服務網", url: `${taipei}/`, license: "政府網站資料開放宣告", load: async (before) => withDetails(taipeiHomes(await readApi(`${taipei}/api/house`)), before) },

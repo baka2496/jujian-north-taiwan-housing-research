@@ -5,7 +5,7 @@ import test from "node:test";
 import { checkEligibility, CITY_RULES, incomeBands, LIMITS, LIMITS_SOURCES } from "../app/rent-eligibility.ts";
 import { BIG_PICTURE_KB, CITY_COLORS, commonCondition, homePlace, layoutsOf, openingPlace, placePhotos, placesFor, ROOM_CHOICES, roomText, shownRoom, usualRent, withRoomPictures } from "../app/rent-places.ts";
 import { areaKey, BUILDINGS, districtRents, FEW_RENTS, groupKey, LAYOUTS, MIN_RENTS, RENT_COLORS, rentAnswer, rentColor, rentGap, rentSteps, SAME_BUILDING_LIMIT, stepColor, summarizeRents, WHOLE_CITY } from "../app/rent-market.ts";
-import { buildingPage, currentOpenings, deadlineLabel, deadlineText, HOUSING_CENTRE, isStale, LISTING_STALE_DAYS, openingState, photoUrl, spokenPhone, telLink } from "../app/rent-openings.ts";
+import { buildingPage, currentOpenings, deadlineLabel, deadlineText, HOUSING_CENTRE, isStale, LISTING_STALE_DAYS, openingState, overdueRound, photoUrl, spokenPhone, telLink } from "../app/rent-openings.ts";
 import { insideDistrict } from "../scripts/district-shapes.mjs";
 import { classifyRent, isCounted, rentRecords, rentRoad } from "../scripts/rent-records.mjs";
 import { FEATURES } from "../scripts/home-features.mjs";
@@ -385,7 +385,8 @@ test("homes show their own photos with the source", async () => {
 test("social housing photos open at once and never pull megabytes without asking", async () => {
   const [page, photos, css] = await Promise.all(["app/RentWorkspace.tsx", "app/RentPhotos.tsx", "app/rent.css"].map(read));
   assert.doesNotMatch(photos + page, /<iframe/, "不能把別人的整頁網站嵌進來等它載完");
-  for (const opening of openings) {
+  // 縣市自己的社會住宅沒有住都中心的照片頁
+  for (const opening of openings.filter(({ office }) => !office)) {
     assert.ok(opening.buildings.includes(opening.photoBuilding), opening.name);
     const official = listings.buildings.items.find((building) => building.no === opening.photoBuilding);
     if (!official) { assert.ok(listings.buildings.fetchedAt > opening.closesAt.slice(0, 10), `${opening.name} 還在受理，官網卻沒有這一棟`); continue; }
@@ -458,13 +459,14 @@ test("everything except the final application happens without leaving the site",
   const part = (name) => page.replaceAll("\r\n", "\n").split(name)[1].split("\n}\n")[0];
   const detail = part("function PlaceDetail("), actions = detail.slice(detail.indexOf('<div className="rent-actions">'), detail.indexOf("</div>", detail.indexOf('<div className="rent-actions">')));
   assert.deepEqual(actions.match(/<Out[^>]*>/g), ["<Out href={buildingPage(opening.photoBuilding)}>", "<Out href={home.url}>"], "房子細節的大按鈕只有讀不到照片或電話時才去官網");
-  assert.match(actions, /opening && !place\.pictures && <Out/);
+  assert.match(actions, /opening\?\.photoBuilding && !place\.pictures && <Out/);
   assert.match(actions, /home && !detail && <Out/);
   assert.match(actions, /onClick=\{onApply\}>怎麼申請？</);
   const guide = part("function ApplyGuide(").replace(/<details[\s\S]*?<\/details>/g, "");
   assert.deepEqual(guide.match(/<Out[^>]*>/g), ["<Out href={opening.applyUrl}>"], "申請準備頁只有最後送出才去官網");
   assert.match(guide, /只有這一步要去官網/);
-  assert.match(guide, /telLink\(HOUSING_CENTRE\.phone\)/);
+  assert.match(guide, /telLink\(office\.phone\)/);
+  assert.match(page, /office = opening\.office \?\? HOUSING_CENTRE/);
   assert.match(HOUSING_CENTRE.phone, /^02-8979-1799$/);
   // 官網沒標不等於沒有
   assert.match(page, /沒寫到的，打電話時問一下/);
@@ -476,8 +478,8 @@ test("the lowest rent always says who it is for", async () => {
   // 2026-12 上線後發現：「一個月最低 NT$20,270」其實只是一般家庭的最低，有低收證明的是 NT$12,420 起，收入較高的要付到 NT$26,930
   const { openings } = JSON.parse(await read("data/manual/social-housing-openings.json"));
   for (const opening of openings) openingPlace(opening).rooms.forEach((room, index) => {
-    const { level1, level2, level3 } = opening.rooms[index].rent;
-    assert.deepEqual([room.certificate, room.rent, room.highest], [Math.min(...level1), Math.min(...level2, ...level3), Math.max(...level2, ...level3)], opening.name);
+    const { level1, level2, level3, level4 = level3 } = opening.rooms[index].rent;
+    assert.deepEqual([room.certificate, room.rent, room.highest], [Math.min(...level1), Math.min(...level2, ...level3), Math.max(...level2, ...level3, ...level4)], opening.name);
   });
   const page = await read("app/RentWorkspace.tsx");
   assert.match(page, /\{opening \? '一般家庭每月最低' : '一個月'\}/);
@@ -499,4 +501,40 @@ test("the income buttons split exactly where the answer changes", () => {
   // 按鈕選的是範圍，不能寫出「你平均每人多少」這種使用者沒填過的數字
   const { reasons } = checkEligibility("新北市", { people: 1, income: 9_999_999, ownsHome: "no", overAssets: "no", certificate: false });
   assert.ok(reasons.length && reasons.every((reason) => !/833,333|999\.9/.test(reason)));
+});
+
+// 2026-12-31：網站只收住都中心的社會住宅，新北市自己的 9 處正在受理，頁面卻沒有列
+test("city-run social housing is listed with its own office, tiers and drop-off places", async () => {
+  const page = await read("app/RentWorkspace.tsx");
+  const own = openings.filter((opening) => opening.office), at = new Date("2026-12-31T12:00:00+08:00");
+  assert.equal(own.length, 9);
+  assert.equal(currentOpenings(openings, listings.buildings, "新北市", at).listed.filter(({ office }) => office).length, 9);
+  for (const opening of own) {
+    assert.deepEqual([opening.waitlist, opening.photoBuilding, opening.closesAt], [true, null, "2027-01-12T16:00:00+08:00"], opening.name);
+    assert.equal(opening.office.places.length, 2);
+    const place = withRoomPictures(openingPlace(opening), listings.buildings.items);
+    assert.equal(place.pictures, undefined);
+    assert.ok(opening.rooms.every((room, index) => place.rooms[index].highest === room.rent.level4[1]), "收入最高的一階也要算進去");
+  }
+  assert.equal(openingState(own[0], new Date("2027-01-12T16:01:00+08:00")), "closed");
+  // 排候補不能只寫「可以申請」，清單和細節都要講清楚
+  assert.equal(page.match(/不是現在就有空屋/g).length, 2);
+  // 讀不到新北市的公告頁，所以太久沒有新的一筆就要提醒
+  assert.equal(overdueRound(openings, "新北市", at), null);
+  assert.equal(overdueRound(openings, "新北市", new Date("2027-05-13T12:00:00+08:00")), "2027-01-12");
+  assert.equal(overdueRound(openings, "桃園市", at), null);
+});
+
+test("every city says who to call for managed rentals, and what to bring", async () => {
+  const { cities } = await json("data/manual/managed-agencies.json"), page = await read("app/RentWorkspace.tsx");
+  assert.deepEqual(Object.keys(cities).sort(), Object.keys(CITY_COLORS).sort());
+  for (const [city, { agencies }] of Object.entries(cities)) {
+    assert.ok(agencies.some(({ note }) => note === "政府單位"), `${city}要有政府單位的電話`);
+    assert.equal(new Set(agencies.map(({ phone }) => phone)).size, agencies.length);
+  }
+  // 名單沒有核對到就要說，不能拿廣告或舊名單來補
+  for (const city of ["新竹市", "新竹縣"]) assert.match(cities[city].note, /業者名單未確認/);
+  // 免付費電話加上國碼會打不通
+  assert.deepEqual([telLink("0800-666-444"), telLink("0809-091-169"), telLink("0900-799-500")], ["tel:0800666444", "tel:0809091169", "tel:+886900799500"]);
+  for (const phrase of ["戶籍謄本", "財產和所得清單", "存摺封面", "押金最多 2 個月房租", "政府的系統查得到就不用交"]) assert.ok(page.includes(phrase), phrase);
 });

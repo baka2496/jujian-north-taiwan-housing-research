@@ -74,3 +74,4 @@ export function CityPicture({ rings, color }: { rings: LatLng[][] | undefined; c
   }
   return <Picture box="-1 -1 42 42"><path d={`M${path.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`} fill={color} /></Picture>;
 }
+export const PhonePicture = () => <Picture box="0 0 40 40"><rect x="10" y="3" width="20" height="34" rx="4" fill={SHEET} /><rect x="13" y="8" width="14" height="21" rx="1.5" fill="#fff" /><circle cx="20" cy="33" r="1.8" fill="#fff" /></Picture>;
