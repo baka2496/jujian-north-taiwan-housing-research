@@ -8,7 +8,9 @@ const snapshot = process.argv.includes("--snapshot");
 const sourceFlag = snapshot ? "--snapshot" : "--download";
 const acceptArgs = process.argv.filter((arg) => arg.startsWith("--accept="));
 // --relocate：定位規則改進時用，不下載新資料，只重新定位並補算位置有變的建案
-const relocate = process.argv.includes("--relocate");
+// --retry-unlocated：同上，但只重查「位置未確認」的建案，已有位置的不動
+const retryUnlocated = process.argv.includes("--retry-unlocated");
+const relocate = retryUnlocated || process.argv.includes("--relocate");
 const amenityMode = relocate ? "new" : process.argv.includes("--amenities") ? "all" : process.argv.includes("--amenities-new") ? "new" : null;
 const scripts = [
   ...(relocate ? [] : [
@@ -19,7 +21,7 @@ const scripts = [
     ["sync-regional-amenities.mjs"],
   ]),
   // --amenities 全部重查；--amenities-new 只處理新建案與地址有改的建案（自動更新用）
-  ...(amenityMode ? [["enrich-amenities.mjs", ...(amenityMode === "new" ? ["--new-only"] : []), ...(relocate ? ["--relocate"] : [])], ["enrich-route-times.mjs"], ["enrich-commute.mjs"]] : []),
+  ...(amenityMode ? [["enrich-amenities.mjs", ...(amenityMode === "new" ? ["--new-only"] : []), ...(retryUnlocated ? ["--retry-unlocated"] : relocate ? ["--relocate"] : [])], ["enrich-route-times.mjs"], ["enrich-commute.mjs"]] : []),
   ["build-quality-evidence.mjs"],
   ["build-regional-supply.mjs"],
 ];

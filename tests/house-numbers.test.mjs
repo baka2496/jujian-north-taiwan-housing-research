@@ -4,8 +4,8 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
-  alreadyAsPrecise, buildHouseIndex, declaredSection, extentCoversHouses, locateHouse, locateRoadInSection, locateStreet,
-  MAX_RADIUS_METERS, parseAddressRow, parseDeclaredHouse, parseHouseNumber, readAddressFile, roadCells, sameSection, twd97ToWgs84, wgs84ToTwd97,
+  alreadyAsPrecise, buildHouseIndex, declaredSection, extentCoversHouses, locateCrossing, locateHouse, locateRoadInSection, locateStreet,
+  MAX_RADIUS_METERS, parseAddressRow, parseDeclaredHouse, parseHouseNumber, readAddressFile, roadCells, roadPoints, sameSection, twd97ToWgs84, wgs84ToTwd97,
 } from "../scripts/house-numbers.mjs";
 import { addressTownCodes, loadHouseRows, pickAddressFiles } from "../scripts/house-number-source.mjs";
 import { agreesWithSection, houseLocation, houseMethodNames } from "../scripts/locate-by-houses.mjs";
@@ -188,4 +188,21 @@ test("the amenity score does not call a house-number location a road estimate", 
   const home = await readFile(new URL("../app/Home.tsx", import.meta.url), "utf8");
   assert.ok(!/道路位置估算|有道路定位/.test(home));
   assert.ok(home.includes("概略位置估算"));
+});
+
+// 2026-12-31：官方路口資料常缺新路或巷口，改用兩條路各自的門牌找交會處
+test("a missing official crossing is inferred only where two roads meet once", () => {
+  const roads = ["中山路", "民生街5巷"];
+  const index = buildHouseIndex([
+    ...Array.from({ length: 20 }, (_, i) => row(i + 1, 1000 + i * 50, 1000)),
+    ...Array.from({ length: 5 }, (_, i) => row(i + 1, 1500, 1040 + i * 30, { road: "民生街", lane: "5" })),
+    row(9, 1000, 1000, { road: "民生街" }),
+  ]);
+  const [first, second] = roads.map((road) => roadPoints(index, ["T"], road));
+  assert.equal(second.length, 5, "巷子只用同一條巷子的門牌");
+  const found = locateCrossing(first, second, roads);
+  assert.deepEqual([found.x, found.y, found.crossRoad, found.radiusMeters], [1500, 1020, "民生街5巷", 150]);
+  assert.match(houseLocation(found, "a").label, /^路口概略位置（約 150 公尺內）$/);
+  assert.equal(locateCrossing(first, [{ x: 1500, y: 1300 }], roads), null, "離太遠代表門牌還沒編到路口");
+  assert.equal(locateCrossing(first, [{ x: 1000, y: 1040 }, { x: 1900, y: 1040 }], roads), null, "兩處都靠近時不猜");
 });
