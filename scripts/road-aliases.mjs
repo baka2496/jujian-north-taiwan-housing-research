@@ -13,6 +13,9 @@ export function officialRoadNames(address, city, district) {
   }, address);
 }
 
+/** 這條路是推斷來的，附近還有名稱相近的路，不能當成已核對的路口。 */
+export const isApproximateRoad = (road, city, district) => inDistrict(roads, city, district).some((item) => item.approximate && road.startsWith(item.official));
+
 export function officialSectionName(section, city, district) {
   if (!section) return section;
   return inDistrict(sections, city, district).find((item) => item.declared === markMissing(section))?.official || section;

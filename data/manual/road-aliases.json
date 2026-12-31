@@ -1,5 +1,5 @@
 {
-  "description": "申報地址的路名、地段名稱和官方寫法不同時的人工對照。每一筆都要有官方來源依據，而且換過路名後仍須用申報地段核對，對不上就維持位置未確認。",
+  "description": "申報地址的路名、地段名稱和官方寫法不同時的人工對照。每一筆都要有官方來源依據，而且換過路名後仍須用申報地段核對，對不上就維持位置未確認。approximate 表示附近還有名稱相近的路，只能標概略位置。",
   "reviewedAt": "2026-12-31",
   "roads": [
     { "city": "臺北市", "district": "北投區", "declared": "公?路", "official": "公舘路", "reason": "官方檔案缺字；門牌檔的北投區只有公舘路符合" },
@@ -8,8 +8,8 @@
     { "city": "桃園市", "district": "桃園區", "declared": "青溪路一段", "official": "青溪一路", "reason": "國土測繪中心列出朝陽街與青溪一路相交，沒有青溪路一段" },
     { "city": "桃園市", "district": "楊梅區", "declared": "上湖路二段", "official": "上湖二路", "reason": "國土測繪中心列出高鐵南路十段11巷220弄與上湖二路相交，沒有上湖路二段" },
     { "city": "桃園市", "district": "觀音區", "declared": "威武二路", "official": "武威二路", "reason": "字序顛倒；門牌檔有武威二路231號，沒有威武二路" },
-    { "city": "桃園市", "district": "觀音區", "declared": "富觀路", "official": "富觀街", "reason": "國土測繪中心列出福昌街與富觀街相交，沒有富觀路" },
-    { "city": "桃園市", "district": "八德區", "declared": "廣興三街", "official": "廣興三路", "reason": "國土測繪中心列出建德路與廣興三路相交，沒有廣興三街" },
+    { "city": "桃園市", "district": "觀音區", "declared": "富觀路", "official": "富觀街", "reason": "國土測繪中心列出福昌街與富觀街相交，沒有富觀路", "approximate": true },
+    { "city": "桃園市", "district": "八德區", "declared": "廣興三街", "official": "廣興三路", "reason": "國土測繪中心列出建德路與廣興三路相交，沒有廣興三街", "approximate": true },
     { "city": "新北市", "district": "五股區", "declared": "成州三路", "official": "成洲三路", "reason": "門牌檔與國土測繪中心都寫成洲" },
     { "city": "新北市", "district": "淡水區", "declared": "淡金公路", "official": "淡金路", "reason": "門牌檔只有淡金路，沒有淡金公路" },
     { "city": "臺北市", "district": "北投區", "declared": "文林北198號", "official": "文林北路198號", "reason": "漏寫「路」；門牌檔的文林里有文林北路198號" }

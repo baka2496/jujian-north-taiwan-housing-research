@@ -35,7 +35,7 @@ export const houseMethods = {
 };
 export const houseMethodNames = new Set(Object.values(houseMethods).map((item) => item.method));
 
-export function houseLocation(found, queryAddress) {
+export function houseLocation(found, queryAddress, provider = "縣市政府門牌位置資料") {
   const { latitude, longitude } = twd97ToWgs84(found.x, found.y);
   const { method, label } = houseMethods[found.kind];
   return {
@@ -46,7 +46,7 @@ export function houseLocation(found, queryAddress) {
     label: `${label}（約 ${found.radiusMeters} 公尺內）`,
     queryAddress,
     officialReference: {
-      provider: "縣市政府門牌位置資料",
+      provider,
       road: found.road,
       ...(found.matchedNumber ? { matchedNumber: found.matchedNumber } : {}),
       ...(found.betweenNumbers ? { betweenNumbers: found.betweenNumbers } : {}),

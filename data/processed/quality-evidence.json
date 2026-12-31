@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2027-01-01",
   "methodology": {
     "publishRule": "僅刊登 A 級可直接核對資料，或至少兩個互相獨立來源構成的 B 級資料；C 級線索不形成品質結論。",
     "noEventDisclaimer": "0 件已刊登事件只代表目前沒有資料通過刊登門檻，不代表建案沒有漏水或施工問題。",
@@ -69,9 +69,9 @@
     "contractEventCount": 7,
     "queuedCount": 3370,
     "reviewedCount": 42,
-    "verifiedLocationCount": 450,
-    "approximateLocationCount": 2550,
-    "awaitingParcelCount": 412
+    "verifiedLocationCount": 457,
+    "approximateLocationCount": 2571,
+    "awaitingParcelCount": 384
   },
   "projects": {
     "林口-01-097315": {
@@ -4504,9 +4504,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-road-section",
         "parcel": null
       },
       "events": []
@@ -8014,9 +8014,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-road-section",
         "parcel": null
       },
       "events": []
@@ -9704,9 +9704,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
         "parcel": null
       },
       "events": []
@@ -11654,9 +11654,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
         "parcel": null
       },
       "events": []
@@ -11784,9 +11784,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
         "parcel": null
       },
       "events": []
@@ -25328,9 +25328,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-road-crossing",
         "parcel": null
       },
       "events": []
@@ -30073,9 +30073,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
         "parcel": null
       },
       "events": []
@@ -30593,9 +30593,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
         "parcel": null
       },
       "events": []
@@ -34103,9 +34103,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-road-crossing",
         "parcel": null
       },
       "events": []
@@ -45159,9 +45159,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
         "parcel": null
       },
       "events": []
@@ -60175,9 +60175,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
         "parcel": null
       },
       "events": []
@@ -61546,9 +61546,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
         "parcel": null
       },
       "events": []
@@ -64164,9 +64164,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
         "parcel": null
       },
       "events": []
@@ -67219,9 +67219,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
         "parcel": null
       },
       "events": []
@@ -73666,9 +73666,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-road-crossing",
         "parcel": null
       },
       "events": []
@@ -108059,9 +108059,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-road-crossing",
         "parcel": null
       },
       "events": []
@@ -117644,9 +117644,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -122537,9 +122537,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
         "parcel": null
       },
       "events": []
@@ -137092,9 +137092,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -144420,9 +144420,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-road-crossing",
         "parcel": null
       },
       "events": []
@@ -146435,9 +146435,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
         "parcel": null
       },
       "events": []
@@ -153071,9 +153071,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
         "parcel": null
       },
       "events": []
@@ -156788,10 +156788,16 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
-        "parcel": null
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-road-crossing",
+        "parcel": {
+          "sectionName": "善捷段",
+          "sectionCode": "1442",
+          "parcelNumber": "230",
+          "parcelCode": "144202300000",
+          "officialMapUrl": "https://maps.nlsc.gov.tw/goland/H/144202300000"
+        }
       },
       "events": []
     },
@@ -160381,9 +160387,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
         "parcel": null
       },
       "events": []
@@ -177547,9 +177553,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
         "parcel": null
       },
       "events": []
@@ -199913,9 +199919,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
         "parcel": null
       },
       "events": []
@@ -206159,9 +206165,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
         "parcel": null
       },
       "events": []
@@ -222161,9 +222167,9 @@
         }
       ],
       "locationReview": {
-        "status": "awaiting-parcel-check",
-        "label": "等待地號核對",
-        "method": "region-center",
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
         "parcel": null
       },
       "events": []

@@ -16,8 +16,8 @@ import {
 } from "./nlsc-intersections.mjs";
 import { declaredSection, parseDeclaredHouse, parseDeclaredPlace, twd97ToWgs84, wgs84ToTwd97 } from "./house-numbers.mjs";
 import { addressDatasets } from "./house-number-source.mjs";
-import { agreesWithSection, houseMethodNames, refineByHouseNumbers } from "./locate-by-houses.mjs";
-import { officialSectionName } from "./road-aliases.mjs";
+import { agreesWithSection, houseLocation, houseMethodNames, refineByHouseNumbers } from "./locate-by-houses.mjs";
+import { isApproximateRoad, officialSectionName } from "./road-aliases.mjs";
 import { regionFor } from "./regions.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -343,6 +343,8 @@ export function needsRetry(project, location) {
 }
 
 function canUseHouseNumbers(location) {
+  // 國土測繪中心的路口已經比整條路的門牌範圍精確
+  if (location?.officialReference?.provider === "NLSC" && location.officialReference.crossRoad) return false;
   return retryableLocationMethods.has(location?.method) || location?.method === "nlsc-road-extent" || houseMethodNames.has(location?.method);
 }
 
@@ -438,6 +440,13 @@ async function refineOfficialIntersections(locations, allProjects, newOnly, retr
       console.warn(`官方路口和申報地段對不上，不採用：${spec.road} × ${spec.cross}`);
       continue;
     }
+    matchedCount += 1;
+    const { address, city, district } = projectById.get(projectId);
+    if ([matchedRoad, matchedCross].some((road) => !address.includes(road) && isApproximateRoad(road, city, district))) {
+      const point = wgs84ToTwd97(match.latitude, match.longitude);
+      locations[projectId] = houseLocation({ kind: "crossing", ...point, road: matchedRoad, crossRoad: matchedCross, radiusMeters: 300 }, locations[projectId].queryAddress, "NLSC");
+      continue;
+    }
     locations[projectId] = {
       latitude: match.latitude,
       longitude: match.longitude,
@@ -447,7 +456,6 @@ async function refineOfficialIntersections(locations, allProjects, newOnly, retr
       queryAddress: locations[projectId].queryAddress,
       officialReference: { provider: "NLSC", road: matchedRoad, crossRoad: matchedCross },
     };
-    matchedCount += 1;
   }
   console.log(`NLSC 官方路口：${matchedCount}/${Object.keys(specs).length} 案匹配，本次新增 ${fetchedCount} 筆道路快取`);
 

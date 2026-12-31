@@ -4,9 +4,11 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import {
-  alreadyAsPrecise, buildHouseIndex, declaredSection, extentCoversHouses, locateCrossing, locateHouse, locateRoadInSection, locateStreet,
-  MAX_RADIUS_METERS, parseAddressRow, parseDeclaredHouse, parseHouseNumber, readAddressFile, roadCells, roadPoints, sameSection, twd97ToWgs84, wgs84ToTwd97,
+  alreadyAsPrecise, buildHouseIndex, declaredSection, extentCoversHouses, locateBetween, locateCrossing, locateHouse, locateRoadInSection, locateStreet,
+  MAX_RADIUS_METERS, parseAddressRow, parseDeclaredHouse, parseDeclaredPlace, parseHouseNumber, readAddressFile, roadCells, roadPoints, sameSection, twd97ToWgs84, wgs84ToTwd97,
 } from "../scripts/house-numbers.mjs";
+import { cleanDeclaredAddress } from "../scripts/nlsc-intersections.mjs";
+import { officialSectionName } from "../scripts/road-aliases.mjs";
 import { addressTownCodes, loadHouseRows, pickAddressFiles } from "../scripts/house-number-source.mjs";
 import { agreesWithSection, houseLocation, houseMethodNames } from "../scripts/locate-by-houses.mjs";
 
@@ -201,8 +203,65 @@ test("a missing official crossing is inferred only where two roads meet once", (
   const [first, second] = roads.map((road) => roadPoints(index, ["T"], road));
   assert.equal(second.length, 5, "巷子只用同一條巷子的門牌");
   const found = locateCrossing(first, second, roads);
-  assert.deepEqual([found.x, found.y, found.crossRoad, found.radiusMeters], [1500, 1020, "民生街5巷", 150]);
-  assert.match(houseLocation(found, "a").label, /^路口概略位置（約 150 公尺內）$/);
+  assert.deepEqual([found.x, found.y, found.crossRoad, found.radiusMeters], [1500, 1020, "民生街5巷", 200]);
+  assert.match(houseLocation(found, "a").label, /^路口概略位置（約 200 公尺內）$/);
   assert.equal(locateCrossing(first, [{ x: 1500, y: 1300 }], roads), null, "離太遠代表門牌還沒編到路口");
   assert.equal(locateCrossing(first, [{ x: 1000, y: 1040 }, { x: 1900, y: 1040 }], roads), null, "兩處都靠近時不猜");
+});
+
+test("a missing number is placed between the numbers before and after it", () => {
+  const index = buildHouseIndex([row(862, 1000, 1000), row(938, 1160, 1000), row(1200, 3000, 1000)]);
+  const found = locateBetween(index, ["T"], house("中山路873號旁"));
+  assert.deepEqual([found.x, found.betweenNumbers, found.radiusMeters], [1080, [862, 938], 200]);
+  assert.match(houseLocation(found, "a").label, /^前後門牌推算位置（約 200 公尺內）$/);
+  assert.equal(locateBetween(index, ["T"], house("中山路1000號")), null, "前後門牌相距太遠");
+  assert.equal(locateBetween(index, ["T"], house("中山路2000號")), null, "後面沒有號碼可以夾");
+  // 「中山路890巷」的路口就在 890 號旁邊
+  const lane = [{ name: "中山路890巷", x: 1100, y: 1000 }];
+  assert.equal(locateBetween(index, ["T"], house("中山路890號"), lane).x, 1100);
+  assert.deepEqual([locateBetween(index, ["T"], house("中山路890巷26號"), lane).kind, locateBetween(index, ["T"], house("中山路890巷26號"), lane).radiusMeters], ["lane", 350]);
+  assert.equal(locateBetween(index, ["T"], house("中山路890巷60號"), lane), null, "巷子深處不能用巷口代替");
+});
+
+test("village addresses without a road only match the very same number", () => {
+  const place = (address) => parseDeclaredPlace(address);
+  assert.deepEqual(place("埔心里22鄰埔心97之50號附近"), { road: "埔心", lane: "", alley: "", number: 97, sub: 50, place: true });
+  assert.equal(place("三友新村11號旁").road, "三友新村");
+  assert.equal(place("錫板路海尾14號旁後厝漁港旁").road, "海尾");
+  for (const address of ["永福段28號", "松基里敦化段一小段45號", "埔和村110號旁", "三民路二段42號"]) assert.equal(place(address), null, address);
+  const parsed = parseAddressRow("68,6801100,後庄里,006,,後庄,,,２１號,252300.580,2760074.960");
+  assert.deepEqual([parsed.road, parsed.number], ["後庄", 21]);
+  const index = buildHouseIndex([{ ...parsed, town: "T" }]);
+  assert.equal(locateHouse(index, ["T"], place("後庄21號旁")).kind, "house");
+  assert.equal(locateHouse(index, ["T"], place("後庄23號旁")), null, "聚落門牌不照順序，差 2 號也不能用");
+});
+
+test("reviewed name differences are applied only in their own district", () => {
+  assert.equal(cleanDeclaredAddress("威武二路231號旁", "桃園市", "觀音區"), "武威二路231號旁");
+  assert.equal(cleanDeclaredAddress("威武二路231號旁", "桃園市", "中壢區"), "威武二路231號旁");
+  assert.equal(officialSectionName("番婆\uef26段", "桃園市", "新屋區"), "番婆坟段", "看不見的造字碼要認得出來");
+  assert.equal(officialSectionName("新番婆段", "桃園市", "新屋區"), "新番婆段");
+});
+
+test("a road without its section still matches when the official road has none", () => {
+  const index = buildHouseIndex([row(219, 1000, 1000)]);
+  assert.equal(locateHouse(index, ["T"], house("中山路二段219號")).x, 1000);
+  const divided = buildHouseIndex([row(219, 1000, 1000, { road: "中山路一段" })]);
+  assert.equal(locateHouse(divided, ["T"], house("中山路二段219號")), null, "別的段不能用");
+});
+
+// 2026-12-31：門牌或路口對不上的建案逐案核對後補上位置
+test("cases fixed by name or number matching stay located", () => {
+  const expected = {
+    "taoyuan-98fbf32a72": "official-house-number", // 威武二路 → 武威二路
+    "taoyuan-a1d8fad187": "official-house-number", // 862 號和 938 號之間
+    "taoyuan-8c063b01c9": "official-house-number", // 聚落門牌
+    "taoyuan-a3d2afbab5": "nlsc-official-intersection", // 青溪路一段 → 青溪一路
+    "new-taipei-476a62b066": "official-road-crossing",
+    "taoyuan-d78fc39541": "official-road-crossing", // 富觀路 → 富觀街，附近還有富觀一街，只標概略位置
+    "taoyuan-70df1b2643": "official-road-crossing", // 廣興三街 → 廣興三路，附近還有廣興五街
+  };
+  for (const [id, method] of Object.entries(expected)) assert.equal(amenities.projects[id].location.method, method, id);
+  // 地段對不上的維持未確認
+  for (const id of ["taoyuan-4495adbf0f", "new-taipei-d3c9cbaad8"]) assert.equal(amenities.projects[id].location.confidence, "estimated", id);
 });
