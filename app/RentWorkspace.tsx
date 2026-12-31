@@ -193,7 +193,7 @@ function RentPage({ data }: { data: Rentals }) {
               {only.length > 0 && <button type="button" className="rent-more" onClick={() => go({ only: null })}>看全部 {shown.length} 個</button>}
               <ul className="rent-places">{listed.map((item) => <li key={item.id}><button type="button" onClick={() => go({ place: item.id })}>
                 <PlaceThumb place={item} layout={layout} />
-                <span><strong>{money(shownRoom(item, layout).rent)}{item.opening && <em> 起</em>}</strong><span>{item.district}・{item.title}</span>{(!matched || shownRoom(item, layout).layouts.length > 1) && <small>{roomText(shownRoom(item, layout))}</small>}{item.latitude === null && <small>位置未確認，地圖上沒有</small>}{item.opening && <Deadline opening={item.opening} now={now} />}{item.opening?.waitlist && <small>排候補，不是現在就有空屋</small>}</span>
+                <span><strong>{money(shownRoom(item, layout).rent)}{item.opening && <em> 起</em>}</strong><span>{item.district}・{item.title}</span>{(!matched || shownRoom(item, layout).layouts.length > 1) && <small>{roomText(shownRoom(item, layout))}</small>}{item.latitude === null && <small>位置未確認，地圖上沒有</small>}{item.opening && <Deadline opening={item.opening} now={now} />}{item.opening?.waitlist && <small>排候補，不是現在就有空屋</small>}{shownRoom(item, layout).onlyFor && <small>{shownRoom(item, layout).onlyFor!.short}</small>}</span>
                 <NextArrow />
               </button></li>)}</ul>
               <p className="rent-note">{shown.some(({ opening }) => opening) && '「起」是一般家庭的最低月租，有低收或中低收證明的更低。'}這些是政府幫忙出租的房子。一般房東自己出租的，這裡沒有收錄。</p>
@@ -220,7 +220,7 @@ function RentPage({ data }: { data: Rentals }) {
             <RentDetails market={market} city={city} district={district} layout={layout} building={building} parking={parking} recordFile={data.recordFiles[city]}
               onLayout={(next) => go({ layout: next, only: null })} onCondition={(next) => setCustom({ of, building, parking, ...next })} />
           </>}
-          {city && <div hidden={step !== 'check'}><Eligibility key={city} city={city} level2Below={here?.listed[0]?.level2Below ?? null} thisYear={now.getFullYear()} onHomes={() => go({ step: 'see', place: null, only: null })} /></div>}
+          {city && <div hidden={step !== 'check'}><Eligibility key={city} city={city} level2Below={here?.listed[0]?.level2Below ?? null} listed={here?.listed ?? []} thisYear={now.getFullYear()} onHomes={() => go({ step: 'see', place: null, only: null })} /></div>}
         </div>
       </aside>
     </>
@@ -254,6 +254,9 @@ function CallAgency({ detail, home, room }: { detail: HomeDetail; home: NonNulla
   );
 }
 
+/** 有的房型不收一般家庭，沒寫清楚會讓人白跑一趟 */
+const RoomLimits = ({ opening }: { opening: Opening }) => opening.rooms.map(({ name, onlyFor }) => onlyFor && <p className="rent-note" key={name}><b>{name}不是每個家庭都能申請：</b>只收{onlyFor.detail}。</p>);
+
 /** 社會住宅只收官網的線上申請，但準備文件、問問題都可以在這裡完成；文件照公告須知第 9 點 */
 function ApplyGuide({ opening, now }: { opening: Opening; now: Date }) {
   const before = openingState(opening, now) === 'before', office = opening.office ?? HOUSING_CENTRE;
@@ -266,6 +269,7 @@ function ApplyGuide({ opening, now }: { opening: Opening; now: Date }) {
   return (
     <>
       <p className="rent-when"><Deadline opening={opening} now={now} /><b>{before ? `${slash(opening.opensAt.slice(0, 10))} 開始申請` : `${deadlineLabel(opening.closesAt)} 以前要送出`}</b></p>
+      <RoomLimits opening={opening} />
       <h3>1. 準備 3 份文件</h3>
       <ul className="rent-papers">{papers.map(({ icon, name, note, where }) => <li key={name}>{icon}<span><b>{name}</b><span>{note}</span><small>{where}</small></span></li>)}</ul>
       <p className="rent-note">用手機拍就可以，整頁都要拍到、字要看得清楚。</p>
@@ -342,6 +346,7 @@ function PlaceDetail({ place, layout, now, usual, homes, onApply, onCheck, onMan
       {usual && <div className="rent-bars">{bar(opening ? '這裡最低' : '這裡', room.rent, true)}{bar(`${place.district}一般`, usual[0], false)}</div>}
       {opening && <p className="rent-when"><Deadline opening={opening} now={now} /><b>{before ? `${slash(opening.opensAt.slice(0, 10))} 開始申請` : `${deadlineLabel(opening.closesAt)} 以前要申請`}</b></p>}
       {opening?.waitlist && <p className="rent-note"><b>這次是排候補：</b>先登記排隊，有人退租、輪到你才會通知，不是現在就有空屋。</p>}
+      {opening && <RoomLimits opening={opening} />}
       {home && detail && <CallAgency detail={detail} home={home} room={roomText(room)} />}
       <div className="rent-actions">
         {opening && <button type="button" className="main" onClick={onApply}>怎麼申請？</button>}
@@ -358,7 +363,7 @@ function PlaceDetail({ place, layout, now, usual, homes, onApply, onCheck, onMan
         <table className="rent-table">
           <thead><tr><th scope="col">房型</th><th scope="col">一般家庭月租</th><th scope="col">有低收或中低收證明</th></tr></thead>
           <tbody>{opening.rooms.map((item) => <tr key={item.name}>
-            <th scope="row">{item.name}<small>{item.units && <span>{item.units} 戶</span>}<span>{item.area[0] === item.area[1] ? item.area[0] : `${item.area[0]}–${item.area[1]}`} 坪</span></small></th>
+            <th scope="row">{item.name}<small>{item.units && <span>{item.units} 戶</span>}<span>{item.area[0] === item.area[1] ? item.area[0] : `${item.area[0]}–${item.area[1]}`} 坪</span>{item.onlyFor && <span>{item.onlyFor.short}</span>}</small></th>
             <td>{range([item.rent.level2[0], highestRent(item)])}</td>
             <td>{range(item.rent.level1)}</td>
           </tr>)}</tbody>
@@ -428,7 +433,7 @@ type Choice = { text: string; picture: ReactNode; answer: Partial<Answers> };
 type Question = { ask: string; note: string; choices: Choice[] };
 
 /** 一次問一題，用按的；一答就知道不行的，直接給結果，不用全部答完 */
-function Eligibility({ city, level2Below, thisYear, onHomes }: { city: string; level2Below: number | null; thisYear: number; onHomes: () => void }) {
+function Eligibility({ city, level2Below, listed, thisYear, onHomes }: { city: string; level2Below: number | null; listed: Opening[]; thisYear: number; onHomes: () => void }) {
   const [answers, setAnswers] = useState(emptyAnswers);
   const [at, setAt] = useState(0);
   const limit = LIMITS[city], result = checkEligibility(city, answers, level2Below);
@@ -459,6 +464,7 @@ function Eligibility({ city, level2Below, thisYear, onHomes }: { city: string; l
       <p className="rent-source">只在你的手機或電腦上計算，不會傳出去，也不會存起來。</p>
     </section>
   );
+  const limited = listed.flatMap(({ name, rooms }) => rooms.filter(({ onlyFor }) => onlyFor).map((room) => `${name}${room.name}（${room.onlyFor!.short}）`));
   const good = result.social === 'likely' || result.managed === 'likely', bad = result.managed === 'unlikely';
   const sources = [...Object.values(LIMITS_SOURCES), ...(CITY_RULES[city] ? [CITY_RULES[city].source] : [])];
   return (
@@ -468,6 +474,7 @@ function Eligibility({ city, level2Below, thisYear, onHomes }: { city: string; l
       {result.reasons.map((reason) => <p key={reason}>{reason}</p>)}
       {!bad && result.missing.length > 0 && <p>還要確認：{result.missing.join('、')}。</p>}
       {result.social === 'likely' && <p>社會住宅還要在{city}設籍、上學或上班。</p>}
+      {result.social !== 'unlikely' && limited.length > 0 && <p><b>有些房型不是每個家庭都能申請：</b>{limited.join('、')}。</p>}
       {!bad && CITY_RULES[city] && <p><b>包租代管還要注意：</b>{CITY_RULES[city].text}</p>}
       {result.social === 'likely' && result.level && <p>{result.level === 1 ? '社會住宅可以用「有低收或中低收證明」那一欄的租金，最便宜。' : `社會住宅的租金，大約是「一般家庭月租」比較${result.level === 2 ? '低' : '高'}的那一頭。`}</p>}
       <p className="rent-note">這是粗估，最後以官方審查為準。</p>
