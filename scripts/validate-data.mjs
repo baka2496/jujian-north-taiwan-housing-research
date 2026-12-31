@@ -19,6 +19,7 @@ const sales = await readJson("sales.json");
 const rents = await readJson("rents.json");
 const rentListings = await readJson("rent-listings.json");
 const { openings } = await readManualJson("social-housing-openings.json");
+const { cities: managedCities } = await readManualJson("managed-agencies.json");
 const qualityAudits = await readManualJson("quality-audits.json");
 const regionalSupplySource = await readManualJson("regional-supply-source.json");
 const errors = [];
@@ -163,9 +164,15 @@ fail(rentListings.homes.items.every((home) => home.rent > 0 && /^https:\/\/leasi
 fail(rentListings.homes.items.every((home) => (home.photos ?? []).every((id) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(id))), "包租代管房源的照片編號無效");
 fail(rentListings.homes.items.every(({ detail }) => !detail || (detail.agency && /^0\d{1,3}-\d{5,8}(#\d+)?$/u.test(detail.phone) && detail.bedrooms > 0 && detail.features.every((name) => FEATURES.includes(name)))), "包租代管房源的電話、房間數或設備無效");
 fail(openings.every((opening) => opening.workProofArea && opening.incomeYear && typeof opening.showroom === "boolean"), "社宅招租缺少公告第 9 點的文件說明（workProofArea、incomeYear），或沒寫照片是不是示範屋（showroom）");
+const phoneOk = (phone) => /^0\d{1,3}-(\d{5,8}|\d{3}-\d{3})(#\d+)?$/u.test(phone);
+for (const city of cities) {
+  const managed = managedCities[city];
+  fail(managed?.agencies.length && managed.agencies.every(({ name, phone }) => name && phoneOk(phone)), `${city}缺少包租代管業者或電話格式不對`);
+  fail(/^\d{4}-\d{2}-\d{2}$/u.test(managed?.checkedAt) && managed?.source.url.startsWith("https://"), `${city}的包租代管業者名單缺少出處或核對日期`);
+}
 // 住都中心只寫「版權所有」，只能記官網的檔名和大小，不能存照片
 fail(rentListings.buildings.items.every((building) => (building.pictures ?? []).every(({ room, file, kb }) => room && /^\d+\/[\w.-]+\.(jpe?g|png)$/iu.test(file) && kb > 0)), "社會住宅照片的檔名或大小無效");
-fail(openings.every((opening) => opening.buildings.includes(opening.photoBuilding)), "社宅招租缺少有房間照片的那一棟（photoBuilding）");
+fail(openings.every((opening) => opening.office ? opening.photoBuilding === null && phoneOk(opening.office.phone) && opening.office.places.every((place) => place.address && phoneOk(place.phone)) : opening.buildings.includes(opening.photoBuilding)), "社宅招租缺少有房間照片的那一棟（photoBuilding），或縣市自己的社宅缺少電話、收件處");
 for (const home of rentListings.homes.items) {
   if (home.latitude === null) continue;
   fail(insideDistrict(home.city, home.district, home.latitude, home.longitude), `包租代管房源 ${home.id} 的位置不在${home.district}`);
@@ -176,9 +183,9 @@ for (const opening of openings) {
   fail(cities.includes(opening.city) && opening.rooms.length > 0, `${opening.name} 的縣市或房型無效`);
   fail(insideDistrict(opening.city, opening.district, opening.latitude, opening.longitude), `${opening.name} 的位置不在${opening.district}`);
   fail(Date.parse(opening.opensAt) < Date.parse(opening.closesAt), `${opening.name} 的受理期間無效`);
-  fail(/^https:\/\/www\.socialhousing\.tw\/Portal\/NewsFile\/.+\.pdf$/u.test(opening.source.url) && /^\d{4}-\d{2}-\d{2}$/u.test(opening.checkedAt), `${opening.name} 缺少官方公告或核對日期`);
+  fail((opening.office ? /^https:\/\/[\w.]+\.(org\.tw|gov\.tw|org\.taipei|gov\.taipei)\//u : /^https:\/\/www\.socialhousing\.tw\/Portal\/NewsFile\/.+\.pdf$/u).test(opening.source.url) && /^\d{4}-\d{2}-\d{2}$/u.test(opening.checkedAt), `${opening.name} 缺少官方公告或核對日期`);
   fail(opening.units === null || opening.units === opening.rooms.reduce((total, room) => total + room.units, 0), `${opening.name} 的各房型戶數加起來不等於總戶數`);
-  fail(opening.rooms.every(({ rent: { level1, level2, level3 } }) => [level1, level2, level3].every(([low, high]) => low > 0 && low <= high) && level1[1] < level2[0] && level2[1] <= level3[1] && level2[0] < level3[0]), `${opening.name} 的分級租金順序不對`);
+  fail(opening.rooms.every(({ rent: { level1, level2, level3, level4 = level3 } }) => [level1, level2, level3, level4].every(([low, high]) => low > 0 && low <= high) && level1[1] < level2[0] && level2[1] <= level3[1] && level2[0] < level3[0] && level3[0] <= level4[0] && level3[1] <= level4[1]), `${opening.name} 的分級租金順序不對`);
 }
 
 if (errors.length) {
