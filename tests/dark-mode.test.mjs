@@ -84,21 +84,18 @@ test("cards stand out from the page and buttons stand out from cards in dark mod
 test("the street view cover stays readable before the picture loads, in both themes", async () => {
   const cover = (await read("app/globals.css")).match(/\.project-visual \{[^}]*linear-gradient\(145deg,(#\w+),(#\w+)\)/);
   for (const color of cover.slice(1)) for (const background of [color, darken("bg", color)]) assert.ok(contrast("#ffffff", background) >= 4.5, background);
-  // 街景載好才顯示，不會先閃一塊白底；點開互動時一定看得到
-  assert.match(await read("app/globals.css"), /\.project-visual iframe \{ color-scheme:light; opacity:0;[^}]*\}\s*\.project-visual iframe\[data-ready\],\.project-visual\.interactive iframe \{ opacity:1; \}/);
+  // 街景載好才顯示，不會先閃一塊白底
+  assert.match(await read("app/globals.css"), /\.project-visual iframe \{ color-scheme:light; opacity:0;[^}]*\}\s*\.project-visual iframe\[data-ready\] \{ opacity:1; \}/);
   assert.match(await read("app/Home.tsx"), /onLoad=\{\(event\) => \{ event\.currentTarget\.dataset\.ready = "true"; \}\}/);
-  // 360° 圓圈的白框蓋在街景照片上，深色模式也要是白的
-  assert.equal(darken("bd", "rgba(255,255,255,.9)"), "#ffffffe6");
 });
 
 // 2026-12：價格卡片黏在一起、品質頁文字貼著框線；其中一條修正曾被後來的改動蓋掉
 test("detail page cards and notes keep their spacing", async () => {
   const css = (await read("app/globals.css")).replaceAll("\r\n", "\n");
   for (const rule of [
-    ".drawer-content .region-benchmark + .drawer-facts,.drawer-content .drawer-facts + .drawer-note { margin-top:9px; }",
+    ".drawer-content .region-benchmark + .drawer-note { margin-top:9px; }",
     ".drawer-content .quality-events .original-source-copy > p { padding:0 12px 10px; }",
     ".drawer-content .quality-empty-note { padding:10px 12px; }",
-    ".drawer-content .quality-review-details > div { margin-top:0; padding:0 12px 12px; }",
     ".drawer-content .quality-method-note { margin-top:10px; }",
   ]) assert.ok(css.includes(rule), rule);
 });

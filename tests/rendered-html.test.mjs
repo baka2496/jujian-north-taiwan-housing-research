@@ -26,15 +26,14 @@ test("opens with buyer requirements, evidence gaps, and historical research", as
   assert.match(html, /<title>居鑑｜看屋前，先看懂取捨<\/title>/);
   assert.match(html, /少看幾間/);
   // 2026-11 使用者回報畫面太亂：上方不再有重複的「外部房源」頁；2026-12 使用者要求把租房也整合進來，所以是三個分頁
-  assert.match(html, /依條件找房/);
-  assert.match(html, /地圖<span class="nav-long">與全部建案<\/span>/);
+  assert.match(html, />找房<\/button>/);
+  assert.match(html, />地圖<\/button>/);
   assert.match(html, />租房<\/button>/);
   assert.equal(html.match(/<nav class="home-navigation"[\s\S]*?<\/nav>/)[0].match(/<button/g).length, 3);
   assert.doesNotMatch(html, /外部房源|查建案履歷|選屋工作台/);
   assert.match(html, /看信義房屋在售物件/);
   assert.match(html, /還不是在售房源/);
   // 預設底線（2,000 萬、室內 20 坪）要真的影響首屏：依預估排序並標示估計結果，且說明超出的已先收起
-  assert.match(html, /依你的底線預估排序/);
   assert.match(html, /估計在預算內|估計接近上限/);
   assert.match(html, /已收起 [\d,]+ 個不符條件的建案/);
   assert.match(html, /尚無完工登記或屋齡太久 \d+/);
@@ -219,17 +218,16 @@ test("detail interface separates defect evidence and supports route-based custom
   assert.doesNotMatch(source, /快速結論|先看答案，需要時再查看資料來源|className="drawer-glance"|summary-caution/);
   assert.doesNotMatch(source, /Math\.abs\(difference\)\}%|Math\.abs\(change\.percent\)\}%/);
   assert.match(source, /"便宜"\} \$\{Math\.abs\(difference\)\} 萬／坪/);
-  assert.match(source, /每月固定支出/);
   assert.match(source, /className="summary-answer-list"/);
-  assert.match(source, /查看官方基本資料/);
+  assert.match(source, /官方基本資料/);
   assert.match(source, /實際瑕疵與契約查核/);
   assert.match(source, /契約違規不會被當成漏水證據/);
-  assert.match(source, /我們查了哪些資料？/);
-  assert.match(source, /調整各項權重/);
-  assert.match(source, /查看其餘 \{activeMoreAmenityEntries\.length\} 類設施/);
-  assert.match(source, /查看設施地圖與計算方式/);
+  assert.match(source, /查了哪些資料/);
+  assert.match(source, /調整評分方式/);
+  assert.match(source, /其餘 \{activeMoreAmenityEntries\.length\} 類設施/);
+  assert.match(source, /設施地圖與路線時間/);
   assert.doesNotMatch(source, /不再只看最近一家/); // 改版說明不放在使用者畫面
-  assert.match(source, /查看 \{activeAmenityScore\} 分怎麼算/);
+  assert.match(source, /\{activeAmenityScore\} 分怎麼算/);
   assert.match(source, /amenityNearbyCountText/);
   assert.match(source, /routeTimeText\(nearest\)/);
   assert.match(source, /平日 8 時/);
@@ -241,17 +239,14 @@ test("the product keeps map mode focused and reveals information progressively",
 
   assert.match(source, /type BudgetFilter/);
   assert.match(source, /每坪成交預算/);
-  assert.match(source, /縮小搜尋範圍/);
   assert.doesNotMatch(source, /result-sidebar|panelOpen|隱藏清單|顯示清單/);
   assert.match(source, /if \(project\) previewProject\(project\)/);
   assert.match(source, /className="map-project-preview"/);
   assert.match(source, /查看建案/);
   assert.match(source, />總覽<\/button>/);
   assert.match(source, />價格<\/button>/);
-  assert.match(source, />費用<\/button>/);
   assert.match(source, />品質<\/button>/);
   assert.match(source, />機能<\/button>/);
-  assert.match(source, />建商<\/button>/);
   assert.match(source, /initialCamera=\{builderMapFocus\?\.id === validMapPreviewId \? builderMapFocus\.camera : mapCameraMemory\.get\(mapScopeKey\)\}/);
   assert.match(source, /className="map-tools-control"/);
   assert.doesNotMatch(source, /map-marker-zoom-hint|map-coverage-note|map-gesture-hint/);
@@ -261,12 +256,12 @@ test("the product keeps map mode focused and reveals information progressively",
   assert.match(source, /className="summary-data-confidence"/);
   assert.match(source, /資料可信度/);
   assert.match(source, /\{activeConfidence\.covered\}／4 項可核對/);
-  assert.match(source, /資料不足，暫不評分/);
+  assert.match(source, /售後處理資料不足，暫不評分/);
   assert.match(source, /不以建案數量推測售後品質/);
-  assert.match(source, /價格、品質、生活與資料可信度分開比較/);
+  assert.match(source, /不宜直接視為區域漲跌/);
   assert.match(css, /\.summary-answer-list/);
   assert.match(css, /\.summary-data-confidence/);
-  assert.match(css, /\.detail-drawer > nav \{[^}]*grid-template-columns:repeat\(6,minmax\(52px,1fr\)\)/);
+  assert.match(css, /\.detail-drawer > nav \{[^}]*grid-template-columns:repeat\(4,minmax\(52px,1fr\)\)/);
   assert.match(css, /\.map-project-preview/);
   assert.doesNotMatch(css, /\.evidence-navigation/);
   assert.match(css, /\.map-area-label/);
@@ -298,19 +293,18 @@ test("project details include traceable nearby street imagery without pretending
   assert.match(source, /function streetViewEmbedUrl/);
   assert.match(source, /https:\/\/www\.google\.com\/maps\/embed/);
   assert.match(source, /附近實景 · Google Street View/);
-  assert.match(source, /查看建案附近實景/);
   assert.match(source, /className="summary-visual-details"/);
   assert.match(source, /不一定正對建案入口/);
   assert.match(source, /預售屋可能是施工前或尚未更新的畫面/);
-  assert.match(css, /\.project-visual iframe \{[^}]*pointer-events:none;/);
-  assert.match(css, /\.project-visual\.interactive iframe \{ pointer-events:auto;/);
+  // 2026-12：打開「附近實景」就能直接操作，不用再按第二次
+  assert.doesNotMatch(css, /\.project-visual iframe \{[^}]*pointer-events:none;/);
 });
 
 test("official contract checks are explained in plain Traditional Chinese before the original wording", async () => {
   const source = await readFile(new URL("../app/Home.tsx", import.meta.url), "utf8");
 
-  assert.match(source, /官方有沒有查到合約問題？/);
-  assert.match(source, /官方抽查合約，沒有發現不合格項目/);
+  assert.match(source, /官方合約抽查/);
+  assert.match(source, /官方抽查合約，沒有不合格項目/);
   assert.match(source, /政府抽查了這份預售屋合約的 15 個項目/);
   assert.match(source, /這只表示合約內容通過當次抽查/);
   assert.match(source, /不能證明不會漏水/);
@@ -378,7 +372,7 @@ test("the map sidebar area list is simple: one count per area, grouped by city",
   assert.match(src, /\{area\.total\.toLocaleString\("zh-TW"\)\} 案 ›/);
   assert.match(src, /className="map-area-group"/);
   // 地區清單模式時不顯示「在地圖上／位置未確認」切換，少一層選擇
-  assert.match(src, /\{!browseCities && !browseDistricts && <div className="map-result-tabs"/);
+  assert.match(src, /\{!browseCities && !browseDistricts && unlocated\.length > 0 && <div className="map-result-tabs"/);
 });
 
 // 2026-11 使用者：「都要超出標籤了，太擠了」——不再用固定寬度的地區標籤，合併標籤不寫「N 個行政區」
@@ -408,4 +402,25 @@ test("map zoom keeps old tiles on screen instead of flashing blank", async () =>
   const map = await readFile(new URL("../app/map-engine-leaflet.ts", import.meta.url), "utf8");
   assert.match(map, /zoomAnimation: true, fadeAnimation: true, markerZoomAnimation: true/);
   assert.doesNotMatch(map, /zoomAnimation: false/);
+});
+
+// 2026-12-31 使用者：「網站整體的字還是太多了，再精簡一點，按鈕越少越好」
+test("each screen keeps to few buttons, and the words that prevent misreading stay", async () => {
+  const html = await (await render()).text();
+  const [home, workspace] = await Promise.all(["Home.tsx", "DecisionWorkspace.tsx"].map((name) => readFile(new URL(`../app/${name}`, import.meta.url), "utf8")));
+  // 一張卡片只有「打開」和「加入清單」；記錄看屋放在「我的清單」
+  const cards = html.match(/<article class="decision-card[\s\S]*?<\/article>/g);
+  assert.ok(cards.length > 0);
+  for (const card of cards) assert.equal(card.match(/<button/g).length, 2);
+  assert.match(workspace, /\(tab === 'saved' \|\| record\) && <footer>/);
+  // 收起的建案只有一個「顯示」，寫出的原因加起來等於總數
+  const note = html.match(/class="decision-hidden-note"[\s\S]*?<\/div>/)[0].replaceAll("<!-- -->", "");
+  assert.equal(note.match(/<button/g).length, 1);
+  const total = Number(note.match(/已收起 (\d+) 個/)[1]), parts = [...note.match(/<small>(.*?)<\/small>/)[1].matchAll(/ (\d+)(?=、|$)/g)].map(([, count]) => Number(count));
+  assert.equal(parts.reduce((sum, count) => sum + count, 0), total);
+  // 詳細頁四個分頁；每一頁都打得開資料說明
+  assert.equal(home.match(/<nav className="detail-primary-nav">[\s\S]*?<\/nav>/)[0].match(/<button/g).length, 4);
+  assert.equal(home.match(/setMethodOpen\(true\)/g).length, 3);
+  // 字少了，會影響判斷的提醒不能少
+  for (const phrase of ["位置未確認", "不是在售", "品質尚未查核", "不代表一定沒有問題", "尚未含完整稅金", "不能直接判定仍是預售屋"]) assert.ok((home + await readFile(new URL("../app/MapExplorer.tsx", import.meta.url), "utf8")).includes(phrase), phrase);
 });

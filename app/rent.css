@@ -76,13 +76,8 @@
 .rent-ranks button:hover,.rent-ranks button[aria-pressed="true"] { background:#ecfdf5; }
 .rent-ranks button[aria-pressed="true"] { border-color:#047857; }
 .rent-ranks span { font-weight:700; text-align:right; white-space:nowrap; }
-.rent-ranks button > i,.rent-bars i { display:block; min-width:0; }
-.rent-ranks i i,.rent-bars i i { display:block; width:calc(var(--part) * 100%); height:12px; border-radius:4px; background:#7a5bcb; }
-.rent-bars { display:grid; gap:8px; margin-top:16px; }
-.rent-bars p { display:grid; grid-template-columns:96px minmax(0,1fr) 92px; align-items:center; gap:10px; font-size:16px; }
-.rent-bars b { text-align:right; white-space:nowrap; }
-.rent-bars i i { background:#94a3b8; }
-.rent-bars .mine i i { background:#047857; }
+.rent-ranks button > i { display:block; min-width:0; }
+.rent-ranks i i { display:block; width:calc(var(--part) * 100%); height:12px; border-radius:4px; background:#7a5bcb; }
 
 .rent-when { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:16px !important; font-size:17px; }
 .rent-actions { display:grid; gap:10px; margin-top:16px !important; }

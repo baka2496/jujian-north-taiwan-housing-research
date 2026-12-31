@@ -239,8 +239,8 @@ test("the rent page states money, sources and limits, and keeps income on the de
   const reminder = workflow.split("- name: ").find((step) => step.startsWith("有新的社會住宅招租時"));
   assert.match(reminder, /check-openings\.mjs\) \|\| \{ .+ exit 0; \}/);
   assert.match(reminder, /gh issue create .+ \|\| echo "::warning::/);
-  // 2026-12：加了第三個分頁後，360px 寬的手機上方超出畫面
-  assert.match(css, /@media\(max-width:400px\) \{ \.home-navigation \.nav-long \{ display:none; \}/);
+  // 2026-12：加了第三個分頁後，360px 寬的手機上方超出畫面；分頁名稱都只留兩個字
+  assert.match(css, /@media\(max-width:400px\) \{ \.site-header \.home-navigation button/);
 });
 
 test("a map that was taken down is never handed to the page", async () => {

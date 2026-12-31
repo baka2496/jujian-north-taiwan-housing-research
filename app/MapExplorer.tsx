@@ -26,8 +26,6 @@ function located(project: ExplorerProject) {
   return Number.isFinite(project.latitude) && Number.isFinite(project.longitude) && !["region-center", "catalogue-fallback"].includes(project.amenity.location.method);
 }
 
-const levelHint = { city: "點縣市往下看", district: "點行政區往下看", block: "點區塊看建案", project: "點標籤看建案" };
-
 export default function MapExplorer({ projects, scopeKey, city, district, region, districtCenters, initialCamera, onCameraChange, selectedId, preview, onSelect, onClosePreview, onGeography, onOpenFilters, tools, pois, visibleAmenityCategories }: Props) {
   const [viewport, setViewport] = useState<MapViewport | null>(null);
   const mapAreas = useMapAreas();
@@ -79,20 +77,21 @@ export default function MapExplorer({ projects, scopeKey, city, district, region
   }
   return (
     <section className="map-explorer" aria-label="歷史建案地圖">
-      <nav className="map-context" aria-label="地圖地區導覽">
-        <div><button onClick={() => onGeography("全部", "全部")}>全部地區</button>{city !== "全部" && <><span>›</span><button onClick={() => onGeography(city, "全部")}>{city}</button></>}{district !== "全部" && <><span>›</span><strong>{district}</strong></>}{region !== "全部" && <><span>›</span><strong>{region}</strong></>}</div>
-        <button className="map-reset-view" onClick={() => { onClosePreview(); setClusterIds(null); setPendingLocations(false); setLimit(30); setFocusRequest(null); setResetSequence((n) => n + 1); }}>回到所選地區</button>
-      </nav>
+      {(city !== "全部" || region !== "全部") && <nav className="map-context" aria-label="地圖地區導覽">
+        <button onClick={() => onGeography("全部", "全部")}>全部地區</button>
+        {city !== "全部" && district !== "全部" && <><span>›</span><button onClick={() => onGeography(city, "全部")}>{city}</button></>}
+        <span>›</span><button aria-current="location" title="回到這一區" onClick={() => { onClosePreview(); setClusterIds(null); setPendingLocations(false); setLimit(30); setFocusRequest(null); setResetSequence((n) => n + 1); }}>{district !== "全部" ? district : region !== "全部" ? region : city}</button>
+      </nav>}
       <div className={`map-explorer-body ${expanded ? "results-expanded" : ""} ${selectedId ? "has-selection" : ""}`}>
         <aside className="map-results" aria-label="地圖建案清單">
           <button className="map-results-toggle" aria-expanded={expanded} aria-controls="map-results-content" onClick={() => setExpanded(!expanded)}><span>{selectedId ? projects.find((p) => p.id === selectedId)?.name : title}{!selectedId && !clusterIds && !browseCities && !browseDistricts && <b>{results.length} 案</b>}</span><span>{expanded ? "收合 ⌄" : "展開 ⌃"}</span></button>
           <div className="map-results-content" id="map-results-content" ref={listRef}>
-            {selectedId && preview ? <div className="map-selected-result"><button className="map-results-back" onClick={onClosePreview}>← 返回地圖清單</button>{preview}</div> : <>
-              <header className="map-results-heading"><h1>{title}</h1><p>{browseCities || browseDistricts ? `共 ${projects.length.toLocaleString("zh-TW")} 個歷史建案（不是在售物件）` : pendingLocations ? "查不到位置，所以不在地圖上，資料仍可查看。" : clusterIds && cluster.summary ? `歷史成交 ${cluster.summary}` : "移動地圖，清單會跟著變。"}</p></header>
-              {!browseCities && !browseDistricts && <div className="map-result-tabs" aria-label="建案位置分類"><button aria-pressed={!pendingLocations} onClick={() => showResults(false)}>在地圖上 <b>{mapProjects.length}</b></button><button aria-pressed={pendingLocations} onClick={() => showResults(true)}>位置未確認 <b>{unlocated.length}</b></button></div>}
-              {clusterIds && <button className="map-results-back" onClick={() => { setClusterIds(null); setLimit(30); }}>← 返回地圖範圍清單</button>}
+            {selectedId && preview ? <div className="map-selected-result"><button className="map-results-back" onClick={onClosePreview}>← 返回</button>{preview}</div> : <>
+              <header className="map-results-heading"><h1>{title}</h1><p>{browseCities || browseDistricts ? `共 ${projects.length.toLocaleString("zh-TW")} 個歷史建案，不是在售物件` : pendingLocations ? "查不到位置，所以不在地圖上。" : clusterIds && cluster.summary ? `歷史成交 ${cluster.summary}` : ""}</p></header>
+              {!browseCities && !browseDistricts && unlocated.length > 0 && <div className="map-result-tabs" aria-label="建案位置分類"><button aria-pressed={!pendingLocations} onClick={() => showResults(false)}>在地圖上 <b>{mapProjects.length}</b></button><button aria-pressed={pendingLocations} onClick={() => showResults(true)}>位置未確認 <b>{unlocated.length}</b></button></div>}
+              {clusterIds && <button className="map-results-back" onClick={() => { setClusterIds(null); setLimit(30); }}>← 返回</button>}
               {(browseCities || browseDistricts) ? <div className="map-area-list">{areas.map((area, index) => <div key={`${area.city}:${browseCities ? "" : area.district}`}>{groupByCity && area.city !== areas[index - 1]?.city && <h2 className="map-area-group">{area.city}</h2>}<button onClick={() => { setExpanded(false); onGeography(area.city, browseCities ? "全部" : area.district); }}><span>{browseCities ? area.city : area.district}</span><span className="map-area-counts">{area.total.toLocaleString("zh-TW")} 案 ›</span></button></div>)}</div> : <>
-                {!results.length && <div className="map-results-empty"><strong>{!projects.length ? "沒有符合條件的建案" : pendingLocations ? "這個範圍的建案都在地圖上" : "這個畫面沒有建案"}</strong><p>{!projects.length ? "試試調整搜尋條件或選擇其他地區。" : pendingLocations ? "可切回「在地圖上」繼續看。" : unlocated.length ? `此範圍另有 ${unlocated.length} 案位置未確認，可從上方「位置未確認」查看。` : "試試縮小地圖，或調整搜尋條件。"}</p>{projects.length && pendingLocations ? <button onClick={() => showResults(false)}>查看地圖上的建案</button> : unlocated.length && !pendingLocations ? <button onClick={() => showResults(true)}>查看位置未確認的建案</button> : <button onClick={onOpenFilters}>調整搜尋條件</button>}</div>}
+                {!results.length && <div className="map-results-empty"><strong>{!projects.length ? "沒有符合條件的建案" : pendingLocations ? "這個範圍的建案都在地圖上" : "這個畫面沒有建案"}</strong><p>{!projects.length ? "試試調整搜尋條件或選擇其他地區。" : pendingLocations ? "" : unlocated.length ? `另有 ${unlocated.length} 案位置未確認。` : "試試縮小地圖，或調整搜尋條件。"}</p>{projects.length && pendingLocations ? <button onClick={() => showResults(false)}>看地圖上的建案</button> : unlocated.length && !pendingLocations ? <button onClick={() => showResults(true)}>看位置未確認的建案</button> : <button onClick={onOpenFilters}>調整搜尋條件</button>}</div>}
                 <div className="map-result-rows" key={resultMode}>{results.slice(0, limit).map((project) => <button className="map-result-row" key={project.id} onClick={() => select(project.id, !pendingLocations)}><span className="map-row-location">{project.city}・{project.district}</span><strong>{project.name}</strong><span className={`map-row-price ${project.price ? "" : "missing"}`}>{project.price ? `${project.price.median} 萬／坪` : "成交資料待補"}<small>{project.price ? `${project.price.count} 筆成交` : ""}</small></span></button>)}</div>
                 {results.length > limit && <button className="map-more-results" onClick={() => setLimit((n) => n + 30)}>再顯示 {Math.min(30, results.length - limit)} 案</button>}
               </>}
@@ -107,9 +106,9 @@ export default function MapExplorer({ projects, scopeKey, city, district, region
             onViewportChange={(next) => { onCameraChange(next.camera); setViewport(next); }} />
           {tools}
           <div className="map-price-legend">
-            <p><b>歷史成交價（萬／坪）</b>{viewport && <span>{levelHint[viewport.level]}</span>}</p>
+            <p><b>歷史成交價（萬／坪）</b></p>
             {mapAreas && <ol aria-label="顏色對照，越深越貴">{PRICE_STEPS.map((step, index) => <li key={step.color}><i style={{ background: step.color }} />{index === 0 ? `＜${step.below}` : `${PRICE_STEPS[index - 1].below}${step.below === Infinity ? "＋" : `–${step.below}`}`}</li>)}</ol>}
-            {mapAreas && <small>淡色：不到 {MIN_SAMPLE} 案，僅供參考</small>}
+            {mapAreas && <small>淡色不到 {MIN_SAMPLE} 案，僅供參考</small>}
           </div>
         </section>
       </div>

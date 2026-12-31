@@ -42,10 +42,10 @@ export default function AskingPrice({ project, saved, today, sales }: { project:
   const [quote, setQuote] = useState<Quote>({ asking: saved?.asking, area: saved?.area, parkingPrice: saved?.parkingPrice, floor: saved?.floor });
   const townhouse = project.building?.kind === 'townhouse';
   const enoughSales = checkQuote({}, project, today, null).status !== 'no-sales';
-  return <section className="quote-check" aria-labelledby="quote-heading">
-    <h4 id="quote-heading">業務開多少？看看貴多少錢</h4>
+  return <details className="quote-check" open={Boolean(saved?.asking)}>
+    <summary>業務開多少？看看貴多少錢</summary>
     {enoughSales && <div className="quote-fields">{fields.filter(([key]) => !townhouse || key === 'asking').map(([key, label, unit, placeholder]) => <label key={key}><span>{label}</span><div><input type="number" inputMode="decimal" min="0" step="any" placeholder={placeholder} value={quote[key] ?? ''} onChange={event => setQuote(value => ({ ...value, [key]: event.target.value }))} /><small>{unit}</small></div></label>)}</div>}
     <QuoteResult quote={quote} project={project} today={today} sales={sales} />
-    {enoughSales && <p className="quote-hint">{saved?.asking ? '已帶入你的看屋紀錄；在這裡修改只是試算，不會存回去。' : '這裡只是試算，不會保存。要留下來，請到建案卡片按「記錄看屋」。'}</p>}
-  </section>;
+    {enoughSales && <p className="quote-hint">{saved?.asking ? '已帶入看屋紀錄；這裡的修改不會存回去。' : '只是試算，不會保存。'}</p>}
+  </details>;
 }
