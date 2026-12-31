@@ -98,6 +98,13 @@
 .rent-say b { display:block; }
 .rent-features { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; padding:0; list-style:none; }
 .rent-features li { padding:4px 14px; border-radius:999px; background:#ecfdf5; font-size:16px; font-weight:700; }
+.rent-agencies { display:grid; gap:8px; margin:12px 0; padding:0; list-style:none; }
+.rent-agencies a { display:flex; align-items:center; gap:12px; min-height:64px; padding:8px 16px; border:2px solid var(--ui-border); border-radius:16px; background:#fff; color:var(--ui-text); text-decoration:none; }
+.rent-agencies a:hover { border-color:#047857; }
+.rent-agencies .ui-icon { flex:none; width:24px; height:24px; color:#047857; }
+.rent-agencies b,.rent-agencies span span { display:block; font-size:17px; }
+.rent-agencies span span { font-weight:700; color:#047857; }
+.rent-agencies small { display:block; color:var(--ui-sub); font-size:14px; }
 .rent-papers { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
 .rent-papers li { display:flex; align-items:flex-start; gap:12px; padding:12px; border:2px solid var(--ui-border); border-radius:20px; }
 .rent-papers li > span { flex:1 1 auto; min-width:0; }

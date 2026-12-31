@@ -20,6 +20,7 @@ const read = async (name) => JSON.parse(await readFile(path.join(processed, `${n
 const [dataset, amenities, quality, report, regionalSupply, commute, sales] = await Promise.all(["projects", "amenities", "quality-evidence", "update-report", "regional-supply", "commute", "sales"].map(read));
 const [rents, rentListings] = await Promise.all(["rents", "rent-listings"].map(read));
 const { openings } = JSON.parse(await readFile(path.join(root, "data", "manual", "social-housing-openings.json"), "utf8"));
+const { cities: managed } = JSON.parse(await readFile(path.join(root, "data", "manual", "managed-agencies.json"), "utf8"));
 const categories = Object.keys(amenities.categories);
 const walkOnly = (poi) => poi ? { name: poi.name, routes: { walking: poi.routes?.walking ? { durationMinutes: poi.routes.walking.durationMinutes } : null } } : null;
 const coordinate = (value) => Math.round(value * 1e6) / 1e6;
@@ -98,7 +99,7 @@ const index = {
 const { records: rentRecords, ...rentMarket } = rents;
 const rentCities = [...new Set(Object.keys(rentRecords).map((key) => key.split("::")[0]))].sort();
 const recordFiles = Object.fromEntries(rentCities.map((city, number) => [city, `records-${number}.json`]));
-const rentIndex = { market: rentMarket, openings, ...rentListings, recordFiles };
+const rentIndex = { market: rentMarket, openings, managed, ...rentListings, recordFiles };
 
 // 內容有變網址就變，瀏覽器不會拿到舊的細節檔
 index.version = stableHash(JSON.stringify([dataset.generatedAt, shards, amenities.pois, mapBlocks, rentIndex, rentRecords]), 12);

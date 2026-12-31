@@ -1,7 +1,7 @@
 // 租房頁的「房子」：住都中心的社會住宅和臺北市的包租代管，用同一種形狀放進清單和地圖。
 
 import { BUILDINGS, FEW_RENTS, groupKey, LAYOUTS, MIN_RENTS, WHOLE_CITY, type RentIndex, type RentSummary } from './rent-market.ts';
-import type { OpenBuilding, Opening, OpeningRoom, RentHome, RoomPicture } from './rent-openings.ts';
+import { highestRent, type OpenBuilding, type Opening, type OpeningRoom, type RentHome, type RoomPicture } from './rent-openings.ts';
 
 /** 每個縣市一個顏色，按鈕和地圖一樣。順序照地圖上誰和誰相鄰，相鄰的顏色色盲也分得出來；地圖上都直接寫名字，不只靠顏色 */
 export const CITY_COLORS: Record<string, string> = { 臺北市: '#257de0', 新北市: '#f47230', 桃園市: '#00b894', 新竹縣: '#f2a600', 新竹市: '#ee7fac' };
@@ -40,7 +40,7 @@ export const lowestRent = (room: OpeningRoom) => room.rent.level2[0];
 
 export const openingPlace = (opening: Opening): Place => ({
   id: opening.id, city: opening.city, district: opening.district, title: opening.name, latitude: opening.latitude, longitude: opening.longitude,
-  rooms: opening.rooms.map((room) => ({ layouts: layoutsOf(room.name), rent: lowestRent(room), highest: room.rent.level3[1], certificate: room.rent.level1[0] })), building: 0, opening,
+  rooms: opening.rooms.map((room) => ({ layouts: layoutsOf(room.name), rent: lowestRent(room), highest: highestRent(room), certificate: room.rent.level1[0] })), building: 0, opening,
 });
 /** 加上官網那一棟的照片 */
 export function withRoomPictures(place: Place, buildings: OpenBuilding[]): Place {
