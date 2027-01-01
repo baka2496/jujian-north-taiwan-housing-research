@@ -521,11 +521,23 @@ test("city-run social housing is listed with its own office, tiers and drop-off 
   }
   assert.equal(openingState(own[0], new Date("2027-01-12T16:01:00+08:00")), "closed");
   // 排候補不能只寫「可以申請」，清單和細節都要講清楚
-  assert.equal(page.match(/不是現在就有空屋/g).length, 2);
+  assert.equal(page.match(/不是現在就有空屋/g).length, 3);
   // 讀不到新北市的公告頁，所以太久沒有新的一筆就要提醒
   assert.equal(overdueRound(openings, "新北市", at), null);
   assert.equal(overdueRound(openings, "新北市", new Date("2027-05-13T12:00:00+08:00")), "2027-01-12");
   assert.equal(overdueRound(openings, "桃園市", at), null);
+});
+
+// 2027-01-01 使用者：「為甚麼社宅和包租代管不見了」
+test("social housing and managed rentals have their own pages that need no conditions first", async () => {
+  const [page, home] = await Promise.all(["app/RentWorkspace.tsx", "app/Home.tsx"].map(read));
+  for (const hash of ["#social", "#managed"]) assert.ok(home.includes(`openRent("${hash}")`) && page.includes(`hash === '${hash}'`), hash);
+  const social = page.slice(page.indexOf("if (step === 'social')"), page.indexOf("if (step === 'managed' && !place)"));
+  // 五個縣市、所有房型一起列；不能只列出目前選的房型，否則看起來像沒有
+  assert.match(social, /cities\.map\(\(name\) =>/);
+  assert.match(social, /places\.filter\(\(item\) => item\.opening && item\.city === name\)/);
+  assert.doesNotMatch(social, /\bshown\b|matched/);
+  assert.match(page, /<ManagedGuide city=\{city\} layout=\{layout\} managed=\{data\.managed\[city\]\} \/>/);
 });
 
 test("every city says who to call for managed rentals, and what to bring", async () => {
