@@ -24,7 +24,9 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: pwaRegisterScript }} />
         <link rel="manifest" href="/manifest.webmanifest" />
-        <link rel="icon" href="/icon.png" type="image/png" sizes="96x96" />
+        <link rel="icon" href="/icon.png" type="image/png" sizes="96x96" media="(prefers-color-scheme: light)" />
+        <link rel="icon" href="/icon-dark.png" type="image/png" sizes="96x96" media="(prefers-color-scheme: dark)" />
+        <link rel="icon" href="/icon.png" type="image/png" sizes="96x96" data-theme-favicon="" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://tile.openstreetmap.org" />
