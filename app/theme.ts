@@ -49,9 +49,6 @@ function apply(){
           if(typeof location!=="undefined"&&typeof location.reload==="function"){location.reload();return;}
         }
       }
-      if(typeof link.setAttribute==="function"){
-        link.setAttribute("href",theme==="dark"?"${TOUCH_ICON_DARK}":"${TOUCH_ICON_LIGHT}");
-      }
     }
   }catch(e){}
 }

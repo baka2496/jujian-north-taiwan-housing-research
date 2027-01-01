@@ -125,6 +125,10 @@ test("SSR HTML exposes iOS and Android PWA metadata and registers the service wo
   );
   assert.match(queryLightOverride.headers.get("set-cookie") ?? "", /jujian_icon=light/);
   assert.match(await queryLightOverride.text(), /<link[^>]+rel="apple-touch-icon"[^>]+href="\/hg-apple-touch-icon\.png"/);
+
+  // 2027-01-01: 居鑑 SSR HTML 含 3400+ 案資料，Worker 端絕不可用 response.text() 緩衝改寫（會觸發 Cloudflare Error 1102）
+  const workerIconSrc = (await read("worker/icon-theme.ts")).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+  assert.doesNotMatch(workerIconSrc, /\.text\s*\(/, "worker/icon-theme.ts 不可緩衝 SSR HTML，須由 RootLayout 串流輸出");
 });
 
 test("browser tab favicons are transparent RGBA (no white box in dark mode) while home-screen icons stay opaque", async () => {

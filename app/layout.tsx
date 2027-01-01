@@ -1,7 +1,9 @@
 import type { Viewport } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
 import { pwaRegisterScript } from "./pwa";
 import { themeScript } from "./theme";
+import { resolveIconThemeFromHeaders, TOUCH_ICON_DARK, TOUCH_ICON_LIGHT } from "../worker/icon-theme";
 
 // vinext 0.0.50 尚未輸出 viewportFit 欄位，將 viewport-fit=cover 併入 width 確保 SSR 僅輸出一份合法 viewport 標籤
 export const viewport: Viewport = {
@@ -9,11 +11,14 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const iconTheme = resolveIconThemeFromHeaders(await headers());
+  const touchIcon = iconTheme === "dark" ? TOUCH_ICON_DARK : TOUCH_ICON_LIGHT;
+
   return (
     <html lang="zh-Hant-TW" suppressHydrationWarning>
       <head>
@@ -24,7 +29,7 @@ export default function RootLayout({
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="icon" href="/hg-icon-96.png" type="image/png" sizes="96x96" media="(prefers-color-scheme: light)" />
         <link rel="icon" href="/hg-icon-dark-96.png" type="image/png" sizes="96x96" media="(prefers-color-scheme: dark)" />
-        <link rel="apple-touch-icon" href="/hg-apple-touch-icon.png" />
+        <link rel="apple-touch-icon" href={touchIcon} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: pwaRegisterScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
