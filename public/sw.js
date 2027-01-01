@@ -1,10 +1,11 @@
 /* 居鑑 PWA Service Worker：保留最新線上資料，同時加速重複開啟與提供離線提示。 */
-const CACHE_NAME = "jujian-pwa-v3";
+const CACHE_NAME = "jujian-pwa-v4";
 const PRECACHE_URLS = [
   "/manifest.webmanifest",
   "/hg-icon-192.png",
   "/hg-icon-512.png",
   "/hg-apple-touch-icon.png",
+  "/hg-apple-touch-icon-dark.png",
 ];
 
 const OFFLINE_HTML = `<!doctype html>
