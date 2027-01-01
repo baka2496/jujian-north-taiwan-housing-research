@@ -3,6 +3,8 @@
 export type RentRange = [low: number, high: number];
 export type OpeningRoom = {
   name: string; units: number | null; area: RentRange; minPeople: number;
+  /** 這個房型不收一般家庭時，寫只收誰；一般家庭可以申請就是 null。short 放清單，detail 放細節 */
+  onlyFor?: { short: string; detail: string } | null;
   /** level1 要有低收入戶或中低收入戶證明；其他是一般家庭，數字越大收入越高。中央社宅分 3 級，新北市自己的社宅分 4 階 */
   rent: { level4?: RentRange; level3: RentRange; level2: RentRange; level1: RentRange };
 };
