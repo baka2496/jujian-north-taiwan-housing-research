@@ -150,6 +150,59 @@ test("the theme follows the device until the visitor picks one", () => {
   assert.equal(page.root.dataset.theme, "light");
 });
 
+test("iPhone Safari auto-syncs the dark home-screen icon once without typing, while desktop and installed PWA never reload", () => {
+  function runWithEnv({ ua, standalone = false, systemDark = true, serverHref = "/hg-apple-touch-icon.png", blockCookie = false, synced = null }) {
+    let reloads = 0;
+    let cookie = "";
+    const session = new Map(synced ? [["jujian-icon-sync", synced]] : []);
+    const root = { dataset: {} };
+    const bar = { content: "" };
+    const link = {
+      href: serverHref,
+      getAttribute(name) { return name === "href" ? this.href : null; },
+      setAttribute(name, value) { if (name === "href") this.href = value; },
+    };
+    const doc = {
+      documentElement: root,
+      querySelector: (selector) => (selector.includes("apple-touch-icon") ? link : bar),
+      get cookie() { return cookie; },
+      set cookie(value) { if (!blockCookie) cookie = value; },
+    };
+    const system = { matches: systemDark, addEventListener: () => {} };
+    vm.runInNewContext(themeScript, {
+      document: doc,
+      navigator: { userAgent: ua, platform: "iPhone", maxTouchPoints: 5, standalone },
+      location: { search: "", protocol: "https:", reload: () => { reloads += 1; } },
+      sessionStorage: { getItem: (k) => session.get(k) ?? null, setItem: (k, v) => session.set(k, v) },
+      localStorage: { getItem: () => null },
+      matchMedia: (q) => (q.includes("standalone") ? { matches: standalone } : system),
+      addEventListener: () => {},
+      URLSearchParams,
+    });
+    return { reloads, cookie, link, root };
+  }
+
+  const safari = runWithEnv({ ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) Safari/604.1" });
+  assert.equal(safari.reloads, 1);
+  assert.match(safari.cookie, /jujian_icon=dark/);
+
+  // 已經同步過一次就不再重整（防無窮重載）
+  const alreadySynced = runWithEnv({ ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) Safari/604.1", synced: "dark" });
+  assert.equal(alreadySynced.reloads, 0);
+
+  // Cookie 被封鎖時不重整
+  const noCookie = runWithEnv({ ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) Safari/604.1", blockCookie: true });
+  assert.equal(noCookie.reloads, 0);
+
+  // 已裝到主畫面的全螢幕 PWA 不重整
+  const installed = runWithEnv({ ua: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X)", standalone: true });
+  assert.equal(installed.reloads, 0);
+
+  // 電腦瀏覽器不重整
+  const desktop = runWithEnv({ ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0" });
+  assert.equal(desktop.reloads, 0);
+});
+
 test("the page decides its theme before anything is drawn and offers a labelled switch", async () => {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `dark-${process.pid}`);

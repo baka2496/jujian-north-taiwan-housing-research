@@ -93,7 +93,38 @@ test("SSR HTML exposes iOS and Android PWA metadata and registers the service wo
   // 2027-01-01: 不能在 prefers-color-scheme: dark 後面多放無 media 的 icon 標籤，否則 Chrome 會覆蓋成舊圖示或淺色圖示
   const iconTags = html.match(/<link[^>]+rel="icon"[^>]*>/g) ?? [];
   assert.equal(iconTags.length, 2, "rel=icon 只保留 light 與 dark 兩份 media 標籤，避免互相覆蓋");
+  assert.ok(html.indexOf('rel="apple-touch-icon"') < html.indexOf("jujian-theme"), "apple-touch-icon 必須在 themeScript 之前，iPhone Safari 才能自動比對深淺圖示");
   assert.match(html, /navigator\.serviceWorker\.register\("\/sw\.js"/);
+
+  // 2027-01-01: 使用者可在不打字的情況下依網站深淺模式（cookie）或 ?icon= 自選 iPhone 主畫面淺底／深底圖示
+  const cookieDark = await worker.fetch(
+    new Request("http://localhost/", { headers: { accept: "text/html", cookie: "jujian_icon=dark" } }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
+  );
+  assert.equal(cookieDark.status, 200);
+  assert.match(cookieDark.headers.get("vary") ?? "", /cookie/i);
+  assert.equal(cookieDark.headers.get("cache-control"), "private, no-cache");
+  assert.match(await cookieDark.text(), /<link[^>]+rel="apple-touch-icon"[^>]+href="\/hg-apple-touch-icon-dark\.png"/);
+
+  const queryDark = await worker.fetch(
+    new Request("https://jujian-north-taiwan.baka9881.workers.dev/?icon=dark", { headers: { accept: "text/html" } }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
+  );
+  assert.match(queryDark.headers.get("set-cookie") ?? "", /jujian_icon=dark/);
+  assert.match(queryDark.headers.get("set-cookie") ?? "", /Secure/);
+  assert.match(await queryDark.text(), /<link[^>]+rel="apple-touch-icon"[^>]+href="\/hg-apple-touch-icon-dark\.png"/);
+
+  const queryLightOverride = await worker.fetch(
+    new Request("https://jujian-north-taiwan.baka9881.workers.dev/?icon=light", {
+      headers: { accept: "text/html", cookie: "jujian_icon=dark" },
+    }),
+    { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
+    { waitUntil() {}, passThroughOnException() {} },
+  );
+  assert.match(queryLightOverride.headers.get("set-cookie") ?? "", /jujian_icon=light/);
+  assert.match(await queryLightOverride.text(), /<link[^>]+rel="apple-touch-icon"[^>]+href="\/hg-apple-touch-icon\.png"/);
 });
 
 test("browser tab favicons are transparent RGBA (no white box in dark mode) while home-screen icons stay opaque", async () => {
@@ -107,6 +138,11 @@ test("browser tab favicons are transparent RGBA (no white box in dark mode) whil
     assert.equal(px.a, 255, `${home} 主畫面圖示必須為不透明`);
     assert.ok(Math.min(px.r, px.g, px.b) > 230, `${home} 應為淺奶油底色`);
   }
+  const darkBytes = await readBytes("dist/client/hg-apple-touch-icon-dark.png");
+  assert.deepEqual(readPngDimensions(darkBytes), { width: 180, height: 180 });
+  const darkPx = readPngFirstPixel(darkBytes);
+  assert.equal(darkPx.a, 255, "hg-apple-touch-icon-dark.png 必須為不透明");
+  assert.ok(Math.max(darkPx.r, darkPx.g, darkPx.b) < 30, "hg-apple-touch-icon-dark.png 應為深霧黑底色");
 });
 
 test("standalone PWA mode reserves safe-area insets for iPhone status bar and home indicator", async () => {

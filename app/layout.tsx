@@ -21,12 +21,12 @@ export default function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="居鑑" />
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <script dangerouslySetInnerHTML={{ __html: pwaRegisterScript }} />
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="icon" href="/hg-icon-96.png" type="image/png" sizes="96x96" media="(prefers-color-scheme: light)" />
         <link rel="icon" href="/hg-icon-dark-96.png" type="image/png" sizes="96x96" media="(prefers-color-scheme: dark)" />
         <link rel="apple-touch-icon" href="/hg-apple-touch-icon.png" />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: pwaRegisterScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://tile.openstreetmap.org" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
