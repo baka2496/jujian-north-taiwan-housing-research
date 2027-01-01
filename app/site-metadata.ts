@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 
-export const SITE_TITLE = '居鑑｜看屋前，先看懂取捨';
+export const SITE_TITLE = '居鑑';
 
 /** 分享到 LINE、Facebook 等處看到的標題、說明與圖片。 */
 export async function shareMetadata(title: string, description: string, shareDescription = description): Promise<Metadata> {

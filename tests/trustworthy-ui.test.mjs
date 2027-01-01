@@ -103,7 +103,7 @@ test("a shared project link names the project, and unknown ids fall back safely"
     assert.ok(html.includes(`href="/${icon}"`), icon);
     assert.ok((await readFile(new URL(`../dist/client/${icon}`, import.meta.url))).length > 500, icon);
   }
-  for (const bad of ["?project=does-not-exist", "?project=constructor", "?project=%3Cscript%3E"]) assert.match(await open(bad), /<title>居鑑｜看屋前，先看懂取捨<\/title>/);
+  for (const bad of ["?project=does-not-exist", "?project=constructor", "?project=%3Cscript%3E"]) assert.match(await open(bad), /<title>居鑑<\/title>/);
 });
 
 test("opening a project has its own address, the back button closes it, and it is the one clicked", async () => {
