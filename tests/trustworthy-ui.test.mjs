@@ -99,7 +99,7 @@ test("a shared project link names the project, and unknown ids fall back safely"
   assert.ok(html.includes(`<title>${sample.name}｜${sample.city}${sample.district}｜居鑑</title>`));
   assert.match(html, /property="og:title" content="[^"]+｜居鑑"/);
   // 分頁圖示要連到真的存在的檔案
-  for (const icon of ["icon.png", "apple-touch-icon.png"]) {
+  for (const icon of ["hg-icon-96.png", "hg-icon-dark-96.png", "hg-apple-touch-icon.png"]) {
     assert.ok(html.includes(`href="/${icon}"`), icon);
     assert.ok((await readFile(new URL(`../dist/client/${icon}`, import.meta.url))).length > 500, icon);
   }

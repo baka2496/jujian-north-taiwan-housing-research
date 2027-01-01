@@ -86,18 +86,22 @@ test("SSR HTML exposes iOS and Android PWA metadata and registers the service wo
   assert.equal((html.match(/<meta[^>]+name="theme-color"[^>]*>/g) ?? []).length, 0, "theme-color 由 themeScript 單一管理，不在 SSR 重複輸出");
   assert.match(html, /<meta[^>]+name="apple-mobile-web-app-capable"[^>]+content="yes"/);
   assert.match(html, /<meta[^>]+name="apple-mobile-web-app-title"[^>]+content="居鑑"/);
-  assert.match(html, /<link[^>]+rel="apple-touch-icon"[^>]+href="\/apple-touch-icon\.png"/);
-  assert.match(html, /<link[^>]+rel="icon"[^>]+href="\/icon-dark\.png"/);
+  assert.match(html, /<link[^>]+rel="apple-touch-icon"[^>]+href="\/hg-apple-touch-icon\.png"/);
+  assert.match(html, /<link[^>]+rel="icon"[^>]+href="\/hg-icon-96\.png"[^>]+media="\(prefers-color-scheme: light\)"/);
+  assert.match(html, /<link[^>]+rel="icon"[^>]+href="\/hg-icon-dark-96\.png"[^>]+media="\(prefers-color-scheme: dark\)"/);
+  // 2027-01-01: 不能在 prefers-color-scheme: dark 後面多放無 media 的 icon 標籤，否則 Chrome 會覆蓋成舊圖示或淺色圖示
+  const iconTags = html.match(/<link[^>]+rel="icon"[^>]*>/g) ?? [];
+  assert.equal(iconTags.length, 2, "rel=icon 只保留 light 與 dark 兩份 media 標籤，避免互相覆蓋");
   assert.match(html, /navigator\.serviceWorker\.register\("\/sw\.js"/);
 });
 
 test("browser tab favicons are transparent RGBA (no white box in dark mode) while home-screen icons stay opaque", async () => {
-  for (const fav of ["icon.png", "icon-dark.png"]) {
+  for (const fav of ["hg-icon-96.png", "hg-icon-dark-96.png"]) {
     const px = readPngFirstPixel(await readBytes(`dist/client/${fav}`));
     assert.equal(px.colourType, 6, `${fav} 必須含透明通道`);
     assert.equal(px.a, 0, `${fav} 角落必須為透明，避免深色分頁出現白框`);
   }
-  for (const home of ["apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"]) {
+  for (const home of ["hg-apple-touch-icon.png", "hg-icon-192.png", "hg-icon-512.png", "hg-icon-maskable-512.png"]) {
     const px = readPngFirstPixel(await readBytes(`dist/client/${home}`));
     assert.equal(px.a, 255, `${home} 主畫面圖示必須為不透明`);
     assert.ok(Math.min(px.r, px.g, px.b) > 230, `${home} 應為淺奶油底色`);
