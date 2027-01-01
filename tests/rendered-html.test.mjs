@@ -24,11 +24,12 @@ test("opens with buyer requirements, evidence gaps, and historical research", as
 
   const html = await response.text();
   assert.match(html, /<title>居鑑｜看屋前，先看懂取捨<\/title>/);
-  // 2027-01 使用者：「像在套模板」「極簡的那種最好」。首頁只有一句話、一把尺、一個大數字；上方只剩一個「地圖」
+  // 2027-01 使用者：「像在套模板」「極簡的那種最好」。首頁只有一句話、一把尺、一個大數字；上方只有社會住宅、包租代管、地圖
   assert.match(html, /我想在/);
   assert.match(html, /role="slider"[^>]*aria-label="總預算/);
-  assert.equal(html.match(/<header class="site-header"[\s\S]*?<\/header>/)[0].match(/<button/g).length, 2);
-  assert.match(html, />地圖<\/button>/);
+  assert.equal(html.match(/<header class="site-header"[\s\S]*?<\/header>/)[0].match(/<button/g).length, 4);
+  // 2027-01-01 使用者：「為甚麼社宅和包租代管不見了」——改版時入口藏在「租」裡面
+  for (const name of ["社會住宅", "包租代管", "地圖"]) assert.ok(html.includes(`>${name}</button>`), name);
   assert.doesNotMatch(html, /外部房源|查建案履歷|選屋工作台/);
   assert.match(html, /還不是在售房源/);
   // 預設底線（2,000 萬、室內 20 坪、5 年內、含車位）要真的影響首屏的數量：和用同一套計算自己數一次的結果相同
@@ -396,8 +397,8 @@ test("map zoom keeps old tiles on screen instead of flashing blank", async () =>
 test("each screen keeps to few buttons, and the words that prevent misreading stay", async () => {
   const html = await (await render()).text();
   const [home, workspace] = await Promise.all(["Home.tsx", "DecisionWorkspace.tsx"].map((name) => readFile(new URL(`../app/${name}`, import.meta.url), "utf8")));
-  // 第一個畫面只有五個看得見的按鈕字：地圖、深色模式、更多條件、N 個建案買得起、資料說明
-  assert.equal(html.match(/<button/g).length, 5);
+  // 第一個畫面只有七個按鈕：社會住宅、包租代管、地圖、深色模式、更多條件、N 個建案買得起、資料說明
+  assert.equal(html.match(/<button/g).length, 7);
   // 清單一列就是一個按鈕
   const row = workspace.slice(workspace.indexOf('<ol className="decision-list">'), workspace.indexOf("</ol>"));
   assert.equal(row.match(/<button/g).length, 1);

@@ -49,7 +49,7 @@ const priorityAmenityCategories: AmenityCategory[] = ["convenience", "pxmart", "
 const amenityProfileEntries = Object.entries(amenityData.methodology.profiles) as Array<[Exclude<AmenityProfileKey, "custom">, { label: string; description: string; weights: AmenityWeights }]>;
 function modeFromHash(): HomeMode {
   const { hash } = window.location;
-  return hash === "#history" ? "history" : hash === "#rent" ? "rent" : "decision";
+  return hash === "#history" ? "history" : ["#rent", "#social", "#managed"].includes(hash) ? "rent" : "decision";
 }
 const defaultAmenityWeights = { ...amenityData.methodology.profiles.balanced.weights };
 
@@ -326,7 +326,7 @@ export default function Home() {
   const [amenityLayers, setAmenityLayers] = useState<AmenityCategory[]>([]);
   const [amenityPois, setAmenityPois] = useState<AmenityPoi[]>([]);
   const [buyer, setBuyer] = useState<Buyer | null>(null);
-  const [rentCity, setRentCity] = useState("新北市");
+  const [rentPage, setRentPage] = useState(0);
   const [urlReady, setUrlReady] = useState(false);
   const [shared, setShared] = useState(false);
   const [notice, setNotice] = useState("");
@@ -627,6 +627,13 @@ export default function Home() {
     requestAnimationFrame(() => document.querySelector(".list-workspace")?.scrollIntoView({ block: "start", behavior: "instant" }));
   }
 
+  /** 租金尺、社會住宅、包租代管是三個網址；按上方的字一定回到那一頁的開頭 */
+  function openRent(hash: "#rent" | "#social" | "#managed") {
+    if (window.location.hash !== hash || window.history.state?.rent) window.history.pushState(null, "", window.location.pathname + hash);
+    setRentPage((count) => count + 1);
+    changeHomeMode("rent");
+  }
+
   function changeHomeMode(mode: HomeMode) {
     if (mode !== modeFromHash()) window.history.pushState(null, "", `${window.location.pathname}#${mode}`);
     if (detailOpen || compareOpen || methodOpen || advancedFiltersOpen) suppressModalScrollRestore.current = true;
@@ -684,14 +691,16 @@ export default function Home() {
       <header className="site-header">
         <a className="site-brand" href="#top" aria-label="居鑑首頁" onClick={(event) => { event.preventDefault(); event.currentTarget.blur(); changeHomeMode("decision"); }}><strong>居鑑</strong></a>
         <div className="header-tools">
+          <button type="button" className="ruler-link" onClick={() => openRent("#social")}>社會住宅</button>
+          <button type="button" className="ruler-link" onClick={() => openRent("#managed")}>包租代管</button>
           <button type="button" className="ruler-link" onClick={() => { changeHomeMode(homeMode === "history" ? "decision" : "history"); setViewMode("map"); }}>{homeMode === "history" ? "回到尺" : "地圖"}</button>
           <ThemeToggle />
         </div>
       </header>
 
-      <DecisionWorkspace hidden={homeMode !== "decision"} onNeeds={setBuyer} onMethod={() => setMethodOpen(true)} onRent={(from) => { setRentCity(from); changeHomeMode("rent"); }} onOpen={(id) => { setSelectedId(id); setDetailTab("summary"); setDetailOpen(true); }} />
+      <DecisionWorkspace hidden={homeMode !== "decision"} onNeeds={setBuyer} onMethod={() => setMethodOpen(true)} onRent={() => openRent("#rent")} onOpen={(id) => { setSelectedId(id); setDetailTab("summary"); setDetailOpen(true); }} />
 
-      {homeMode === "rent" && <RentWorkspace startCity={rentCity} onBuy={() => changeHomeMode("decision")} />}
+      {homeMode === "rent" && <RentWorkspace key={rentPage} startCity={buyer?.city ?? ""} onBuy={() => changeHomeMode("decision")} />}
 
       {homeMode === "history" && <>
       <section className={`filter-bar ${viewMode === "map" ? "map-toolbar" : ""}`} id="top" aria-label="歷史建案搜尋篩選">

@@ -163,3 +163,15 @@ html,body,.app-shell { background:var(--ruler-paper); color:var(--ruler-ink); }
 .decision-workspace :is(input:not([type=checkbox]),select,textarea) { padding-inline:0!important; border:0; border-bottom:1px solid var(--ruler-ink); background:none; color:var(--ruler-ink); }
 .decision-dialog .quote-result { padding-inline:0; background:none; }
 .app-shell .detail-drawer > header .ruler-link + .ruler-link { margin-left:22px; }
+
+/* 社會住宅、包租代管：一頁看完，不用先選條件 */
+.rent-page { max-width:760px; padding:0 var(--ruler-side) 64px; font-size:16px; }
+.rent-page .ruler-say { padding-inline:0; }
+.rent-workspace .rent-page h2.ruler-say { margin-bottom:8px; }
+.rent-page h3 { margin:28px 0 4px!important; font-size:18px; font-weight:700; }
+.rent-workspace .rent-page > p { margin:8px 0; }
+.rent-page .decision-list { columns:auto; margin:0; }
+.rent-page .decision-row { display:flex; justify-content:space-between; align-items:baseline; gap:16px; width:100%; min-height:48px; padding:10px 0; border:0; background:none; color:inherit; font:inherit; text-align:start; cursor:pointer; }
+.rent-page .rent-details { margin-top:16px; }
+@media(max-width:400px) { .header-tools { gap:22px; } .header-tools .ruler-link { font-size:14px!important; } .site-brand strong { letter-spacing:.04em; } }
+@media(max-width:340px) { .header-tools { gap:18px; } .header-tools .ruler-link { font-size:13px!important; } }
