@@ -17,7 +17,7 @@ export function QuoteReasons({ result }: { result: Extract<QuoteCheck, { status:
     {result.comparables.length > 0 && <details className="quote-sales"><summary>看這 {result.comparables.length} 筆成交</summary>
       <div><table><thead><tr><th>成交日</th><th>樓層</th><th>坪數</th><th>每坪</th></tr></thead>
         <tbody>{[...result.comparables].reverse().map(([date, floor, area, unit], index) => <tr key={index}><td>{date}</td><td>{floor} 樓</td><td>{area === null ? '未確認' : `${area} 坪`}</td><td>{unit.toFixed(1)} 萬</td></tr>)}</tbody></table></div>
-      <p>來源：內政部預售屋實價登錄。坪數與單價都不含車位。</p>
+      <p>來源 內政部預售屋實價登錄 坪數與單價都不含車位</p>
     </details>}
   </>;
 }

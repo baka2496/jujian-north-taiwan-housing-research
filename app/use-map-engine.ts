@@ -69,7 +69,7 @@ export function useMapEngine(containerRef: RefObject<HTMLDivElement | null>, cam
   return { engine: created?.canvasKey === canvasKey ? created.engine : null, failed, canvasKey };
 }
 
-const COVERS = ".map-price-legend, .map-tools-control > summary, .map-zoom-control, .leaflet-control-zoom, .leaflet-control-attribution, .gm-style-cc, .rent-panel, .rent-legend";
+const COVERS = ".map-price-legend, .map-tools-control > summary, .map-zoom-control, .leaflet-control-zoom, .leaflet-control-attribution, .gm-style-cc, .sheet, .map-pill, .rent-legend";
 /** Google 標誌固定在左下角，比標籤晚出現，所以直接留位置，不等它放上去再量 */
 const GOOGLE_LOGO = { width: 84, height: 32 };
 /** 圖例、按鈕、版權文字、Google 標誌和已經放好的標籤佔住的位置；色塊上的文字要避開 */

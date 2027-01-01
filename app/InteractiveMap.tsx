@@ -56,7 +56,7 @@ function projectPoint(project: MapProject, centers: Record<string, number[]>): [
   throw new Error(`缺少 ${districtKey(project)} 的行政區中心`);
 }
 const outlineOf: Partial<Record<MapLevel, AreaLevel>> = { district: "city", block: "district", project: "district" };
-const areaText = (area: MapAreaInfo) => area.median === null ? "沒有成交資料" : `${area.median} 萬／坪・${area.count.toLocaleString("zh-TW")} 案有成交${area.count < MIN_SAMPLE ? "（僅供參考）" : ""}`;
+const areaText = (area: MapAreaInfo) => area.median === null ? "沒有成交資料" : `${area.median} 萬／坪 ${area.count.toLocaleString("zh-TW")} 案有成交${area.count < MIN_SAMPLE ? "（僅供參考）" : ""}`;
 export default function InteractiveMap({
   projects, activeId, onSelect, onClusterSelect, onViewportChange, onUserNavigate, onCitySelect, onDistrictSelect,
   districtCenters = emptyCenters, areas = null, scopeKey = "", initialCamera, focusRequest, resetSequence = 0,
@@ -168,7 +168,7 @@ export default function InteractiveMap({
         if (items.length === 1) {
           const project = items[0];
           const caption = captionOf(project);
-          const label = `查看 ${project.name}，${project.price ? `${caption}／坪` : "成交資料待補"}，${project.amenity?.location.label || "概略參考位置"}`;
+          const label = `查看 ${project.name} ${project.price ? `${caption}／坪` : "成交資料待補"} ${project.amenity?.location.label || "概略參考位置"}`;
           addMarker(projectPoint(project, districtCenters), `<span class="map-pin ${selected ? "is-selected" : ""} ${project.price ? "" : "no-price"}">${escapeHtml(caption)}</span>`, "map-pin-host", pinWidth(group.ids), label, () => callbacksRef.current.onSelect?.(project.id), selected);
         } else {
           // Geographic centroid is stable and independent of screen offsets.
@@ -189,7 +189,7 @@ export default function InteractiveMap({
         const center = worldPixel(camera.center[0], camera.center[1], zoom);
         const origin = { x: center.x - size.width / 2, y: center.y - size.height / 2 };
         const byKey = new Map(areas[shown].map((area) => [area.key, area]));
-        const nameOf = (area: MapAreaInfo) => area.median !== null && area.count < MIN_SAMPLE ? `${area.name}・${area.count} 案` : area.name;
+        const nameOf = (area: MapAreaInfo) => area.median !== null && area.count < MIN_SAMPLE ? `${area.name} ${area.count} 案` : area.name;
         const priceOf = (area: MapAreaInfo) => area.median === null ? "未確認" : `${area.median} 萬`;
         const labels = areas[shown].flatMap((area) => {
           if (!matches.has(area.key) || area.key === openKey) return [];
@@ -202,7 +202,7 @@ export default function InteractiveMap({
           pins.push({
             point: fromWorldPixel(origin.x + x, origin.y + y, zoom), width, height: LABEL_HEIGHT[mode], anchor: "center", className: "map-area-host",
             html: `<span class="map-area-label">${mode === "full" ? `<small>${escapeHtml(nameOf(area))}</small>` : ""}<b>${priceOf(area)}</b></span>`,
-            label: `${area.title}，${areaText(area)}`, onClick: () => select(area), onHover: hover(area),
+            label: `${area.title} ${areaText(area)}`, onClick: () => select(area), onHover: hover(area),
           });
         }
       }
@@ -248,8 +248,8 @@ export default function InteractiveMap({
   return (
     <div className={`interactive-map ${compact ? "compact" : ""}`} data-map-engine={engine?.kind ?? "loading"} lang="zh-Hant-TW">
       {hovered && <p className="map-area-info" aria-hidden="true"><b>{hovered.title}</b>{areaText(hovered)}</p>}
-      <div key={canvasKey} className="interactive-map-canvas" ref={containerRef} role="application" aria-label="建案地圖，可拖曳移動、使用加減按鈕縮放" />
-      {failed && <p className="map-load-message" role="alert">地圖暫時無法載入，仍可從建案清單查看資料。</p>}
+      <div key={canvasKey} className="interactive-map-canvas" ref={containerRef} role="application" aria-label="建案地圖 可拖曳移動 使用加減按鈕縮放" />
+      {failed && <p className="map-load-message" role="alert">地圖暫時無法載入 仍可從建案清單查看資料</p>}
     </div>
   );
 }

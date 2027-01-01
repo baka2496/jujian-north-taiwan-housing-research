@@ -89,14 +89,17 @@ test("the street view cover stays readable before the picture loads, in both the
   assert.match(await read("app/Home.tsx"), /onLoad=\{\(event\) => \{ event\.currentTarget\.dataset\.ready = "true"; \}\}/);
 });
 
-// 尺的樣式不經過自動換算：每個顏色都要自己有深色版，而且兩種都看得清楚
-test("the ruler styles define both themes and stay readable", async () => {
-  const css = await read("app/ruler.css");
-  const theme = (selector) => Object.fromEntries([...css.match(new RegExp(`${selector} \\{([^}]*)\\}`))[1].matchAll(/--ruler-(paper|ink|off|sub|red):(#[0-9a-f]+)/g)].map(([, name, color]) => [name, color]));
+// 地圖風格的樣式不經過自動換算：每個顏色都要自己有深色版，而且兩種都看得清楚
+test("the map styles define both themes and stay readable", async () => {
+  const css = await read("app/map.css");
+  const theme = (selector) => Object.fromEntries([...css.match(new RegExp(`${selector} \\{([^}]*)\\}`))[1].matchAll(/--m-(paper|ink|soft|sub|red|accent|on):(#[0-9a-f]+)/g)].map(([, name, color]) => [name, color]));
   const light = theme(":root"), dark = theme(':root\\[data-theme="dark"\\]');
   assert.deepEqual(Object.keys(light), Object.keys(dark));
-  for (const { paper, ink, sub, red } of [light, dark]) for (const color of [ink, sub, red]) assert.ok(contrast(color, paper) >= 4.5, `${color} 在 ${paper}`);
-  assert.doesNotMatch(css.slice(css.indexOf("html,body")), /#[0-9a-f]{3,8}\b|rgba?\(/, "顏色一律用 --ruler-* 變數");
+  for (const { paper, soft, ink, sub, red, accent, on } of [light, dark]) {
+    for (const color of [ink, sub, red, accent]) for (const back of [paper, soft]) assert.ok(contrast(color, back) >= 4.5, `${color} 在 ${back}`);
+    assert.ok(contrast(on, accent) >= 4.5, "主要按鈕上的字");
+  }
+  assert.doesNotMatch(css.slice(css.indexOf("html,body")), /#[0-9a-f]{3,8}\b|rgba?\(/, "顏色一律用 --m-* 變數");
 });
 
 // 使用者 2026-11：「黑白的看得很不清楚」——深色模式也不准動地圖底圖的顏色
