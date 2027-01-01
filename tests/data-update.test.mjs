@@ -108,3 +108,13 @@ test("the scheduled update runs every check before it touches main", async () =>
   }
   assert.doesNotMatch(workflow, /continue-on-error/);
 });
+
+test("the site is published only from a main that passed its checks", async () => {
+  const [deploy, update] = await Promise.all([read(".github/workflows/deploy.yml"), read(".github/workflows/data-update.yml")]);
+  assert.match(deploy, /workflows: \[CI, 自動更新資料\]/);
+  assert.match(deploy, /workflow_run\.conclusion == 'success' && github\.event\.workflow_run\.event != 'pull_request'/);
+  assert.ok(deploy.indexOf("npm test") > 0 && deploy.indexOf("npm test") < deploy.indexOf("wrangler deploy"));
+  assert.match(deploy, /group: deploy-production\s+cancel-in-progress: false/);
+  // 只有一個地方會發布，資料更新和 PR 合併才不會互相蓋掉
+  assert.doesNotMatch(update, /wrangler deploy/);
+});
