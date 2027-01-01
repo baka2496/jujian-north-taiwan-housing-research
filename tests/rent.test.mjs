@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { centerToShow, containerPoint, revealPoint, viewCamera } from "../app/map-geo.ts";
 import test from "node:test";
-import { checkEligibility, CITY_RULES, incomeBands, LIMITS, LIMITS_SOURCES } from "../app/rent-eligibility.ts";
+import { checkEligibility, CITY_FAMILY, CITY_RULES, familyRules, incomeBands, LIMITS, LIMITS_SOURCES } from "../app/rent-eligibility.ts";
 import { BIG_PICTURE_KB, CITY_COLORS, commonCondition, homePlace, layoutsOf, openingPlace, placePhotos, placesFor, ROOM_CHOICES, roomText, shownRoom, usualRent, withRoomPictures } from "../app/rent-places.ts";
 import { areaKey, BUILDINGS, districtRents, FEW_RENTS, groupKey, LAYOUTS, MIN_RENTS, RENT_COLORS, rentAnswer, rentColor, rentGap, rentSteps, SAME_BUILDING_LIMIT, stepColor, summarizeRents, WHOLE_CITY } from "../app/rent-market.ts";
 import { buildingPage, currentOpenings, deadlineLabel, deadlineText, HOUSING_CENTRE, isStale, LISTING_STALE_DAYS, openingState, overdueRound, photoUrl, spokenPhone, telLink } from "../app/rent-openings.ts";
@@ -504,6 +504,22 @@ test("the income buttons split exactly where the answer changes", () => {
   // 按鈕選的是範圍，不能寫出「你平均每人多少」這種使用者沒填過的數字
   const { reasons } = checkEligibility("新北市", { people: 1, income: 9_999_999, ownsHome: "no", overAssets: "no", certificate: false });
   assert.ok(reasons.length && reasons.every((reason) => !/833,333|999\.9/.test(reason)));
+});
+
+// 2027-01-01：使用者看到「同戶籍的長輩和小孩」後問「阿公阿罵算嗎」
+test("the household question says who counts, including grandparents", async () => {
+  const page = await read("app/RentWorkspace.tsx");
+  assert.match(page, /ask: '家裡有幾個人？', note: '[^']*同一個戶號[^']*祖父母/);
+  assert.match(page, /at === 0 && <FamilyRules city=\{city\}/);
+  for (const city of Object.keys(LIMITS)) {
+    const rule = (who) => familyRules(city).find((row) => row.who.includes(who)).counts;
+    assert.match(rule("祖父母（含外祖父母）"), /同一個戶號才算/);
+    assert.match(rule("配偶"), /戶籍分開也算/);
+    assert.match(rule("兄弟姊妹"), /^不算。例外/);
+  }
+  assert.match(familyRules("新北市").find((row) => row.who === "兄弟姊妹").counts, /新北市自辦社宅沒有這個例外/);
+  assert.match(familyRules("桃園市").find((row) => row.who === "兄弟姊妹").counts, /未確認/);
+  for (const { source } of Object.values(CITY_FAMILY)) assert.match(source.url, /^https:\/\//);
 });
 
 // 2026-12-31：網站只收住都中心的社會住宅，新北市自己的 9 處正在受理，頁面卻沒有列

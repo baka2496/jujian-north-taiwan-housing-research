@@ -12,7 +12,7 @@ import { areaKey, BUILDINGS, districtRents, FEW_RENTS, groupKey, LAYOUTS, MIN_RE
 import { buildingPage, currentOpenings, daysSince, deadlineLabel, deadlineText, highestRent, HOUSING_CENTRE, isStale, openingState, spokenPhone, telLink, type HomeDetail, type OpenBuilding, type Opening, type RentRange } from './rent-openings';
 import { MANAGED_FORM, type ManagedCity } from './rent-managed';
 import { commonCondition, districtRanking, homePlace, openingPlace, placePhotos, placesFor, roomName, roomText, shownRoom, usualRent, withRoomPictures, type Place } from './rent-places';
-import { checkEligibility, CITY_RULES, incomeBands, LIMITS, LIMITS_SOURCES, LIMITS_YEAR, type Answers, type Verdict, type YesNo } from './rent-eligibility';
+import { checkEligibility, CITY_FAMILY, CITY_RULES, familyRules, incomeBands, LIMITS, LIMITS_SOURCES, LIMITS_YEAR, type Answers, type Verdict, type YesNo } from './rent-eligibility';
 import './rent.css';
 
 const cities = ['臺北市', '新北市', '桃園市', '新竹市', '新竹縣'];
@@ -475,6 +475,17 @@ const emptyAnswers: Answers = { people: 0, income: null, ownsHome: '', overAsset
 type Choice = { text: string; picture: ReactNode; answer: Partial<Answers> };
 type Question = { ask: string; note: string; choices: Choice[] };
 
+function FamilyRules({ city }: { city: string }) {
+  const sources = [LIMITS_SOURCES.law, LIMITS_SOURCES.managed, ...(CITY_FAMILY[city] ? [CITY_FAMILY[city].source] : [])];
+  return (
+    <details className="rent-details"><summary>誰算、誰不算？</summary>
+      <table className="rent-table"><thead><tr><th scope="col">對象</th><th scope="col">算不算</th></tr></thead>
+        <tbody>{familyRules(city).map(({ who, counts }) => <tr key={who}><th scope="row">{who}</th><td>{counts}</td></tr>)}</tbody></table>
+      <p className="rent-source">戶號印在戶口名簿上。依據：{sources.map((source, index) => <span key={source.url}>{index > 0 && '、'}<Out href={source.url}>{source.name}</Out></span>)}</p>
+    </details>
+  );
+}
+
 /** 一次問一題，用按的；一答就知道不行的，直接給結果，不用全部答完 */
 function Eligibility({ city, level2Below, thisYear, onHomes }: { city: string; level2Below: number | null; thisYear: number; onHomes: () => void }) {
   const [answers, setAnswers] = useState(emptyAnswers);
@@ -486,7 +497,7 @@ function Eligibility({ city, level2Below, thisYear, onHomes }: { city: string; l
     ...(unsure ? [{ text: '不確定', picture: <UnsurePicture />, answer: answer('') }] : []),
   ];
   const questions: Question[] = [
-    { ask: '家裡有幾個人？', note: '你、先生或太太、同戶籍的長輩和小孩', choices: Array.from({ length: 8 }, (_, index) => ({ text: index === 7 ? '8 人以上' : `${index + 1} 人`, picture: <PeoplePicture count={index + 1} />, answer: { people: index + 1, income: null } })) },
+    { ask: '家裡有幾個人？', note: '你、配偶，加上同一個戶號的父母、祖父母和小孩', choices: Array.from({ length: 8 }, (_, index) => ({ text: index === 7 ? '8 人以上' : `${index + 1} 人`, picture: <PeoplePicture count={index + 1} />, answer: { people: index + 1, income: null } })) },
     { ask: '家人有自己的房子嗎？', note: `只看${limit.homes}的房子`, choices: yesNo(<HousePicture none />, <HousePicture />, (ownsHome) => ({ ownsHome })) },
     { ask: '全家一年賺多少錢？', note: '全部的人加起來，看最近一年的報稅所得', choices: [...incomeBands(city, Math.max(1, answers.people), level2Below).map(({ text, income }, index) => ({ text, picture: <CoinsPicture count={index + 1} />, answer: { income } })), { text: '不確定', picture: <UnsurePicture />, answer: { income: null } }] },
     { ask: '有很多存款或土地嗎？', note: `「很多」是存款和投資有 ${wan(limit.movable)}以上，或房屋土地有 ${wan(limit.property)}以上`, choices: yesNo(<CoinsPicture count={3} none />, <CoinsPicture count={3} />, (overAssets) => ({ overAssets })) },
@@ -504,6 +515,7 @@ function Eligibility({ city, level2Below, thisYear, onHomes }: { city: string; l
       <h3 aria-live="polite">{question.ask}</h3><p className="rent-note">{question.note}</p>
       <div className={`rent-picks ${question.choices.length > 6 ? 'rent-picks-many' : question.choices.length === 4 || question.choices.length === 2 ? 'rent-picks-two' : ''}`}>{question.choices.map((choice) => <button type="button" className="rent-pick" key={choice.text} onClick={() => choose(choice.answer)}>{choice.picture}<b>{choice.text}</b></button>)}</div>
       {at > 0 && <button type="button" className="rent-more" onClick={() => setAt(at - 1)}>上一題</button>}
+      {at === 0 && <FamilyRules city={city} />}
       <p className="rent-source">只在這台裝置上計算，不會傳出去或存起來。</p>
     </section>
   );
