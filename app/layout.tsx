@@ -1,5 +1,13 @@
+import type { Viewport } from "next";
 import "./globals.css";
+import { pwaRegisterScript } from "./pwa";
 import { themeScript } from "./theme";
+
+// vinext 0.0.50 尚未輸出 viewportFit 欄位，將 viewport-fit=cover 併入 width 確保 SSR 僅輸出一份合法 viewport 標籤
+export const viewport: Viewport = {
+  width: "device-width, viewport-fit=cover",
+  initialScale: 1,
+};
 
 export default function RootLayout({
   children,
@@ -9,7 +17,13 @@ export default function RootLayout({
   return (
     <html lang="zh-Hant-TW" suppressHydrationWarning>
       <head>
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="居鑑" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: pwaRegisterScript }} />
+        <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="icon" href="/icon.png" type="image/png" sizes="96x96" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
