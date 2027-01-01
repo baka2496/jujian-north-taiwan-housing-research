@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
+import { inflateSync } from "node:zlib";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const readBytes = (path) => readFile(new URL(`../${path}`, import.meta.url));
@@ -13,6 +14,20 @@ function readPngDimensions(buffer) {
     width: buffer.readUInt32BE(16),
     height: buffer.readUInt32BE(20),
   };
+}
+
+function readPngFirstPixel(buffer) {
+  const chunks = [];
+  let colourType = 0;
+  for (let at = 8; at < buffer.length; ) {
+    const length = buffer.readUInt32BE(at);
+    const type = buffer.toString("ascii", at + 4, at + 8);
+    if (type === "IHDR") colourType = buffer[at + 8 + 9];
+    if (type === "IDAT") chunks.push(buffer.subarray(at + 8, at + 8 + length));
+    at += 12 + length;
+  }
+  const raw = inflateSync(Buffer.concat(chunks));
+  return { colourType, r: raw[1], g: raw[2], b: raw[3], a: colourType === 6 ? raw[4] : 255 };
 }
 
 test("PWA manifest is valid and all declared icons exist in build output with matching PNG dimensions", async () => {
@@ -72,7 +87,21 @@ test("SSR HTML exposes iOS and Android PWA metadata and registers the service wo
   assert.match(html, /<meta[^>]+name="apple-mobile-web-app-capable"[^>]+content="yes"/);
   assert.match(html, /<meta[^>]+name="apple-mobile-web-app-title"[^>]+content="居鑑"/);
   assert.match(html, /<link[^>]+rel="apple-touch-icon"[^>]+href="\/apple-touch-icon\.png"/);
+  assert.match(html, /<link[^>]+rel="icon"[^>]+href="\/icon-dark\.png"/);
   assert.match(html, /navigator\.serviceWorker\.register\("\/sw\.js"/);
+});
+
+test("browser tab favicons are transparent RGBA (no white box in dark mode) while home-screen icons stay opaque", async () => {
+  for (const fav of ["icon.png", "icon-dark.png"]) {
+    const px = readPngFirstPixel(await readBytes(`dist/client/${fav}`));
+    assert.equal(px.colourType, 6, `${fav} 必須含透明通道`);
+    assert.equal(px.a, 0, `${fav} 角落必須為透明，避免深色分頁出現白框`);
+  }
+  for (const home of ["apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png"]) {
+    const px = readPngFirstPixel(await readBytes(`dist/client/${home}`));
+    assert.equal(px.a, 255, `${home} 主畫面圖示必須為不透明`);
+    assert.ok(Math.min(px.r, px.g, px.b) > 230, `${home} 應為淺奶油底色`);
+  }
 });
 
 test("standalone PWA mode reserves safe-area insets for iPhone status bar and home indicator", async () => {
