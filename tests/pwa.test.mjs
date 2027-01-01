@@ -16,6 +16,61 @@ function readPngDimensions(buffer) {
   };
 }
 
+function paeth(a, b, c) {
+  const p = a + b - c;
+  const pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+  return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+}
+
+function readPngOpticalMetrics(buffer) {
+  const chunks = [];
+  let colourType = 0, width = 0, height = 0;
+  for (let at = 8; at < buffer.length; ) {
+    const length = buffer.readUInt32BE(at);
+    const type = buffer.toString("ascii", at + 4, at + 8);
+    if (type === "IHDR") {
+      width = buffer.readUInt32BE(at + 8);
+      height = buffer.readUInt32BE(at + 12);
+      colourType = buffer[at + 8 + 9];
+    }
+    if (type === "IDAT") chunks.push(buffer.subarray(at + 8, at + 8 + length));
+    at += 12 + length;
+  }
+  const bpp = colourType === 6 ? 4 : 3;
+  const raw = inflateSync(Buffer.concat(chunks));
+  const stride = width * bpp;
+  const pixels = new Uint8Array(height * stride);
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)];
+    const srcOff = y * (stride + 1) + 1;
+    const dstOff = y * stride;
+    for (let i = 0; i < stride; i++) {
+      const x = raw[srcOff + i];
+      const a = i >= bpp ? pixels[dstOff + i - bpp] : 0;
+      const b = y > 0 ? pixels[dstOff - stride + i] : 0;
+      const c = y > 0 && i >= bpp ? pixels[dstOff - stride + i - bpp] : 0;
+      pixels[dstOff + i] =
+        (filter === 0 ? x : filter === 1 ? x + a : filter === 2 ? x + b : filter === 3 ? x + ((a + b) >> 1) : x + paeth(a, b, c)) & 0xff;
+    }
+  }
+  const bgR = pixels[0], bgG = pixels[1], bgB = pixels[2];
+  let wSum = 0, xSum = 0, ySum = 0;
+  let minY = height, maxY = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const o = (y * width + x) * bpp;
+      const dist = Math.hypot(pixels[o] - bgR, pixels[o + 1] - bgG, pixels[o + 2] - bgB);
+      if (dist > 18) {
+        const w = dist - 18;
+        wSum += w; xSum += x * w; ySum += y * w;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  return { optX: (xSum / wSum / width) * 100, optY: (ySum / wSum / height) * 100, fillH: ((maxY - minY) / height) * 100 };
+}
+
 function readPngFirstPixel(buffer) {
   const chunks = [];
   let colourType = 0;
@@ -147,6 +202,12 @@ test("browser tab favicons are transparent RGBA (no white box in dark mode) whil
   const darkPx = readPngFirstPixel(darkBytes);
   assert.equal(darkPx.a, 255, "hg-apple-touch-icon-dark.png 必須為不透明");
   assert.ok(Math.max(darkPx.r, darkPx.g, darkPx.b) < 30, "hg-apple-touch-icon-dark.png 應為深霧黑底色");
+
+  // 2027-01-02: 主畫面圖示須依視覺重心置中且維持統一留白，不可因細長尾筆把重心擠偏左
+  const opt = readPngOpticalMetrics(await readBytes("dist/client/hg-apple-touch-icon.png"));
+  assert.ok(opt.optX >= 48 && opt.optX <= 52, `hg-apple-touch-icon 水平視覺重心應在 48..52%，實際 ${opt.optX.toFixed(1)}%`);
+  assert.ok(opt.optY >= 48 && opt.optY <= 52, `hg-apple-touch-icon 垂直視覺重心應在 48..52%，實際 ${opt.optY.toFixed(1)}%`);
+  assert.ok(opt.fillH >= 66 && opt.fillH <= 78, `hg-apple-touch-icon 高度占比應在 66..78%，實際 ${opt.fillH.toFixed(1)}%`);
 });
 
 test("standalone PWA mode reserves safe-area insets for iPhone status bar and home indicator", async () => {
