@@ -10,6 +10,7 @@ import ProjectMiniMap from "./ProjectMiniMap";
 import PriceChangePanel from "./PriceChange";
 import { noChangeReason, priceChangeRank, priceChangeText } from "./price-change";
 import DecisionWorkspace, { type Buyer } from "./DecisionWorkspace";
+import { useBack } from "./use-back";
 import RentWorkspace from "./RentWorkspace";
 import ThemeToggle from "./ThemeToggle";
 import { commuteHubs, loadAmenityPois, projectById, projects, site, type AmenityCategory, type AmenityPoi, type AmenityProfileKey, type AmenityWeights, type FullQuality, type NearestAmenity, type Project, type ProjectDetail, type SupplyChange } from "./site-data";
@@ -495,6 +496,9 @@ export default function Home() {
     window.addEventListener("popstate", followUrl);
     return () => window.removeEventListener("popstate", followUrl);
   }, []);
+  useBack("compare", compareOpen, () => setCompareOpen(false));
+  useBack("method", methodOpen, () => setMethodOpen(false));
+  useBack("filters", advancedFiltersOpen, () => setAdvancedFiltersOpen(false));
   const openProjectId = detailOpen ? active.id : null;
   const openProjectName = detailOpen ? active.name : null;
   useEffect(() => {
@@ -502,7 +506,7 @@ export default function Home() {
     const current = projectInUrl();
     if (openProjectId === current) return;
     if (openProjectId && current) window.history.replaceState(window.history.state, "", urlForProject(openProjectId));
-    else if (openProjectId) window.history.pushState({ jujianDetail: true }, "", urlForProject(openProjectId));
+    else if (openProjectId) window.history.pushState({ ...window.history.state, jujianDetail: true }, "", urlForProject(openProjectId));
     else if (window.history.state?.jujianDetail) window.history.back();
     else window.history.replaceState(window.history.state, "", urlForProject(null));
   }, [openProjectId, urlReady]);

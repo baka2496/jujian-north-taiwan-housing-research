@@ -104,7 +104,7 @@ function RentPage({ data, startCity, onBuy }: { data: Rentals; startCity: string
     return () => { cancelled = true; };
   }, []);
   useEffect(() => {
-    const follow = () => setView((current) => { const saved = savedView(); return saved.city ? saved : { ...saved, city: current.city, layout: current.layout, rent: current.rent, district: current.district }; });
+    const follow = () => { setOpen(true); setView((current) => { const saved = savedView(); return saved.city ? saved : { ...saved, city: current.city, layout: current.layout, rent: current.rent, district: current.district }; }); };
     window.addEventListener('popstate', follow);
     return () => window.removeEventListener('popstate', follow);
   }, []);
@@ -199,7 +199,7 @@ function RentPage({ data, startCity, onBuy }: { data: Rentals; startCity: string
       {scene.kind === 'areas' && steps.length > 0 && <div className="rent-legend" role="img" aria-label="地圖顏色越深，租金越貴；灰色是資料不足">
         <span>便宜</span>{[0, ...steps].map((from, level) => <i key={from} style={{ background: stepColor(level, steps) }} />)}<span>貴</span>
       </div>}
-      <aside className="rent-panel" data-open={open} data-step={step} aria-label="找租房" ref={panelRef}>
+      <aside className="rent-panel" data-open={open} data-step={step} data-full={step === 'apply' || step === 'check' || step === 'managed'} data-place={Boolean(place)} aria-label="找租房" ref={panelRef}>
         <header className="rent-head">
           <button type="button" className="rent-round" aria-label="回上一步" onClick={() => window.history.back()}><BackArrow /></button>
           <h2 ref={headRef} tabIndex={-1}>{title}</h2>
