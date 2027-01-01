@@ -15,8 +15,6 @@ function apply(){
   var bar=document.querySelector('meta[name="theme-color"]');
   if(!bar){bar=document.createElement("meta");bar.name="theme-color";document.head.appendChild(bar)}
   bar.content=theme==="dark"?"#0b0b0b":"#ffffff";
-  var fav=document.querySelector('link[data-theme-favicon]');
-  if(fav){fav.href=theme==="dark"?"/icon-dark.png":"/icon.png"}
 }
 apply();
 system.addEventListener("change",apply);
