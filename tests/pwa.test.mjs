@@ -65,7 +65,10 @@ test("SSR HTML exposes iOS and Android PWA metadata and registers the service wo
   const html = await response.text();
 
   assert.match(html, /<link[^>]+rel="manifest"[^>]+href="\/manifest\.webmanifest"/);
-  assert.match(html, /<meta[^>]+name="viewport"[^>]+viewport-fit=cover/);
+  const viewportTags = html.match(/<meta[^>]+name="viewport"[^>]*>/g) ?? [];
+  assert.equal(viewportTags.length, 1, "viewport meta 標籤只能有一份，避免覆蓋 viewport-fit=cover");
+  assert.match(viewportTags[0], /viewport-fit=cover/);
+  assert.equal((html.match(/<meta[^>]+name="theme-color"[^>]*>/g) ?? []).length, 0, "theme-color 由 themeScript 單一管理，不在 SSR 重複輸出");
   assert.match(html, /<meta[^>]+name="apple-mobile-web-app-capable"[^>]+content="yes"/);
   assert.match(html, /<meta[^>]+name="apple-mobile-web-app-title"[^>]+content="居鑑"/);
   assert.match(html, /<link[^>]+rel="apple-touch-icon"[^>]+href="\/apple-touch-icon\.png"/);
