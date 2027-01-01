@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// README 裡會隨資料變動的句子。更新資料後自動改寫，測試也用同一份清單檢查，不再有人手漏改。
+// README 和維護手冊裡會隨資料變動的句子。更新資料後自動改寫，測試也用同一份清單檢查，不再有人手漏改。
 const root = new URL("../", import.meta.url);
 const readJson = async (name) => JSON.parse(await readFile(new URL(`data/processed/${name}`, root), "utf8"));
 const format = (value) => value.toLocaleString("en-US");
@@ -15,10 +15,12 @@ export async function readmePhrases() {
   const { summary, pipeline } = report;
   const total = format(projects.length);
   const inRegion = (region) => format(projects.filter((project) => project.region === region).length);
-  return [
-    `北北桃竹_${total.replace(",", "%2C")}_案`,
-    `北北桃竹 ${total} 案跨區比較`,
-    `目前只完成 ${format(quality.summary.reviewedCount)} 案、找到 ${format(quality.summary.contractEventCount)} 筆契約查核`,
+  const readme = [
+    `共收錄 ${total} 個新建案，其中 ${format(priceCoverage.pricedProjects)} 個有成交紀錄`,
+    `建案資料截至 ${generatedAt}`,
+    `房屋品質目前只查核 ${format(quality.summary.reviewedCount)} 案`,
+  ];
+  const maintenance = [
     `The catalogue contains ${total} identifiable`,
     `資料截至 ${generatedAt}`,
     `使用 ${generatedAt} 下載的官方 CSV`,
@@ -35,23 +37,26 @@ export async function readmePhrases() {
     `其餘 ${format(pipeline.districtOnlyLocationProjects)} 案以行政區彙整`,
     `一般租屋 ${format(rents.marketCount)} 筆、社會住宅代管 ${format(rents.socialCount)} 筆（租約資料截至 ${rents.generatedAt}）`,
   ];
+  return { "README.md": readme, "docs/maintenance.md": maintenance };
 }
 
-/** 把句子裡的數字換成萬用比對，用來在 README 找到同一句的舊版本。 */
+/** 把句子裡的數字換成萬用比對，用來在文件找到同一句的舊版本。 */
 export function phrasePattern(phrase) {
-  return new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&").replace(/\d{4}-\d{2}-\d{2}|\d[\d,]*(?:%2C\d{3})?/gu, (token) => /^\d{4}-/u.test(token) ? "\\d{4}-\\d{2}-\\d{2}" : "\\d[\\d,]*(?:%2C\\d{3})?"), "gu");
+  return new RegExp(phrase.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&").replace(/\d{4}-\d{2}-\d{2}|\d[\d,]*/gu, (token) => /^\d{4}-/u.test(token) ? "\\d{4}-\\d{2}-\\d{2}" : "\\d[\\d,]*"), "gu");
 }
 
 export function rewriteReadme(readme, phrases) {
   return phrases.reduce((text, phrase) => {
     const found = text.match(phrasePattern(phrase)) || [];
-    if (!found.length) throw new Error(`README 找不到這句的舊版本：${phrase}`);
+    if (!found.length) throw new Error(`文件找不到這句的舊版本：${phrase}`);
     return text.replace(phrasePattern(phrase), () => phrase);
   }, readme);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const target = new URL("README.md", root);
-  await writeFile(target, rewriteReadme(await readFile(target, "utf8"), await readmePhrases()));
-  console.log("README 的案數與日期已更新");
+  for (const [name, phrases] of Object.entries(await readmePhrases())) {
+    const target = new URL(name, root);
+    await writeFile(target, rewriteReadme(await readFile(target, "utf8"), phrases));
+  }
+  console.log("README 和維護手冊的案數與日期已更新");
 }

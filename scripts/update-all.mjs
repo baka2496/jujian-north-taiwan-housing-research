@@ -91,5 +91,5 @@ if (validation.status !== 0) {
   process.exit(validation.status ?? 1);
 }
 const readme = spawnSync(process.execPath, [path.join(root, "scripts", "readme-facts.mjs")], { cwd: root, stdio: "inherit" });
-if (readme.status !== 0) console.error("README 數字沒有自動更新，請手動核對。");
+if (readme.status !== 0) console.error("README 和維護手冊的數字沒有自動更新，請手動核對。");
 console.log("\n安全更新完成；請查看 data/processed/update-report.json 的變更報告。");
