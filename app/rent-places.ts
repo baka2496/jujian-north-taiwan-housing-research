@@ -26,7 +26,7 @@ export function layoutsOf(name: string): number[] {
 
 /** layouts 由小到大：「三房型以上」是 [3 房, 4 房以上]，比價時用比較小的那一種，才不會說得太便宜 */
 /** rent：一般家庭最低的月租。社會住宅看收入，highest 是一般家庭最高，certificate 是有低收或中低收證明的最低 */
-export type PlaceRoom = { layouts: number[]; rent: number; highest?: number; certificate?: number };
+export type PlaceRoom = { layouts: number[]; rent: number; highest?: number; certificate?: number; onlyFor?: OpeningRoom['onlyFor'] };
 export type Place = {
   id: string; city: string; district: string; title: string; latitude: number | null; longitude: number | null;
   rooms: PlaceRoom[]; building: number;
@@ -40,7 +40,7 @@ export const lowestRent = (room: OpeningRoom) => room.rent.level2[0];
 
 export const openingPlace = (opening: Opening): Place => ({
   id: opening.id, city: opening.city, district: opening.district, title: opening.name, latitude: opening.latitude, longitude: opening.longitude,
-  rooms: opening.rooms.map((room) => ({ layouts: layoutsOf(room.name), rent: lowestRent(room), highest: highestRent(room), certificate: room.rent.level1[0] })), building: 0, opening,
+  rooms: opening.rooms.map((room) => ({ layouts: layoutsOf(room.name), rent: lowestRent(room), highest: highestRent(room), certificate: room.rent.level1[0], onlyFor: room.onlyFor })), building: 0, opening,
 });
 /** 加上官網那一棟的照片 */
 export function withRoomPictures(place: Place, buildings: OpenBuilding[]): Place {

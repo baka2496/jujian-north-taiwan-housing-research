@@ -556,6 +556,22 @@ test("social housing and managed rentals have their own pages that need no condi
   assert.match(page, /<ManagedGuide city=\{city\} layout=\{layout\} managed=\{data\.managed\[city\]\} \/>/);
 });
 
+// 2026-12-31：公告「各身分別分配房型」裡，土城大安、土城永和的三房沒有「一般戶」，第一版只寫「3 人以上才能申請」，會讓人白準備文件
+test("rooms that do not take ordinary households say so everywhere", async () => {
+  const limited = openings.flatMap((opening) => opening.rooms.filter(({ onlyFor }) => onlyFor).map((room) => `${opening.name}${room.name}`));
+  assert.deepEqual(limited, ["土城大安社會住宅三房型", "土城永和社會住宅三房型"]);
+  for (const opening of openings) openingPlace(opening).rooms.forEach((room, index) => assert.equal(room.onlyFor, opening.rooms[index].onlyFor, opening.name));
+  for (const { rooms } of openings.filter(({ office }) => office)) for (const { onlyFor } of rooms) {
+    if (onlyFor === null) continue;
+    for (const word of ["結婚 2 年內", "未滿 18 歲", "懷孕也算", "低收"]) assert.ok(onlyFor.detail.includes(word), word);
+  }
+  const page = await read("app/RentWorkspace.tsx");
+  assert.match(page, /shownRoom\(item, layout\)\.onlyFor!\.short/, "清單");
+  assert.equal(page.match(/<RoomLimits opening=\{opening\} \/>/g).length, 2, "細節和申請頁");
+  assert.match(page, /<span>\{item\.onlyFor\.short\}<\/span>/, "租金表");
+  assert.match(page, /有些房型不是每個家庭都能申請/, "我能申請嗎的結果");
+});
+
 test("every city says who to call for managed rentals, and what to bring", async () => {
   const { cities } = await json("data/manual/managed-agencies.json"), page = await read("app/RentWorkspace.tsx");
   assert.deepEqual(Object.keys(cities).sort(), Object.keys(CITY_COLORS).sort());
