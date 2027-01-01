@@ -983,3 +983,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .drawer-content .holding-cost-total p { color:#dfe7ea; }
 .holding-cost-inputs { margin-top:12px; }
 .amenity-weight-editor > .amenity-profiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+
+/* 2027-01：加入主畫面（PWA standalone）時避開 iPhone 頂部狀態列與底部橫條 */
+@media (display-mode: standalone) {
+  .site-header { height:auto; min-height:calc(58px + env(safe-area-inset-top)); padding-top:env(safe-area-inset-top); }
+  .app-shell { padding-bottom:env(safe-area-inset-bottom); }
+}
