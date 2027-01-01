@@ -184,6 +184,8 @@ for (const opening of openings) {
   fail(insideDistrict(opening.city, opening.district, opening.latitude, opening.longitude), `${opening.name} 的位置不在${opening.district}`);
   fail(Date.parse(opening.opensAt) < Date.parse(opening.closesAt), `${opening.name} 的受理期間無效`);
   fail((opening.office ? /^https:\/\/[\w.]+\.(org\.tw|gov\.tw|org\.taipei|gov\.taipei)\//u : /^https:\/\/www\.socialhousing\.tw\/Portal\/NewsFile\/.+\.pdf$/u).test(opening.source.url) && /^\d{4}-\d{2}-\d{2}$/u.test(opening.checkedAt), `${opening.name} 缺少官方公告或核對日期`);
+  // 新北市 2026 年第 2 次招租，土城大安、土城永和的三房不收一般家庭，第一版漏寫；所以每個房型都要寫明
+  fail(!opening.office || opening.rooms.every(({ onlyFor }) => onlyFor === null || (onlyFor?.short && onlyFor.detail)), `${opening.name} 有房型沒寫明是不是只收特定家庭（onlyFor）`);
   fail(opening.units === null || opening.units === opening.rooms.reduce((total, room) => total + room.units, 0), `${opening.name} 的各房型戶數加起來不等於總戶數`);
   fail(opening.rooms.every(({ rent: { level1, level2, level3, level4 = level3 } }) => [level1, level2, level3, level4].every(([low, high]) => low > 0 && low <= high) && level1[1] < level2[0] && level2[1] <= level3[1] && level2[0] < level3[0] && level3[0] <= level4[0] && level3[1] <= level4[1]), `${opening.name} 的分級租金順序不對`);
 }
