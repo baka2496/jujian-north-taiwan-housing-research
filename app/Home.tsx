@@ -521,9 +521,8 @@ export default function Home() {
   }, [openProjectId, urlReady]);
   useEffect(() => {
     if (!openProjectName) return;
-    const previous = document.title;
     document.title = `${openProjectName}｜居鑑`;
-    return () => { document.title = /^居鑑｜/u.test(previous) ? previous : "居鑑｜看屋前，先看懂取捨"; };
+    return () => { document.title = "居鑑"; };
   }, [openProjectName]);
 
   // The server and first client render both start on the decision view. Apply the

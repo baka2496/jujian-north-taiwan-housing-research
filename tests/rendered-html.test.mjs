@@ -23,7 +23,7 @@ test("opens with buyer requirements, evidence gaps, and historical research", as
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>居鑑｜看屋前，先看懂取捨<\/title>/);
+  assert.match(html, /<title>居鑑<\/title>/);
   // 2027-01 使用者從四種風格選了「地圖」：首頁是地圖、一條條件、一張清單；四個分頁加深色模式
   assert.match(html, /class="map-pill"/);
   assert.match(html, /新北市 2,000 萬以內/);

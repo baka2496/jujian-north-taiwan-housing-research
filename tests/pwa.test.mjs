@@ -36,6 +36,7 @@ test("PWA manifest is valid and all declared icons exist in build output with ma
 
   assert.deepEqual(builtManifest, sourceManifest);
   assert.equal(builtManifest.display, "standalone");
+  assert.equal(builtManifest.name, "居鑑");
   assert.equal(builtManifest.short_name, "居鑑");
   assert.equal(builtManifest.start_url, "/");
   assert.equal(builtManifest.scope, "/");
