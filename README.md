@@ -98,7 +98,7 @@ On Windows, double-click `更新建案資料.cmd` in the project root. The updat
 5. Rebuild regional housing-supply data.
 6. Validate that project, price, location, amenity, quality, and supply datasets remain synchronized.
 
-After an update, review `data/processed/update-report.json` before publishing. Running the local update does not automatically deploy the production site.
+After an update, review `data/processed/update-report.json` before publishing. Running the local update does not deploy the production site; merging to `main` does.
 
 ### Safe Update Rules
 
@@ -247,9 +247,11 @@ npm run lint
 npm test
 ```
 
-GitHub Actions 的「自動更新資料」每月 3、13、23 日清晨執行同一套更新、檢查與測試，全部通過才更新 `main`；有設定 `CLOUDFLARE_API_TOKEN` 時會接著發布網站，失敗則保留原資料並開 issue 通知。
+GitHub Actions 的「自動更新資料」每月 3、13、23 日清晨執行同一套更新、檢查與測試，全部通過才更新 `main`，失敗則保留原資料並開 issue 通知。
 
-雙擊 `更新建案資料.cmd` 可手動執行日常更新。手動更新不會自行發布網站；確認資料無誤後執行 `npm run deploy` 發布到 Cloudflare Workers（https://jujian-north-taiwan.baka9881.workers.dev，首次需 `npx wrangler login`）。`--snapshot` 使用 `data/source/lvr_buildcasecsv/` 與 `data/source/lvr_landcsv/`；一般下載使用 `current-buildcases/` 與 `current-transactions/`。CSV 需為官方 UTF-8 格式並保留原始欄名（建案名稱、鄉鎮市區、編號等），不接受自行猜測欄位的試算表。缺檔、無效欄位或驗證失敗均中止並還原 processed。請一次只執行一個更新程序；處理中的檔案不是可發布版本，應等 `pipeline.status=complete` 後才建置發布。
+**發布網站**：PR 合併到 `main` 且檢查通過，或上面的資料更新完成後，GitHub Actions 的「發布網站」（`.github/workflows/deploy.yml`）會自動把最新的 `main` 發布出去，再確認正式網站已換成新版；失敗會開 issue。需要 GitHub secrets `CLOUDFLARE_API_TOKEN` 與 `CLOUDFLARE_ACCOUNT_ID`；Google 地圖金鑰留在 Cloudflare，不用放進 GitHub。要重新發布時，在 Actions 頁手動執行「發布網站」。
+
+雙擊 `更新建案資料.cmd` 可手動執行日常更新。手動更新不會自行發布網站；確認資料無誤後推上 `main` 就會自動發布。自動發布故障時才用 `npm run deploy` 從電腦發布到 Cloudflare Workers（https://jujian-north-taiwan.baka9881.workers.dev，首次需 `npx wrangler login`）。`--snapshot` 使用 `data/source/lvr_buildcasecsv/` 與 `data/source/lvr_landcsv/`；一般下載使用 `current-buildcases/` 與 `current-transactions/`。CSV 需為官方 UTF-8 格式並保留原始欄名（建案名稱、鄉鎮市區、編號等），不接受自行猜測欄位的試算表。缺檔、無效欄位或驗證失敗均中止並還原 processed。請一次只執行一個更新程序；處理中的檔案不是可發布版本，應等 `pipeline.status=complete` 後才建置發布。
 
 每次更新都掃描來源中全部具名住宅建案（主要用途寫「住宅」「住家用」「住商用」「集合住宅」都收，旅館、廠房與純辦公不收；官方檔案缺少的罕用字以「□」標示，不猜原字），舊日期、同日補登、少量戶數與缺少日期不會被排除。能用備查編號、建照或名稱＋基地安全識別者直接納入；身分重複、衝突或缺乏識別資料保留於 `changes.ambiguous`。`--accept` 保留相容性，但已不需要用它逐筆加入舊案，也不會繞過歧義檢查。
 
