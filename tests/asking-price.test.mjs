@@ -121,8 +121,8 @@ test('the visit record, detail page and comparison table share one calculation',
   const [workspace, home, component] = await Promise.all(['DecisionWorkspace.tsx', 'Home.tsx', 'AskingPrice.tsx'].map((name) => readFile(new URL(`../app/${name}`, import.meta.url), 'utf8')));
   assert.match(workspace, /<QuoteResult quote=\{draft\}[^>]* sales=\{salesOf\(active\.id\)\}/);
   assert.match(workspace, /開價和成交比/);
-  assert.match(home, /<ProjectRuler key=[^\n]* sales=\{detail\?\.sales/);
-  assert.match(await readFile(new URL('../app/ProjectRuler.tsx', import.meta.url), 'utf8'), /checkQuote\(quote, project, today, sales\)/);
+  assert.match(home, /<ProjectPrice key=[^\n]* sales=\{detail\?\.sales/);
+  assert.match(await readFile(new URL('../app/ProjectPrice.tsx', import.meta.url), 'utf8'), /checkQuote\(quote, project, today, sales\)/);
   assert.match(component, /checkQuote\(quote, project, today, sales\)/);
   // 卡片和比較表都要經過 quoteOf，漏傳逐筆成交時同一戶會出現兩種答案
   assert.equal(workspace.match(/checkQuote\(/g).length, 1);

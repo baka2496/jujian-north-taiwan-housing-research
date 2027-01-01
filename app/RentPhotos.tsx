@@ -55,10 +55,10 @@ function Strip({ photos, name, start = 0, onFail, onPick }: StripProps) {
     turn(event.key === 'ArrowLeft' ? -1 : 1);
   };
   return (
-    <div className="rent-photos" role="group" aria-label={`${name}的照片，共 ${photos.length} 張`} onKeyDown={onKeyDown}>
+    <div className="rent-photos" role="group" aria-label={`${name}的照片 共 ${photos.length} 張`} onKeyDown={onKeyDown}>
       <div className="rent-photos-strip" ref={box} onScroll={({ currentTarget }) => setAt(Math.round(currentTarget.scrollLeft / currentTarget.clientWidth))}>
         {photos.map((photo, index) => {
-          const picture = <Picture photo={photo} label={photo.plan ? `${name}的格局圖` : `${name}的照片，第 ${index + 1} 張`} eager={index === start} onFail={onFail} />;
+          const picture = <Picture photo={photo} label={photo.plan ? `${name}的格局圖` : `${name}的照片 第 ${index + 1} 張`} eager={index === start} onFail={onFail} />;
           return onPick ? <button type="button" key={photo.id} aria-label={`放大第 ${index + 1} 張照片`} onClick={() => onPick(index)}>{picture}</button> : <div key={photo.id}>{picture}</div>;
         })}
       </div>
@@ -81,8 +81,8 @@ export function RentPhotos({ photos, name, big = [], bigMb = 0 }: RentPhotosProp
   const onFail = (id: string) => setFailed((ids) => ids.includes(id) ? ids : [...ids, id]);
   return (
     <>
-      {list.length > 0 ? <Strip photos={list} name={name} start={added ?? 0} onFail={onFail} onPick={(index) => { recordOverlay(); setZoom(index); }} /> : failed.length > 0 && <p className="rent-note rent-photos-none">照片現在讀不到，可以到官網看。</p>}
-      {big.length > 0 && added === null && <button type="button" className="rent-more rent-photos-more" onClick={() => setAdded(list.length)}>再看 {big.length} 張<small>檔案大，要下載約 {bigMb} MB</small></button>}
+      {list.length > 0 ? <Strip photos={list} name={name} start={added ?? 0} onFail={onFail} onPick={(index) => { recordOverlay(); setZoom(index); }} /> : failed.length > 0 && <p className="rent-note rent-photos-none">照片現在讀不到 可以到官網看</p>}
+      {big.length > 0 && added === null && <button type="button" className="rent-more rent-photos-more" onClick={() => setAdded(list.length)}>再看 {big.length} 張<small>檔案大 要下載約 {bigMb} MB</small></button>}
       {zoom !== null && list.length > 0 && <Overlay label={`${name}的照片`} onClose={close}><Strip photos={list} name={name} start={Math.min(zoom, list.length - 1)} onFail={onFail} /></Overlay>}
     </>
   );

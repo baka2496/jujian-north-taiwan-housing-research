@@ -189,7 +189,7 @@ test("roads once mistaken for short streets no longer claim a tiny range", () =>
 test("the amenity score does not call a house-number location a road estimate", async () => {
   const home = await readFile(new URL("../app/Home.tsx", import.meta.url), "utf8");
   assert.ok(!/道路位置估算|有道路定位/.test(home));
-  assert.ok(home.includes('scoreReliability !== "verified" && "位置是概略的，分數只是估算。"'));
+  assert.ok(home.includes('scoreReliability !== "verified" && "位置是概略的 分數只是估算 "'));
 });
 
 // 2026-12-31：官方路口資料常缺新路或巷口，改用兩條路各自的門牌找交會處

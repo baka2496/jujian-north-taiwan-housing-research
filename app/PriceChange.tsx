@@ -13,15 +13,15 @@ export default function PriceChangePanel({ project, sales, today }: { project: P
   const change = project.priceChange;
   const detail = change && sales ? explainPriceChange(sales, today) : null;
   const pairs = detail ? [...detail.pairs].reverse() : [];
-  if (!change) return <p className="change-empty">{noChangeReason(project)}，所以看不出變便宜或變貴。</p>;
+  if (!change) return <p className="change-empty">{noChangeReason(project)} 所以看不出變便宜或變貴</p>;
   return <section aria-label="和以前比">
-    <p>近一年成交的房子{priceChangeText(change)}。{!detail && (sales === null ? '逐筆成交沒有載入成功，重新整理後可以再試。' : '正在讀取逐筆成交…')}</p>
+    <p>近一年成交的房子{priceChangeText(change)}。{!detail && (sales === null ? '逐筆成交沒有載入成功 重新整理後可以再試 ' : '正在讀取逐筆成交…')}</p>
     {detail && <details className="quote-sales change-sales"><summary>怎麼看出來的</summary>
       <ul>{detail.facts.map(fact => <li key={fact}><DateText>{fact}</DateText></li>)}</ul>
       <ul className="quote-cautions">{detail.cautions.map(caution => <li key={caution}><DateText>{caution}</DateText></li>)}</ul>
       <div><table><thead><tr><th>成交日</th><th>樓層</th><th>坪數</th><th>成交價</th><th>以前</th></tr></thead>
         <tbody>{pairs.slice(0, SHOWN).map(({ sale: [date, floor, area, price], unit }, index) => <tr key={index}><td>{date}</td><td>{floor}</td><td>{area}</td><td>{wan(price * area!)}</td><td>{wan(unit * area!)}</td></tr>)}</tbody></table></div>
-      <p>{pairs.length > SHOWN ? `只列最近 ${SHOWN} 筆，全部 ${pairs.length} 筆都有算進去。` : ''}「以前」是半年以前、坪數差 3% 以內、樓層上下 3 層的最近 5 筆（同一天的一起算），取中位數換算成同樣坪數。價格單位是萬元，都不含車位。來源：內政部預售屋實價登錄。</p>
+      <p>{pairs.length > SHOWN ? `只列最近 ${SHOWN} 筆 全部 ${pairs.length} 筆都有算進去 ` : ''}「以前」是半年以前、坪數差 3% 以內、樓層上下 3 層的最近 5 筆（同一天的一起算），取中位數換算成同樣坪數。價格單位是萬元，都不含車位。來源：內政部預售屋實價登錄</p>
     </details>}
   </section>;
 }

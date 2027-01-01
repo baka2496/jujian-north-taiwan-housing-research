@@ -1,26 +1,13 @@
 /* 租房頁。2026-12 使用者：「我要直接整個螢幕都是地圖」——除了最上面的選單，整個畫面都是地圖；其他東西放在可以收起來的面板。
    「我需要一個連三歲小孩都會用的UIUX」——一次一個問題，按鈕大、有圖、字大。主要的按鈕至少 64px 高，要看的字至少 16px */
-.rent-workspace { --rent-top:64px; --rent-peek:0px; color:var(--ui-text); line-height:1.6; }
 .rent-workspace [hidden] { display:none !important; }
 .rent-workspace h2,.rent-workspace h3,.rent-workspace p { margin:0; }
 .rent-title { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-.rent-map { position:fixed; z-index:0; top:var(--rent-top); right:0; bottom:var(--rent-peek); left:0; overflow:hidden; }
 
 /* 底部留空，不蓋住 Google 標誌 */
-.rent-panel { position:fixed; z-index:20; top:calc(var(--rent-top) + 12px); left:12px; display:flex; flex-direction:column; width:400px; max-height:calc(100dvh - var(--rent-top) - 56px); overflow:hidden; border-radius:24px; background:#fff; box-shadow:var(--ui-shadow-md); }
-.rent-panel > * { flex:0 0 auto; }
-.rent-head { display:flex; align-items:center; gap:10px; min-height:72px; padding:8px 12px 8px 20px; }
-.rent-head:has(> .rent-round:first-child) { padding-left:12px; }
-.rent-head h2 { flex:1 1 auto; min-width:0; font-size:24px; font-weight:800; line-height:1.25; outline:none; }
-.rent-round { display:grid; flex:0 0 auto; place-items:center; width:48px; height:48px; padding:0; border:0; border-radius:50%; background:#eef0f3; color:var(--ui-text); cursor:pointer; }
-.rent-round .ui-icon { width:24px; height:24px; }
-.rent-panel > .rent-body { flex:1 1 auto; min-height:0; padding:4px 16px 20px; overflow:auto; overscroll-behavior:contain; }
-.rent-body h3 { margin:20px 0 10px; font-size:18px; font-weight:800; line-height:1.4; }
 .rent-workspace a { color:#0b0b0b; font-weight:600; }
 .rent-note,.rent-source { color:var(--ui-sub); font-size:14px; }
-.rent-body .rent-note { margin-top:10px; }
 .rent-note b { color:#b45309; font-weight:600; }
-.rent-body .rent-source { margin-top:14px; font-size:13px; }
 .rent-link { margin-left:8px; padding:0; border:0; background:none; color:#0b0b0b; font:inherit; font-weight:600; text-decoration:underline; cursor:pointer; }
 
 /* 大圖示按鈕 */
@@ -124,7 +111,6 @@
 .rent-photos-turn.next { right:10px; }
 .rent-photos-turn .ui-icon,.rent-zoom-close .ui-icon { width:24px; height:24px; }
 .rent-photos-count { position:absolute; right:12px; bottom:10px; padding:2px 12px; border-radius:999px; background:#fff; color:var(--ui-text); font-size:15px; font-weight:700; }
-.rent-body .rent-photos-none { margin:0 0 12px; }
 .rent-photos-more { width:100%; margin:0 0 12px; }
 .rent-photos-more small { margin-left:8px; color:var(--ui-sub); font-size:14px; font-weight:400; }
 .rent-zoom { width:100vw; max-width:none; height:100dvh; max-height:none; padding:0; border:0; background:#e2e8f0; }
@@ -171,8 +157,8 @@
 .rent-map .leaflet-bottom.leaflet-right { display:flex; flex-direction:column-reverse; align-items:flex-end; }
 .rent-map-empty { display:grid; place-items:center; padding:20px; background:#f1f5f9; color:var(--ui-sub); font-size:16px; }
 /* 地圖維持淺色底圖，畫在上面的標籤也固定用這幾組顏色，深色模式不變 */
-.map-pin.rent-pin { height:38px; padding:8px 12px; background:#0b0b0b; color:#fff; font-size:16px; font-weight:800; line-height:22px; }
-.map-pin-host:hover .rent-pin,.map-pin.rent-pin.is-selected { background:#0f172a; color:#fff; }
+.map-pin.rent-pin { height:38px; padding:8px 12px; border:1px solid #d5d9d4; border-radius:19px; background:#fff; color:#16211f; font-size:16px; font-weight:800; line-height:20px; }
+.map-pin-host:hover .rent-pin,.map-pin.rent-pin.is-selected { border-color:#16211f; background:#16211f; color:#fff; }
 .rent-city-host { border:0; background:none; cursor:pointer; }
 .rent-city-host:focus-visible { outline:3px solid rgba(5,150,105,.6); outline-offset:2px; border-radius:999px; }
 .rent-city-label { display:grid; place-items:center; width:100%; height:100%; border-radius:999px; background:#fff; color:#0f172a; box-shadow:0 2px 8px rgba(15,23,42,.3); font-size:17px; font-weight:800; white-space:nowrap; }
@@ -184,17 +170,9 @@
 /* 滑鼠指到的說明放在面板右邊 */
 @media (min-width:761px) { .rent-map .map-area-info { left:424px; } }
 /* 手機：面板固定在下半部，地圖停在它上面；兩邊都看得到，Google 標誌也不會被蓋住 */
-@media (max-width:760px) { .rent-workspace { --rent-top:58px; } }
-@media (max-width:760px) and (min-height:501px) {
-  .rent-workspace { --rent-peek:clamp(300px,50dvh,440px); }
-  .rent-workspace:has(.rent-panel[data-open="false"]) { --rent-peek:72px; }
-  .rent-panel { top:auto; right:0; bottom:0; left:0; width:auto; height:var(--rent-peek); max-height:none; border-radius:24px 24px 0 0; box-shadow:0 -4px 20px rgba(15,23,42,.18); }
-  .rent-legend { top:calc(var(--rent-top) + 10px); right:auto; bottom:auto; left:10px; }
-}
 @media (max-width:760px) { .rent-quiz .rent-pick { min-height:100px; padding:6px 2px; } .rent-quiz .rent-pick .rent-icon { height:44px; } .rent-quiz .rent-pick b { font-size:16px; } }
 /* 小手機：按鈕矮一點，五個縣市、六種房型不用捲就看得完 */
 @media (max-width:760px) and (max-height:760px) {
-  .rent-head { min-height:58px; padding-top:4px; padding-bottom:4px; }
   .rent-pick { min-height:92px; padding:6px 2px; }
   .rent-pick .rent-icon { height:40px; }
   .rent-quiz h3 { margin-top:4px; font-size:20px; }
@@ -210,9 +188,6 @@
 @media (max-width:760px) { .rent-map[data-scene="cities"] .leaflet-control-zoom,.rent-map[data-scene="cities"] .map-zoom-control { display:none; } }
 /* 手機橫放：高度很小，面板放左邊、整片一起捲 */
 @media (max-height:500px) {
-  .rent-panel { width:min(320px,50%); overflow:auto; overscroll-behavior:contain; }
-  .rent-panel > .rent-head { padding-top:4px; padding-bottom:4px; }
-  .rent-panel > .rent-body { flex:0 0 auto; overflow:visible; padding-top:0; padding-bottom:6px; }
   .rent-map .map-area-info { left:calc(min(320px,50%) + 24px); }
 }
 @media (prefers-reduced-motion:reduce) { .rent-pick,.rent-places button,.rent-big { transition:none; } }
@@ -220,3 +195,4 @@
 /* 2026-12-31 使用者：「字還是太多了」 */
 .rent-papers li b { align-self:center; }
 .rent-call small { font-size:13px; font-weight:400; }
+.map-dot { display:block; width:12px; height:12px; margin:8px; border:2px solid #fff; border-radius:50%; background:#16211f; box-shadow:0 1px 4px rgba(22,33,31,.4); }

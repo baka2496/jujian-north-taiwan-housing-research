@@ -18,7 +18,7 @@ export default function ProjectMiniMap({ location, district, eager = false }: { 
   // 只有官方道路範圍才有誤差半徑；其他概略位置不自己編一個公尺數。
   const radiusMeters = location.officialReference?.radiusMeters;
   const radiusPx = Math.max(14, Math.round((radiusMeters ?? 250) / metersPerPixel(location.latitude)));
-  return <div className={`mini-map ${imageKey ? 'mini-map-google' : ''}`} aria-label={`位置參考：${location.label || district}`}>
+  return <div className={`mini-map ${imageKey ? 'mini-map-google' : ''}`} aria-label={`位置參考 ${location.label || district}`}>
     {imageKey ? <GoogleImage apiKey={imageKey} location={location} /> : <OpenStreetMapTiles location={location} eager={eager} />}
     {approximate ? <span className="mini-map-area" style={{ width: radiusPx * 2, height: radiusPx * 2 }} /> : <span className="mini-map-pin" />}
     {approximate && <small className="mini-map-label">{radiusMeters ? `約 ${radiusMeters} 公尺內` : '概略位置'}</small>}

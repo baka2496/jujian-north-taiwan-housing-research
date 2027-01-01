@@ -218,13 +218,14 @@ test('every place that shows prices also shows the change, and none of them call
   assert.match(home, /<PriceChangePanel /);
   assert.match(home, /value="cheaper">比以前便宜最多/);
   assert.equal(workspace.match(/priceChangeText\(/gu).length, 2);
-  assert.match(workspace, /只看比以前便宜的/);
+  assert.match(workspace, /比以前便宜 \{cheaper\.length\}/);
   assert.match(home, /onlySpecialSales\(project\)\) return "沒有市場行情"/);
   assert.match(workspace, /onlySpecialSales\(p\) \? p\.priceEvidence\.statusLabel/);
   assert.match(panel, /都不含車位/);
   for (const source of [home, workspace, panel]) assert.match(source, /noChangeReason\(/);
   // 切到「記住的」要關掉篩選，否則清單有 3 個卻顯示 0 個
-  assert.match(workspace, /setTab\(next\); setQuery\(''\); setOnlyCheaper\(false\)/);
+  assert.match(workspace, /onlyCheaper && tab !== 'saved'/);
+  assert.match(workspace, /tab === 'saved' \? '' : query/);
   // 林口、A7 由另一支程式處理，說明要一致
   for (const name of ['refresh-regional-prices', 'refresh-project-prices']) assert.match(await read(`scripts/${name}.mjs`), /specialSaleLabel\([\s\S]*\$\{SALE_SCOPE\}|\$\{SALE_SCOPE\}[\s\S]*specialSaleLabel\(/);
   // 清單和詳細頁要用同一個日期、同一套計算

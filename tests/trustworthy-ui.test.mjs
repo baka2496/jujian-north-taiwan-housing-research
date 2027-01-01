@@ -128,12 +128,12 @@ test("unreviewed quality is never coloured like a pass", async () => {
   assert.doesNotMatch(home, /activeQualityAttention \? "attention" : "clear"/);
 });
 
-test("the requirements are one sentence made of native menus, so results are on the first screen", async () => {
+test("the requirements are native menus behind one pill, so results are on the first screen", async () => {
   const workspace = await read("app/DecisionWorkspace.tsx");
-  const sentence = workspace.slice(workspace.indexOf('className="ruler-say"'), workspace.indexOf("</h1>"));
-  for (const label of ["縣市", "行政區", "買或租", "室內坪數", "屋齡", "車位", "電梯", "單程最多幾分鐘"]) assert.ok(sentence.includes(`<Pick label="${label}"`), label);
-  assert.doesNotMatch(sentence, /<input/);
-  assert.match(await read("app/Ruler.tsx"), /<select aria-label=\{label\}/);
+  const sentence = workspace.slice(workspace.indexOf('<div className="needs">'), workspace.indexOf('className="map-chips"'));
+  for (const label of ["縣市", "行政區", "室內坪數", "屋齡", "車位", "電梯", "單程最多幾分鐘"]) assert.ok(sentence.includes(` label="${label}"`), label);
+  assert.equal(sentence.match(/<input/g).length, 2, "只有案名和預算要打字");
+  assert.match(await read("app/Pick.tsx"), /<select aria-label=\{label\}/);
 });
 
 const luminance = (hex) => {

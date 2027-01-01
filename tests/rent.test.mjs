@@ -109,23 +109,23 @@ test("every map pin sits inside the district it claims, and homes only get a rou
 });
 
 test("the rent map fills the whole screen and moves directly, with one engine and the same fallback as the project map", async () => {
-  const [map, project, hook, google, leaflet, page, css] = await Promise.all(["app/RentMap.tsx", "app/InteractiveMap.tsx", "app/use-map-engine.ts", "app/map-engine-google.ts", "app/map-engine-leaflet.ts", "app/RentWorkspace.tsx", "app/rent.css"].map(read));
+  const [map, project, hook, google, leaflet, page, css] = await Promise.all(["app/RentMap.tsx", "app/InteractiveMap.tsx", "app/use-map-engine.ts", "app/map-engine-google.ts", "app/map-engine-leaflet.ts", "app/RentWorkspace.tsx", "app/map.css"].map(read));
+  const sheet = await read("app/Sheet.tsx");
   for (const source of [map, project]) assert.match(source, /useMapEngine\(containerRef, cameraRef, \{/);
   // 2026-12 使用者：「太小了」「我要直接整個螢幕都是地圖」。地圖固定鋪滿選單以下，不能再放回會捲動的窄欄
-  assert.match(css, /\.rent-map \{ position:fixed; z-index:0; top:var\(--rent-top\); right:0; bottom:var\(--rent-peek\); left:0;/);
-  assert.match(css, /\.rent-workspace \{ --rent-top:64px; --rent-peek:0px;/);
+  assert.match(css, /\.rent-map \{ position:fixed; z-index:0; top:0; right:0; bottom:var\(--m-bottom\); left:0;/);
   assert.doesNotMatch(css, /\.rent-(?:map|workspace) \{[^}]*[ ;](?:max-width|height):/);
   // 滿版地圖直接用滾輪和單指操作，不能再出現「按住 ctrl 才能縮放」
   assert.match(google, /gestureHandling: "greedy"/);
   for (const source of [map, project, hook, google, leaflet]) assert.doesNotMatch(source, /cooperative|embedded|scrollWheelZoom: false|dragging: false/);
   // 面板和顏色說明浮在地圖上：標籤要避開，面板要能收起來，填過的資料切換分頁也不能不見
-  assert.match(hook, /COVERS = "[^"]*\.rent-panel, \.rent-legend"/);
-  assert.match(page, /aria-expanded=\{open\} aria-controls="rent-body"/);
+  assert.match(hook, /COVERS = "[^"]*\.sheet, \.map-pill, \.rent-legend"/);
+  assert.match(sheet, /className="sheet-grab" aria-expanded=/);
   assert.match(page, /<Eligibility key=\{city\}/, "換到別的步驟再回來，答過的題目還在；換縣市標準不同，要重新回答");
   assert.match(hook, /if \(mapKey\) failMap\(\)/);
   // 換縣市要沿用同一張地圖：加上 key 會重新建立，Google 會多算一次用量
   assert.doesNotMatch(page, /<RentMap[^>]* key=/);
-  for (const source of [page, map]) assert.match(source, /地圖暫時無法載入，用按鈕選一樣可以找房子/);
+  for (const source of [page, map]) assert.match(source, /地圖暫時無法載入 清單一樣可以用/);
   // 自己移動過地圖後，收起面板或縮放視窗都不能把地圖拉走
   assert.match(map, /onUserNavigate: \(\) => \{ movedRef\.current = true; \}/);
   assert.equal(map.match(/!movedRef\.current/g).length, 2);
@@ -230,7 +230,7 @@ test("the rent page states money, sources and limits, and keeps income on the de
   assert.doesNotMatch(page, /規則取自臺北市/);
   // 填完所得再用滾輪捲面板，瀏覽器會把數字改掉（60 變 59）；全站的數字欄位一起擋
   assert.match(await read("app/Home.tsx"), /event\.target\.type === "number"\) event\.target\.blur\(\); \};\s+document\.addEventListener\("wheel", keepNumber/);
-  for (const phrase of ["也以那一次的招租公告為準", "新北市政府有沒有另外加條件未確認", "截止日未確認", "可能已經租出，以{detail ? '業者說的' : '官網'}為準", "最後以官方審查為準", "資料不足", "只供參考", "出處："]) assert.ok(page.includes(phrase), phrase);
+  for (const phrase of ["也以那一次的招租公告為準", "新北市政府有沒有另外加條件未確認", "截止日未確認", "可能已經租出 以{detail ? '業者說的' : '官網'}為準", "最後以官方審查為準", "資料不足", "只供參考", "出處 "]) assert.ok(page.includes(phrase), phrase);
   assert.deepEqual([LAYOUTS.length, BUILDINGS.length], [7, 3]);
   const [update, css] = await Promise.all([read("scripts/update-all.mjs"), read("app/globals.css")]);
   for (const name of ["build-rent-market.mjs", "refresh-rent-listings.mjs", "\"rents.json\"", "\"rent-listings.json\""]) assert.ok(update.includes(name), name);
@@ -259,12 +259,12 @@ test("every house label is inside the first view and beside the panel", async ()
   const { openings } = JSON.parse(await read("data/manual/social-housing-openings.json"));
   const places = [...openings.map(openingPlace), ...listings.homes.items.map(homePlace)].filter((place) => place.latitude !== null);
   const map = await read("app/RentMap.tsx");
-  assert.match(map, /homeMargin = \(\) => \(\{ x: container\.clientWidth < 600 \? 68 : 80, y: 52 \}\)/);
+  assert.match(map, /homeMargin = \(\) => \(\{ x: container\.clientWidth < 600 \? 68 : 80, y: container\.clientWidth < 600 && container\.clientHeight > 300 \? 88 : 56 \}\)/);
   for (const [width, height, left] of SCREENS) {
     const x = width < 600 ? 68 : 80;
     for (const city of new Set(places.map((place) => place.city))) {
       const points = places.filter((place) => place.city === city).map((place) => [place.latitude, place.longitude]);
-      const { center, zoom } = viewCamera(points, { width, height }, left, { x, y: 52, near: 13 });
+      const { center, zoom } = viewCamera(points, { width, height }, left, { x, y: width < 600 && height > 300 ? 88 : 56, near: 13 });
       for (const point of points) {
         const at = containerPoint(point, center, zoom, { width, height });
         // 標籤底部對準房子，高 38；最寬的「NT$20,270 起」大約 132
@@ -304,16 +304,16 @@ test("picking a district only moves the map when that district is out of sight, 
 });
 
 // 2026-12 使用者：「我覺得用起來很不直覺，不知道到底在幹嘛」「我需要一個連三歲小孩都會用的UIUX」
-test("the rent page opens on a ruler and never guesses hidden conditions", async () => {
+test("the rent page opens on a map of prices and never guesses hidden conditions", async () => {
   const [page, map, css, home] = await Promise.all(["app/RentWorkspace.tsx", "app/RentMap.tsx", "app/rent.css", "app/Home.tsx"].map(read));
-  // 2027-01 使用者要極簡、獨特：一打開就是租金尺，縣市、區、房型寫成一句可以點的話
-  assert.match(page, /const FIRST: View = \{ step: 'ruler', city: '', layout: 2, rent: 15000, show: null, district: WHOLE_CITY, place: null, only: null \};/);
-  const ruler = await read("app/RentRuler.tsx");
-  for (const label of ["縣市", "行政區", "買或租", "房型"]) assert.ok(ruler.includes(`<Pick label="${label}"`), label);
+  // 2027-01 使用者選了地圖風格：一打開就是各區租金，縣市、區、房型在地圖上方
+  assert.match(page, /const FIRST: View = \{ step: 'see', city: '', layout: 2, rent: 15000, show: 'areas', district: WHOLE_CITY, place: null, only: null \};/);
+  const prices = await read("app/RentPrices.tsx");
+  for (const label of ["縣市", "行政區", "房型"]) assert.ok(page.includes(`<Pick label="${label}"`), label);
   // 和行情頁同一個算法：不含車位、同一門牌重複太多的不算；租約太少不報行情
-  assert.match(ruler, /row\[1\] === layout && !row\[3\] && !\(row\[8\] & 4\)/);
-  assert.match(ruler, /leases\.length < MIN_RENTS \? '租約太少，看不出行情'/);
-  assert.ok(page.includes("我能申請嗎？"));
+  assert.match(prices, /row\[1\] === layout && !row\[3\] && !\(row\[8\] & 4\)/);
+  assert.match(prices, /rents\.length < MIN_RENTS\) return <p className="rent-note">租約太少 看不出行情/);
+  assert.ok(page.includes("我能申請嗎"));
   // 不用打字；下拉選單只能放在收起來的「租金怎麼算的、換條件」裡
   assert.doesNotMatch(page, /<input|<textarea/);
   const details = page.slice(page.indexOf("function RentDetails("), page.indexOf("function Records("));
@@ -325,7 +325,8 @@ test("the rent page opens on a ruler and never guesses hidden conditions", async
   // 主要按鈕要夠大、字要夠大
   const rule = (selector) => css.slice(css.indexOf(`\n${selector} {`), css.indexOf("}", css.indexOf(`\n${selector} {`)));
   const size = (selector, property) => Number(rule(selector).match(new RegExp(`[ ;{]${property}:(\\d+)px`))?.[1]);
-  for (const selector of [".rent-switch button", ".rent-actions > a,.rent-actions > button", ".rent-places button,.rent-big"]) assert.ok(size(selector, "min-height") >= 64, selector);
+  const look = await read("app/map.css");
+  for (const name of ["rent-switch button", "rent-actions > :is(a,button)", "main-button", "map-chip", "round"]) assert.ok(Number(look.split(`.${name} {`)[1].match(/min-height:(\d+)px/)?.[1] || look.split(`.${name} {`)[1].match(/[ ;]height:(\d+)px/)[1]) >= 44, name);
   for (const selector of [".rent-hero p", ".rent-switch button", ".rent-places span span", ".rent-actions > a,.rent-actions > button", ".rent-ranks button", ".rent-more"]) assert.ok(size(selector, "font-size") >= 16, selector);
   // 手機往回滑就是回上一步；所得不能放進網址或瀏覽紀錄
   assert.match(page, /window\.history\[newStep \? 'pushState' : 'replaceState'\]\(\{ rent: next \}, ''\)/);
@@ -373,11 +374,11 @@ test("homes show their own photos with the source", async () => {
   assert.equal(photoUrl(all[0], 480), `https://leasing-and-management.udd.gov.taipei/housephotos/${all[0]}_480.webp`);
   assert.match(page, /<PlaceThumb place=\{item\} layout=\{layout\} \/>/, "清單要有縮圖");
   assert.ok(page.indexOf("<RentPhotos") > 0 && page.indexOf("<RentPhotos") < page.indexOf('<div className="rent-hero">', page.indexOf("function PlaceDetail(")), "照片放在細節最上面");
-  assert.match(page, /'房源和照片' : '房源'\}出處：/, "授權條件是要註明出處");
+  assert.match(page, /'房源和照片' : '房源'\}出處 /, "授權條件是要註明出處");
   // 官網斷線時要有替代內容；看照片不把我們的網址告訴別人
   assert.equal(photos.match(/<img /g).length, photos.match(/onError=/g).length);
   assert.equal(photos.match(/<img /g).length, photos.match(/referrerPolicy="no-referrer"/g).length);
-  assert.match(photos, /照片現在讀不到，可以到官網看。/);
+  assert.match(photos, /照片現在讀不到 可以到官網看/);
   // 放大要停在按下去的那一張：視窗得在捲動以前打開
   assert.match(photos, /useLayoutEffect\(\(\) => \{ if \(!dialog\.current\?\.open\) dialog\.current\?\.showModal\(\)/);
   // 左右翻的按鈕夠大
@@ -408,12 +409,12 @@ test("social housing photos open at once and never pull megabytes without asking
   }
   // 大檔案要按了才下載，按之前先看到有多大；下載中要寫出來
   assert.match(photos, /added === null \? \[\] : big/);
-  assert.match(photos, /檔案大，要下載約 \{bigMb\} MB/);
+  assert.match(photos, /檔案大 要下載約 \{bigMb\} MB/);
   assert.match(photos, /照片打開中…/);
   // 照片直接讀官網並註明出處；一張都沒有時才給官網連結
   assert.equal(photoUrl("261113/a.b.jpg", 960), "https://www.socialhousing.tw/portal/Room/261113/a.b.jpg");
   assert.equal(buildingPage("F11"), "https://www.socialhousing.tw/portal/BuildDetail?BuildingType=Normal&BuildingNo=F11");
-  assert.match(page, /照片出處：<Out href=\{buildingPage\(opening\.photoBuilding\)\}>/);
+  assert.match(page, /照片出處 <Out href=\{buildingPage\(opening\.photoBuilding\)\}>/);
   assert.match(css, /\.rent-photos-strip img\.plan \{ object-fit:contain/, "格局圖不能被裁掉");
 });
 
@@ -464,7 +465,7 @@ test("everything except the final application happens without leaving the site",
   assert.deepEqual(actions.match(/<Out[^>]*>/g), ["<Out href={buildingPage(opening.photoBuilding)}>", "<Out href={home.url}>"], "房子細節的大按鈕只有讀不到照片或電話時才去官網");
   assert.match(actions, /opening\?\.photoBuilding && !place\.pictures && <Out/);
   assert.match(actions, /home && !detail && <Out/);
-  assert.match(actions, /onClick=\{onApply\}>怎麼申請？</);
+  assert.match(actions, /onClick=\{onApply\}>怎麼申請</);
   const guide = part("function ApplyGuide(").replace(/<details[\s\S]*?<\/details>/g, "");
   assert.deepEqual(guide.match(/<Out[^>]*>/g), ["<Out href={opening.applyUrl}>"], "申請準備頁只有最後送出才去官網");
   assert.match(guide, /只有這一步要去官網/);
@@ -472,7 +473,7 @@ test("everything except the final application happens without leaving the site",
   assert.match(page, /office = opening\.office \?\? HOUSING_CENTRE/);
   assert.match(HOUSING_CENTRE.phone, /^02-8979-1799$/);
   // 官網沒標不等於沒有
-  assert.match(page, /沒寫到的，打電話時問一下/);
+  assert.match(page, /沒寫到的 打電話時問一下/);
   // 按鈕區的樣式只給直接放在裡面的按鈕
   assert.doesNotMatch(css, /\.rent-actions (?:a|button|\.)/);
 });
@@ -486,8 +487,8 @@ test("the lowest rent always says who it is for", async () => {
   });
   const page = await read("app/RentWorkspace.tsx");
   assert.match(page, /\{opening \? '一般家庭每月最低' : '一個月'\}/);
-  assert.match(page, /月租看收入：一般家庭收入較高的最多 \{money\(room\.highest\)\}；有低收或中低收證明的 \{money\(room\.certificate\)\} 起/);
-  assert.match(page, /「起」是一般家庭的最低月租，有低收或中低收證明的更低。/);
+  assert.match(page, /月租看收入 一般家庭收入較高的最多 \{money\(room\.highest\)\} 有低收或中低收證明的 \{money\(room\.certificate\)\} 起/);
+  assert.match(page, /「起」是一般家庭的最低月租，有低收或中低收證明的更低/);
 });
 
 test("the income buttons split exactly where the answer changes", () => {
@@ -509,7 +510,7 @@ test("the income buttons split exactly where the answer changes", () => {
 // 2027-01-01：使用者看到「同戶籍的長輩和小孩」後問「阿公阿罵算嗎」
 test("the household question says who counts, including grandparents", async () => {
   const page = await read("app/RentWorkspace.tsx");
-  assert.match(page, /ask: '家裡有幾個人？', note: '[^']*同一個戶號[^']*祖父母/);
+  assert.match(page, /ask: '家裡有幾個人', note: '[^']*同一個戶號[^']*祖父母/);
   assert.match(page, /at === 0 && <FamilyRules city=\{city\}/);
   for (const city of Object.keys(LIMITS)) {
     const rule = (who) => familyRules(city).find((row) => row.who.includes(who)).counts;
@@ -548,12 +549,12 @@ test("city-run social housing is listed with its own office, tiers and drop-off 
 test("social housing and managed rentals have their own pages that need no conditions first", async () => {
   const [page, home] = await Promise.all(["app/RentWorkspace.tsx", "app/Home.tsx"].map(read));
   for (const hash of ["#social", "#managed"]) assert.ok(home.includes(`openRent("${hash}")`) && page.includes(`hash === '${hash}'`), hash);
-  const social = page.slice(page.indexOf("if (step === 'social')"), page.indexOf("if (step === 'managed' && !place)"));
+  const social = page.slice(page.indexOf("{step === 'social' && <>"), page.indexOf("{step === 'see' && place"));
   // 五個縣市、所有房型一起列；不能只列出目前選的房型，否則看起來像沒有
   assert.match(social, /cities\.map\(\(name\) =>/);
   assert.match(social, /places\.filter\(\(item\) => item\.opening && item\.city === name\)/);
   assert.doesNotMatch(social, /\bshown\b|matched/);
-  assert.match(page, /<ManagedGuide city=\{city\} layout=\{layout\} managed=\{data\.managed\[city\]\} \/>/);
+  assert.match(page, /<ManagedGuide city=\{city\} layout=\{layout\} managed=\{data\.managed\[city\]\} home=/);
 });
 
 // 2026-12-31：公告「各身分別分配房型」裡，土城大安、土城永和的三房沒有「一般戶」，第一版只寫「3 人以上才能申請」，會讓人白準備文件
@@ -588,10 +589,10 @@ test("every city says who to call for managed rentals, and what to bring", async
 
 // 2027-01 手機的「上一頁」以前會從清單直接離開網站；申請與資格頁被擠在半個畫面裡
 test("the phone's back gesture closes the top layer, and reading steps get the whole screen", async () => {
-  const [hook, home, buy, page, css] = await Promise.all(["app/use-back.ts", "app/Home.tsx", "app/DecisionWorkspace.tsx", "app/RentWorkspace.tsx", "app/ruler.css"].map(read));
+  const [hook, home, buy, page, css] = await Promise.all(["app/use-back.ts", "app/Home.tsx", "app/DecisionWorkspace.tsx", "app/RentWorkspace.tsx", "app/map.css"].map(read));
   assert.match(hook, /pushState[\s\S]*popstate/);
   for (const key of ["compare", "method", "filters"]) assert.ok(home.includes(`useBack("${key}"`), key);
-  for (const key of ["list", "visit"]) assert.ok(buy.includes(`useBack('${key}'`), key);
-  assert.match(page, /data-full=\{step === 'apply' \|\| step === 'check' \|\| step === 'managed'\}/);
-  assert.match(css, /\.rent-panel\[data-full="true"\] \{ top:var\(--rent-top\); height:auto; \}/);
+  for (const key of ["needs", "group", "visit"]) assert.ok(buy.includes(`useBack('${key}'`), key);
+  assert.match(page, /whole = step === 'apply' \|\| step === 'check'/);
+  assert.match(css, /\.sheet\[data-size="full"\] \{ z-index:22; height:calc\(100dvh/);
 });

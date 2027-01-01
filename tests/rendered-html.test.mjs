@@ -24,19 +24,19 @@ test("opens with buyer requirements, evidence gaps, and historical research", as
 
   const html = await response.text();
   assert.match(html, /<title>居鑑｜看屋前，先看懂取捨<\/title>/);
-  // 2027-01 使用者：「像在套模板」「極簡的那種最好」。首頁只有一句話、一把尺、一個大數字；上方只有社會住宅、包租代管、地圖
-  assert.match(html, /我想在/);
-  assert.match(html, /role="slider"[^>]*aria-label="總預算/);
-  assert.equal(html.match(/<header class="site-header"[\s\S]*?<\/header>/)[0].match(/<button/g).length, 4);
+  // 2027-01 使用者從四種風格選了「地圖」：首頁是地圖、一條條件、一張清單；四個分頁加深色模式
+  assert.match(html, /class="map-pill"/);
+  assert.match(html, /新北市 2,000 萬以內/);
+  assert.equal(html.match(/<header class="site-header"[\s\S]*?<\/header>/)[0].match(/<button/g).length, 5);
   // 2027-01-01 使用者：「為甚麼社宅和包租代管不見了」——改版時入口藏在「租」裡面
-  for (const name of ["社會住宅", "包租代管", "地圖"]) assert.ok(html.includes(`>${name}</button>`), name);
+  for (const name of ["買", "社會住宅", "包租代管", "記住的"]) assert.ok(html.includes(`>${name}</button>`), name);
   assert.doesNotMatch(html, /外部房源|查建案履歷|選屋工作台/);
-  assert.match(html, /還不是在售房源/);
+  assert.match(html, /不是在售房源/);
   // 預設底線（2,000 萬、室內 20 坪、5 年內、含車位）要真的影響首屏的數量：和用同一套計算自己數一次的結果相同
   const [{ default: site }, { estimateMedian, prescreenCandidate }, { isMinorListing }] = await Promise.all(["../app/generated/index.js", "../app/decision.ts", "../app/catalogue.ts"].map((path) => import(path)));
   const needs = { budget: 2000, indoor: 20, elevator: true, parking: true, maxAge: 5, destinationA: "", destinationB: "", commute: 40 }, today = "";
   const expected = site.projects.filter((project) => project.city === "新北市" && !isMinorListing(project) && !prescreenCandidate({ ...needs, budget: 100000 }, project, today, site.commute.hubs).overReasons.length && (estimateMedian(needs, project) ?? Infinity) <= 2000);
-  const shown = Number(html.replaceAll("<!-- -->", "").match(/>([\d,]+) 個建案買得起</)[1].replace(",", ""));
+  const shown = Number(html.replaceAll("<!-- -->", "").match(/<h1>([\d,]+) 個建案<\/h1>/)[1].replace(",", ""));
   assert.ok(shown > 0);
   assert.equal(shown, expected.length);
   // 2026-11 使用者：「整個 UI 很亂」「大道至簡」。首屏不放裝飾性標語、步驟列與編號，卡片直接給估計總價。
@@ -293,7 +293,7 @@ test("official contract checks are explained in plain Traditional Chinese before
   const source = await readFile(new URL("../app/Home.tsx", import.meta.url), "utf8");
 
   assert.match(source, /官方合約抽查/);
-  assert.match(source, /官方抽查合約，沒有不合格項目/);
+  assert.match(source, /官方抽查合約 沒有不合格項目/);
   assert.match(source, /政府抽查了這份預售屋合約的 15 個項目/);
   assert.match(source, /這只表示合約內容通過當次抽查/);
   assert.match(source, /不能證明不會漏水/);
@@ -308,13 +308,13 @@ test("project details provide a self-use-only holding cost calculator without tr
   assert.match(source, /只算自住/);
   assert.match(source, /每月還要付多少/);
   assert.match(source, /房屋課稅現值/);
-  assert.match(source, /看房屋稅單，不是買價/);
+  assert.match(source, /看房屋稅單 不是買價/);
   assert.match(source, /土地課稅地價持分/);
   assert.match(source, /自住 1\.2% 保守試算/);
   assert.match(source, /自用住宅用地 2‰/);
   assert.match(source, /主建物＋附屬建物約/);
   assert.match(source, /這不是室內淨坪/);
-  assert.match(source, /實際金額以稅捐機關稅單、社區規約與管委會公告為準/);
+  assert.match(source, /實際金額以稅捐機關稅單 社區規約與管委會公告為準/);
   assert.doesNotMatch(source, /出租情境|投資情境|非自住試算/);
   assert.match(css, /\.holding-cost-total/);
   assert.match(css, /\.holding-cost-breakdown/);
@@ -397,15 +397,15 @@ test("map zoom keeps old tiles on screen instead of flashing blank", async () =>
 test("each screen keeps to few buttons, and the words that prevent misreading stay", async () => {
   const html = await (await render()).text();
   const [home, workspace] = await Promise.all(["Home.tsx", "DecisionWorkspace.tsx"].map((name) => readFile(new URL(`../app/${name}`, import.meta.url), "utf8")));
-  // 第一個畫面只有七個按鈕：社會住宅、包租代管、地圖、深色模式、更多條件、N 個建案買得起、資料說明
-  assert.equal(html.match(/<button/g).length, 7);
+  // 扣掉清單每一列，第一個畫面的按鈕：四個分頁、深色模式兩處（電腦在上方、手機在清單最下面）、條件、拉開清單、資料說明、各區房價、租金行情、比以前便宜、再看 30 個、顯示不符條件的
+  assert.ok(html.match(/<button/g).length - html.match(/class="decision-row"/g).length <= 14);
   // 清單一列就是一個按鈕
   const row = workspace.slice(workspace.indexOf('<ol className="decision-list">'), workspace.indexOf("</ol>"));
   assert.equal(row.match(/<button/g).length, 1);
   // 收起的建案只有一個「顯示」，每一種原因都算得到
   assert.equal(workspace.match(/setShowHidden\(/g).length, 1);
   for (const level of ["'tight'", "'unknown'", "'within'"]) assert.ok(workspace.includes(`s.prescreen.level !== 'over' && s.prescreen.budget.level === ${level}`), level);
-  // 清單只列尺上黑色的點，兩邊數量才會一樣
+  // 清單和地圖只列買得起的，兩邊數量才會一樣
   assert.match(workspace, /s\.prescreen\.budget\.level !== 'within' \|\| isMinor\(s\.project\)/);
   assert.equal(home.match(/setMethodOpen\(true\)/g).length, 3);
   // 字少了，會影響判斷的提醒不能少
