@@ -40,6 +40,8 @@ export async function createGoogleEngine(container: HTMLElement, options: MapEng
     // 街景小人另外計費（Dynamic Street View），詳細頁已有街景，所以關掉
     disableDefaultUI: true, streetViewControl: false, clickableIcons: false,
     // 2026-12 使用者：「整個地圖還是有點亂」——主地圖不顯示餐廳、商店等圖示，讓區塊房價看得清楚；底圖顏色維持不變
+    // iPhone 會拿這個底色塗動態島那一排；顏色由 use-map-engine 跟著地圖最上緣更新
+    backgroundColor: options.compact ? undefined : "var(--m-edge, #90daee)",
     styles: options.compact ? null : [{ featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] }],
   });
 

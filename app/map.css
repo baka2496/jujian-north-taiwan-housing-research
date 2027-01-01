@@ -2,7 +2,9 @@
    這個檔案最後載入；顏色一律用最上面的 --m-*，淺色、深色各一組，不經過 build/dark-theme.mjs 換算。 */
 :root { --m-paper:#ffffff; --m-ink:#16211f; --m-sub:#5c6462; --m-line:#e3e6e2; --m-soft:#f3f4f1; --m-accent:#0b6b5d; --m-on:#ffffff; --m-red:#b42318; --m-land:#f4f3ee; --m-shade:rgba(22,33,31,.16); }
 :root[data-theme="dark"] { --m-paper:#151a19; --m-ink:#eef2f0; --m-sub:#a5afac; --m-line:#2e3634; --m-soft:#222928; --m-accent:#63cdb9; --m-on:#0d1211; --m-red:#ff8f80; --m-land:#1b2120; --m-shade:rgba(0,0,0,.5); }
-html,body,.app-shell { background:var(--m-paper); color:var(--m-ink); font-family:var(--ui-font); }
+html,body { background:var(--m-edge,var(--m-paper)); }
+.app-shell { background:var(--m-paper); }
+html,body,.app-shell { color:var(--m-ink); font-family:var(--ui-font); }
 :root { --m-top:env(safe-area-inset-top,0px); --m-tabs:calc(60px + env(safe-area-inset-bottom,0px)); --m-peek:clamp(280px,44dvh,400px); --m-bottom:calc(var(--m-tabs) + var(--m-peek)); --m-side:0px; }
 @media(min-width:761px),(max-height:500px) { :root { --m-top:64px; --m-tabs:0px; --m-bottom:0px; --m-side:400px; } }
 .app-shell :is(button,a,input,select,summary):focus-visible { outline:2px solid var(--m-accent); outline-offset:2px; }
@@ -29,8 +31,9 @@ html,body,.app-shell { background:var(--m-paper); color:var(--m-ink); font-famil
 .map-page [hidden],.map-page[hidden] { display:none!important; }
 .map-page { color:var(--m-ink); line-height:1.6; }
 .map-page :is(h1,h2,h3,p) { margin:0; }
-.app-shell .map-page .rent-map { position:fixed; z-index:0; top:0; right:0; bottom:var(--m-bottom); left:0; overflow:hidden; background:var(--m-land); }
+.app-shell .map-page .rent-map { position:fixed; z-index:0; top:0; right:0; bottom:var(--m-bottom); left:0; overflow:hidden; }
 @media(min-width:761px),(max-height:500px) { .app-shell .map-page .rent-map { top:var(--m-top); } }
+.app-shell .rent-map,.app-shell .rent-map :is(.interactive-map,.leaflet-container) { background:var(--m-edge,var(--m-land)); }
 .buy-map { position:fixed; z-index:30; inset:0; pointer-events:none; }
 .buy-map > * { pointer-events:auto; }
 .map-pill { position:fixed; z-index:21; top:calc(var(--m-top) + 12px); left:12px; display:flex; align-items:center; gap:14px; width:400px; min-height:56px; padding:6px 20px; border:0; border-radius:28px; background:var(--m-paper); color:var(--m-ink); box-shadow:0 2px 12px var(--m-shade); font-family:var(--ui-font); text-align:start; cursor:pointer; }

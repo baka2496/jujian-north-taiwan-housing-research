@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useGoogleMaps } from "./GoogleMapsProvider";
+import { edgeColor, landOf } from "./map-edge";
 import type { MapEngine, MapPin } from "./map-engine";
+import { fromWorldPixel, worldPixel } from "./map-geo";
+import { loadMapBlocks } from "./site-data";
 
 export type MapCamera = { center: [number, number]; zoom: number };
 type Options = {
@@ -65,8 +68,30 @@ export function useMapEngine(containerRef: RefObject<HTMLDivElement | null>, cam
     };
   }, [cameraRef, canvasKey, compact, containerRef, failMap, mapKey]);
 
+  const engine = created?.canvasKey === canvasKey ? created.engine : null;
+  // 動態島那一排跟著地圖最上緣的顏色，離開地圖就還原
+  useEffect(() => {
+    if (!engine || compact) return;
+    const root = document.documentElement;
+    let stop: (() => void) | undefined, cancelled = false;
+    loadMapBlocks().then((file) => {
+      if (cancelled) return;
+      const land = landOf(file);
+      const paint = () => {
+        const container = containerRef.current;
+        if (!container?.clientWidth) return;
+        const zoom = engine.getZoom(), center = engine.getCenter(), middle = worldPixel(center[0], center[1], zoom);
+        const top = [-.4, 0, .4].map((part) => fromWorldPixel(middle.x + container.clientWidth * part, middle.y - container.clientHeight / 2, zoom));
+        root.style.setProperty("--m-edge", edgeColor(engine.kind, top, zoom, land));
+      };
+      paint();
+      stop = engine.onSettled(paint);
+    }).catch(() => { /* 沒有界線資料就用一般底色 */ });
+    return () => { cancelled = true; stop?.(); root.style.removeProperty("--m-edge"); };
+  }, [compact, containerRef, engine]);
+
   // Google 剛失敗的那一刻，舊地圖已經拆掉、新的還沒好；這時不能把舊地圖交出去
-  return { engine: created?.canvasKey === canvasKey ? created.engine : null, failed, canvasKey };
+  return { engine, failed, canvasKey };
 }
 
 const COVERS = ".map-price-legend, .map-tools-control > summary, .map-zoom-control, .leaflet-control-zoom, .leaflet-control-attribution, .gm-style-cc, .sheet, .map-pill, .rent-legend";
