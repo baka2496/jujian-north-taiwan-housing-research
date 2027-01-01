@@ -5,6 +5,7 @@ import { commuteHubs, projects, site, type Project } from './site-data';
 import { assessCandidate, compareByPrescreen, estimateLabels, estimateMedian, prescreenCandidate, type Needs, type OverReason, type Visit } from './decision';
 import { isMinorListing, matchesSearch, onlySpecialSales } from './catalogue';
 import { noChangeReason, priceChangeRank, priceChangeText } from './price-change';
+import { useBack } from './use-back';
 import Ruler, { Pick } from './Ruler';
 import { QuoteResult } from './AskingPrice';
 import { checkQuote } from './asking-price';
@@ -166,6 +167,8 @@ export default function DecisionWorkspace({ hidden: away, onOpen, onMethod, onNe
     dialog.current?.close(); setActive(null);
   }
   const show = (next: typeof tab) => { setTab(next); setQuery(''); setOnlyCheaper(false); setLimit(30); setPicked(null); window.scrollTo({ top: 0, behavior: 'instant' }); };
+  useBack('list', tab !== 'ruler', () => show('ruler'));
+  useBack('visit', active !== null, () => { dialog.current?.close(); setActive(null); });
   const withCurrent = (options: (readonly [string, string])[], value: string) => options.some(([key]) => key === value) ? options : [...options, [value, value] as const];
   return <>
     {!away && tab === 'ruler' && <section className="ruler-page">

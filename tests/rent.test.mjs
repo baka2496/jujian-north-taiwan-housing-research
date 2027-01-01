@@ -585,3 +585,13 @@ test("every city says who to call for managed rentals, and what to bring", async
   assert.deepEqual([telLink("0800-666-444"), telLink("0809-091-169"), telLink("0900-799-500")], ["tel:0800666444", "tel:0809091169", "tel:+886900799500"]);
   for (const phrase of ["戶籍謄本", "財產和所得清單", "存摺封面", "押金最多 2 個月房租", "政府的系統查得到就不用交"]) assert.ok(page.includes(phrase), phrase);
 });
+
+// 2027-01 手機的「上一頁」以前會從清單直接離開網站；申請與資格頁被擠在半個畫面裡
+test("the phone's back gesture closes the top layer, and reading steps get the whole screen", async () => {
+  const [hook, home, buy, page, css] = await Promise.all(["app/use-back.ts", "app/Home.tsx", "app/DecisionWorkspace.tsx", "app/RentWorkspace.tsx", "app/ruler.css"].map(read));
+  assert.match(hook, /pushState[\s\S]*popstate/);
+  for (const key of ["compare", "method", "filters"]) assert.ok(home.includes(`useBack("${key}"`), key);
+  for (const key of ["list", "visit"]) assert.ok(buy.includes(`useBack('${key}'`), key);
+  assert.match(page, /data-full=\{step === 'apply' \|\| step === 'check' \|\| step === 'managed'\}/);
+  assert.match(css, /\.rent-panel\[data-full="true"\] \{ top:var\(--rent-top\); height:auto; \}/);
+});

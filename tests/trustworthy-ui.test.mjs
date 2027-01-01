@@ -108,7 +108,7 @@ test("a shared project link names the project, and unknown ids fall back safely"
 
 test("opening a project has its own address, the back button closes it, and it is the one clicked", async () => {
   const home = await read("app/Home.tsx");
-  assert.match(home, /pushState\(\{ jujianDetail: true \}, "", urlForProject\(openProjectId\)\)/);
+  assert.match(home, /pushState\(\{ \.\.\.window\.history\.state, jujianDetail: true \}, "", urlForProject\(openProjectId\)\)/);
   assert.match(home, /addEventListener\("popstate", followUrl\)/);
   assert.match(home, /const active = \(detailOpen \? projectById\.get\(selectedId\) : undefined\) \|\|/);
   assert.match(home, /onClick=\{shareProject\}/);
