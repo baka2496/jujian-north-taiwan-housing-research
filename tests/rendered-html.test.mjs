@@ -421,6 +421,8 @@ test("the folded phone panel shows only its title and never covers the map credi
   // 2027-01-02 使用者傳手機截圖說「修好」：收合時露出半排按鈕，還蓋住 Google 標誌
   const css = await readFile(new URL("../app/map.css", import.meta.url), "utf8");
   assert.doesNotMatch(css, /\.sheet\[data-size="low"\] \{ height:/);
-  assert.match(css, /--m-peek:76px; --m-bottom:calc\(var\(--m-tabs\) \+ var\(--m-peek\)\)/);
+  assert.match(css, /--m-peek:56px; --m-bottom:calc\(var\(--m-tabs\) \+ var\(--m-peek\)\)/);
+  // 2027-01-02 使用者：「手機下方佔比很大」——分頁只留 50px，iPhone 底部那條橫線的留白也縮短
+  assert.match(css, /--m-safe:max\(0px,env\(safe-area-inset-bottom,0px\) - 14px\); --m-tabs:calc\(50px \+ var\(--m-safe\)\)/);
   assert.match(css, /\.sheet\[data-size="low"\] \.sheet-head \{ box-sizing:border-box; min-height:var\(--m-peek\)/);
 });
