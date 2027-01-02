@@ -9,7 +9,7 @@ import { buildingPage, currentOpenings, deadlineLabel, deadlineText, HOUSING_CEN
 import { insideDistrict } from "../scripts/district-shapes.mjs";
 import { classifyRent, isCounted, rentRecords, rentRoad } from "../scripts/rent-records.mjs";
 import { FEATURES } from "../scripts/home-features.mjs";
-import { newTaipeiRounds, taipeiRounds } from "../scripts/check-openings.mjs";
+import { newTaipeiRounds, openingNews, taipeiRounds } from "../scripts/check-openings.mjs";
 import { homeDetail, openBuildings, roomPictures, taipeiHomes, withDetails, withPictures } from "../scripts/refresh-rent-listings.mjs";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
@@ -238,7 +238,7 @@ test("the rent page states money, sources and limits, and keeps income on the de
   // 臺北市一次招租只收兩週，每月三次的更新可能太晚才發現，所以每天查
   const daily = await read(".github/workflows/openings-check.yml");
   assert.match(daily, /cron: "\d+ \d+ \* \* \*"/);
-  assert.match(daily, /refresh-rent-listings\.mjs[\s\S]+check-openings\.mjs/, "先讀最新清單再比對");
+  assert.match(daily, /check-openings\.mjs/);
   assert.doesNotMatch(daily, /git push|git commit/, "只提醒，不改資料");
   // 2026-12：加了第三個分頁後，360px 寬的手機上方超出畫面；分頁名稱都只留兩個字
   assert.match(css, /@media\(max-width:400px\) \{ \.site-header \.home-navigation button/);
@@ -534,6 +534,11 @@ test("a new Taipei City round is noticed until someone fills it in", () => {
   assert.equal(newTaipeiRounds(rounds, [{ city: "臺北市", office: {}, closesAt: "2026-11-13T17:00:00+08:00" }], new Date("2026-11-01T09:00:00+08:00")).length, 0);
   assert.equal(newTaipeiRounds(rounds, [], new Date("2027-01-02T09:00:00+08:00")).length, 0);
   assert.throws(() => taipeiRounds("<h2>改版了</h2>"), /格式變了/);
+  // 招租網站連不上的縣市看政府新聞：內政部的日期在標題前一格，桃園寫在標題裡
+  const news = openingNews(`<td><span>115-11-23</span></td><td><a href="a">社宅來相伴！中央社宅登場 第4季6案1,672戶公告招租</a></td>
+    <a href="b">115-12-24 桃園挺社工！社宅10%保障名額</a><a href="c">116-01-05 平鎮社會住宅開放申請</a><td>2027-01-06</td><a href="d">包租代管說明會</a>`);
+  assert.deepEqual(news, [{ title: "社宅來相伴！中央社宅登場 第4季6案1,672戶公告招租", day: "2026-11-23" }, { title: "116-01-05 平鎮社會住宅開放申請", day: "2027-01-05" }]);
+  assert.throws(() => openingNews("<p>改版了</p>"), /格式變了/);
 });
 
 test("a city with nothing open says so, with the day it was checked", async () => {

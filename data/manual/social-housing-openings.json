@@ -1,6 +1,7 @@
 {
   "note": "逐份讀過住都中心公告須知（PDF）和新北市住都中心申請須知後填寫；租金是首年月租、已含管理費、不含車位。截止日只寫在公告裡，官網的資料介面沒有這個欄位，所以要人工核對。新一季公告後，照同樣格式加一筆，過期的可以留著，網站會自動不顯示。縣市自己的社會住宅要填 office（哪個單位、電話、現場收件處），buildings 留空、photoBuilding 填 null，每個房型都要填 onlyFor：公告「各身分別分配房型」有「一般戶」就填 null，沒有就寫只收誰。latitude、longitude 是縣市政府門牌檔的位置（林口選手村的公告只寫路名，取文化一路一段和仁愛路二段的官方路口）。",
-  "idleNote": "idle 是縣市自己的社會住宅沒有在招租時，畫面寫的那一行；每次去官網看過就改 checkedAt。查不到的要寫查不到，不能寫成沒有。",
+  "centralCheckedAt": "2027-01-02",
+  "idleNote": "idle 是縣市自己的社會住宅沒有在招租時，畫面寫的那一行；每次去官網看過就改 checkedAt；centralCheckedAt 是最後一次看住都中心公告的日期。每天的檢查只提醒這些日期之後的新聞。查不到的要寫查不到，不能寫成沒有。",
   "idle": {
     "臺北市": { "text": "現在沒有招租 先登記 有招租會通知", "url": "https://uni-one.thurc.org.taipei/", "checkedAt": "2027-01-02" },
     "新北市": { "text": "現在沒有招租 2026 年是 6 月和 12 月開放申請", "url": "https://www.nthurc.org.tw/leasing-news/residential-area", "checkedAt": "2027-01-02" },

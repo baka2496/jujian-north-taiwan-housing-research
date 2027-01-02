@@ -18,7 +18,7 @@ const commute = await readJson("commute.json");
 const sales = await readJson("sales.json");
 const rents = await readJson("rents.json");
 const rentListings = await readJson("rent-listings.json");
-const { openings, idle } = await readManualJson("social-housing-openings.json");
+const { openings, idle, centralCheckedAt } = await readManualJson("social-housing-openings.json");
 const { cities: managedCities } = await readManualJson("managed-agencies.json");
 const qualityAudits = await readManualJson("quality-audits.json");
 const regionalSupplySource = await readManualJson("regional-supply-source.json");
@@ -179,6 +179,7 @@ for (const home of rentListings.homes.items) {
   fail(insideDistrict(home.city, home.district, home.latitude, home.longitude), `包租代管房源 ${home.id} 的位置不在${home.district}`);
   fail([home.latitude, home.longitude].every((value) => Number(value.toFixed(3)) === value), `包租代管房源 ${home.id} 的位置寫得太細`);
 }
+fail(/^\d{4}-\d{2}-\d{2}$/u.test(centralCheckedAt), "缺少最後一次看住都中心公告的日期（centralCheckedAt）");
 fail(new Set(openings.map((opening) => opening.id)).size === openings.length, "社宅招租公告 ID 重複");
 for (const opening of openings) {
   fail(cities.includes(opening.city) && opening.rooms.length > 0, `${opening.name} 的縣市或房型無效`);
