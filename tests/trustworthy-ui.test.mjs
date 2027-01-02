@@ -131,7 +131,7 @@ test("unreviewed quality is never coloured like a pass", async () => {
 test("the requirements are native menus behind one pill, so results are on the first screen", async () => {
   const workspace = await read("app/DecisionWorkspace.tsx");
   const sentence = workspace.slice(workspace.indexOf('<div className="needs">'), workspace.indexOf('className="map-chips"'));
-  for (const label of ["縣市", "行政區", "室內坪數", "屋齡", "車位", "電梯", "單程最多幾分鐘"]) assert.ok(sentence.includes(` label="${label}"`), label);
+  for (const label of ["縣市", "行政區", "室內坪數", "還在賣或屋齡", "車位", "電梯", "單程最多幾分鐘"]) assert.ok(sentence.includes(` label="${label}"`), label);
   assert.equal(sentence.match(/<input/g).length, 2, "只有案名和預算要打字");
   assert.match(await read("app/Pick.tsx"), /<select aria-label=\{label\}/);
 });

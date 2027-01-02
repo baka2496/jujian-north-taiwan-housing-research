@@ -32,12 +32,12 @@ test("opens with buyer requirements, evidence gaps, and historical research", as
   for (const name of ["買", "社會住宅", "包租代管", "記住的"]) assert.ok(html.includes(`>${name}</button>`), name);
   assert.doesNotMatch(html, /外部房源|查建案履歷|選屋工作台/);
   // 2027-01-02 使用者：標題下那一行「很佔空間」——提醒留在清單最下面
-  assert.match(html, /<footer class="decision-footer"><button[^>]*>成交估算 不是在售房源/);
+  assert.match(html, /<footer class="decision-footer"><button[^>]*>依半年內簽約判斷 價格是估算/);
   assert.match(html, /class="sheet-head">(?:(?!<\/div>)[\s\S])*個建案<\/h1><\/div>/);
-  // 預設底線（2,000 萬、室內 20 坪、5 年內、含車位）要真的影響首屏的數量：和用同一套計算自己數一次的結果相同
+  // 預設底線（2,000 萬、室內 20 坪、還在賣、含車位）要真的影響首屏的數量：和用同一套計算自己數一次的結果相同
   const [{ default: site }, { estimateMedian, prescreenCandidate }, { isMinorListing }] = await Promise.all(["../app/generated/index.js", "../app/decision.ts", "../app/catalogue.ts"].map((path) => import(path)));
-  const needs = { budget: 2000, indoor: 20, elevator: true, parking: true, maxAge: 5, destinationA: "", destinationB: "", commute: 40 }, today = "";
-  const expected = site.projects.filter((project) => project.city === "新北市" && !isMinorListing(project) && !prescreenCandidate({ ...needs, budget: 100000 }, project, today, site.commute.hubs).overReasons.length && (estimateMedian(needs, project) ?? Infinity) <= 2000);
+  const needs = { budget: 2000, indoor: 20, elevator: true, parking: true, maxAge: 5, selling: true, destinationA: "", destinationB: "", commute: 40 }, today = "";
+  const expected = site.projects.filter((project) => project.city === "新北市" && !isMinorListing(project) && !prescreenCandidate({ ...needs, budget: 100000 }, project, today, site.commute.hubs).overReasons.length && ((estimateMedian(needs, project) ?? Infinity) <= 2000 || project.selling.level === "new"));
   const shown = Number(html.replaceAll("<!-- -->", "").match(/<h1>([\d,]+) 個建案<\/h1>/)[1].replace(",", ""));
   assert.ok(shown > 0);
   assert.equal(shown, expected.length);
@@ -411,7 +411,7 @@ test("each screen keeps to few buttons, and the words that prevent misreading st
   assert.equal(workspace.match(/setShowHidden\(/g).length, 1);
   for (const level of ["'tight'", "'unknown'", "'within'"]) assert.ok(workspace.includes(`s.prescreen.level !== 'over' && s.prescreen.budget.level === ${level}`), level);
   // 清單和地圖只列買得起的，兩邊數量才會一樣
-  assert.match(workspace, /s\.prescreen\.budget\.level !== 'within' \|\| isMinor\(s\.project\)/);
+  assert.match(workspace, /s\.prescreen\.budget\.level !== 'within' && !isNew\(s\.project\) \|\| isMinor\(s\.project\)/);
   assert.equal(home.match(/setMethodOpen\(true\)/g).length, 3);
   // 字少了，會影響判斷的提醒不能少
   for (const phrase of ["位置未確認", "不是在售", "品質尚未查核", "不代表一定沒有問題", "尚未含完整稅金", "不能直接判定仍是預售屋"]) assert.ok((home + await readFile(new URL("../app/MapExplorer.tsx", import.meta.url), "utf8")).includes(phrase), phrase);

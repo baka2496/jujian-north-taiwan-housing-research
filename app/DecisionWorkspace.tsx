@@ -5,6 +5,7 @@ import { commuteHubs, projects, site, type Project } from './site-data';
 import { assessCandidate, compareByPrescreen, estimateLabels, estimateMedian, prescreenCandidate, type Needs, type OverReason, type Visit } from './decision';
 import { isMinorListing, matchesSearch, onlySpecialSales } from './catalogue';
 import { noChangeReason, priceChangeRank, priceChangeText } from './price-change';
+import { sellingText } from './selling';
 import { useBack } from './use-back';
 import { PickRow } from './Pick';
 import PriceBars from './PriceBars';
@@ -21,7 +22,7 @@ import './decision.css';
 const sinyiCity: Record<string, string> = { 臺北市: 'Taipei-city', 新北市: 'NewTaipei-city', 桃園市: 'Taoyuan-city', 新竹市: 'Hsinchu-city', 新竹縣: 'Hsinchu-county' };
 
 type Plan = { needs: Needs; city: string; district: string; saved: string[]; visits: Record<string, Visit>; archives?: { projectId: string; visit: Visit }[] };
-const initial: Plan = { needs: { budget: 2000, indoor: 20, maxAge: 5, elevator: true, parking: true, destinationA: '', destinationB: '', commute: 40 }, city: '新北市', district: '全部', saved: [], visits: {} };
+const initial: Plan = { needs: { budget: 2000, indoor: 20, maxAge: 5, selling: true, elevator: true, parking: true, destinationA: '', destinationB: '', commute: 40 }, city: '新北市', district: '全部', saved: [], visits: {} };
 const storageKey = 'jujian-decision-v1';
 const tasks = [
   ['sale', '還有哪一戶可看？含車位總價多少'],
@@ -37,7 +38,7 @@ function restore(value: string): Plan {
   const needs = { ...initial.needs };
   for (const key of ['budget', 'indoor', 'maxAge', 'commute'] as const) if (Number.isFinite(data.needs[key]) && data.needs[key] >= 0) needs[key] = data.needs[key];
   for (const key of ['destinationA', 'destinationB'] as const) if (typeof data.needs[key] === 'string') needs[key] = data.needs[key];
-  for (const key of ['elevator', 'parking'] as const) if (typeof data.needs[key] === 'boolean') needs[key] = data.needs[key];
+  for (const key of ['elevator', 'parking', 'selling'] as const) if (typeof data.needs[key] === 'boolean') needs[key] = data.needs[key];
   const visits: Record<string, Visit> = {};
   for (const [id, raw] of Object.entries(data.visits)) {
     if (!raw || typeof raw !== 'object') continue;
@@ -49,7 +50,7 @@ function restore(value: string): Plan {
   return { needs, city: typeof data.city === 'string' ? data.city : initial.city, district: typeof data.district === 'string' ? data.district : '全部', archives: Array.isArray(data.archives) ? data.archives : [], saved: data.saved.filter((id: unknown) => typeof id === 'string' && projects.some(p => p.id === id)), visits };
 }
 
-const reasonLabels: Record<OverReason, string> = { age: '尚無完工登記或屋齡太久', budget: '估計超出預算', elevator: '沒有電梯', commute: '車程太遠' };
+const reasonLabels: Record<OverReason, string> = { selling: '看不出還在賣', age: '尚無完工登記或屋齡太久', budget: '估計超出預算', elevator: '沒有電梯', commute: '車程太遠' };
 
 /** 詳細頁也要用到條件、清單與看屋紀錄，所以把這些和改它們的方法一起交出去 */
 export type Buyer = { city: string; needs: Needs; today: string; visits: Record<string, Visit>; saved: string[]; toggle: (id: string) => void; record: (project: Project) => void };
@@ -65,7 +66,7 @@ function BuyMap({ shapes, panel, pinsKey, openId, needs, city, group, onHomes }:
   const pins = useMemo(() => {
     const ids = new Set(pinsKey.split(','));
     return projects.filter(p => (ids.has(p.id) || p.id === openId) && onMap(p)).map(p => {
-      const total = estimateMedian(needs, p), text = total === null ? p.price ? `每坪 ${p.price.median} 萬` : '成交不足' : `${money(total)} 萬`;
+      const total = estimateMedian(needs, p), text = total === null ? p.price ? `每坪 ${p.price.median} 萬` : p.selling ? '剛開賣' : '成交不足' : `${money(total)} 萬`;
       return { id: p.id, point: [p.latitude, p.longitude] as [number, number], text, label: `${p.name} ${text}` };
     });
   }, [pinsKey, openId, needs]);
@@ -132,14 +133,16 @@ export default function DecisionWorkspace({ hidden: away, saved: showSaved, open
   ).map(project => ({ project, prescreen: prescreenCandidate(plan.needs, project, today, commuteHubs) })).sort(compareByPrescreen), [plan.city, plan.district, plan.saved, plan.needs, query, tab, today]);
   // 「我的清單」和搜尋照使用者選的顯示；探索時先收起不符條件的，以及少於 10 戶或用地號當名稱的小案，用同一個按鈕打開
   const isMinor = (p: Project) => tab !== 'saved' && !query.trim() && isMinorListing(p);
-  const isHidden = (s: typeof screened[number]) => tab !== 'saved' && (s.prescreen.level === 'over' || s.prescreen.budget.level !== 'within' || isMinor(s.project)); // 清單和地圖用同一份，兩邊的數量才會一樣
+  // 剛開賣的還沒有成交，估不出總價，但正是在賣的，不收起來
+  const isNew = (p: Project) => Boolean(plan.needs.selling) && p.selling?.level === 'new';
+  const isHidden = (s: typeof screened[number]) => tab !== 'saved' && (s.prescreen.level === 'over' || s.prescreen.budget.level !== 'within' && !isNew(s.project) || isMinor(s.project)); // 清單和地圖用同一份，兩邊的數量才會一樣
   const hidden = screened.filter(isHidden);
   // 每個建案只算進第一個原因，加起來會等於總數
   const hiddenReasons = [
     ...(Object.keys(reasonLabels) as OverReason[]).map(reason => ({ label: reasonLabels[reason], count: hidden.filter(s => s.prescreen.level === 'over' && s.prescreen.overReasons[0] === reason).length })),
     { label: '便宜的戶別才可能買得起', count: hidden.filter(s => s.prescreen.level !== 'over' && s.prescreen.budget.level === 'tight').length },
-    { label: '成交不足 估不出總價', count: hidden.filter(s => s.prescreen.level !== 'over' && s.prescreen.budget.level === 'unknown').length },
-    { label: '不到 10 戶的小案', count: hidden.filter(s => s.prescreen.level !== 'over' && s.prescreen.budget.level === 'within').length },
+    { label: '成交不足 估不出總價', count: hidden.filter(s => s.prescreen.level !== 'over' && s.prescreen.budget.level === 'unknown' && !isNew(s.project)).length },
+    { label: '不到 10 戶的小案', count: hidden.filter(s => s.prescreen.level !== 'over' && s.prescreen.budget.level === 'within' || s.prescreen.level !== 'over' && isNew(s.project)).length },
   ].filter(item => item.count > 0);
   const visibleScreened = showHidden ? screened : screened.filter(s => !isHidden(s));
   const cheaper = visibleScreened.map(s => s.project).filter(p => p.priceChange?.level === 'cheaper');
@@ -206,7 +209,7 @@ export default function DecisionWorkspace({ hidden: away, saved: showSaved, open
           // 只有真的不符合、接近上限或使用者自己記過的才多寫一句；其餘細節放在詳細頁。
           const reason = visit?.decision === '先排除' ? '我已排除' : failures[0]?.detail || (estimate.level === 'over' ? estimate.short : estimate.level === 'tight' ? estimateLabels.tight : '');
           return <li key={p.id}>
-            <button type="button" className="decision-row" onClick={() => onOpen(p.id)}><span><b>{p.name}</b><small>{plan.city === p.city && tab === 'discover' ? p.district : `${p.city}${p.district}`}{!onMap(p) && ' 位置未確認'}</small></span><strong>{estimate.budget.total || (p.price ? `每坪 ${p.price.median} 萬` : onlySpecialSales(p) ? p.priceEvidence.statusLabel : '成交不足')}</strong></button>
+            <button type="button" className="decision-row" onClick={() => onOpen(p.id)}><span><b>{p.name}</b><small>{plan.city === p.city && tab === 'discover' ? p.district : `${p.city}${p.district}`}{p.selling && ` ${sellingText(p.selling)}`}{!onMap(p) && ' 位置未確認'}</small></span><strong>{estimate.budget.total || (p.price ? `每坪 ${p.price.median} 萬` : onlySpecialSales(p) ? p.priceEvidence.statusLabel : p.selling ? '剛開賣' : '成交不足')}</strong></button>
             {reason && <p>{reason}</p>}
             {(onlyCheaper || tab === 'saved') && p.priceChange && p.priceChange.level !== 'same' && <p>同樣的房子{priceChangeText(p.priceChange)}</p>}
             {(quote?.status === 'loading' || quote?.status === 'unavailable') && <p>{quote.message}</p>}
@@ -222,7 +225,7 @@ export default function DecisionWorkspace({ hidden: away, saved: showSaved, open
     <section className="map-page buy-map" hidden={away || showSaved && !openPlaced} data-detail={Boolean(openId)} aria-label="買房地圖">
       {shapes ? <BuyMap shapes={shapes} panel={panel} pinsKey={pinsKey} openId={openId} needs={needs} city={plan.city} group={group} onHomes={ids => { if (ids.length === 1) return onOpen(ids[0]); setGroup(ids); setSize(now => now === 'full' ? 'mid' : now); toTop(); }} />
         : <div className="rent-map rent-map-empty" role={shapes === null ? 'alert' : 'status'}>{shapes === null ? '地圖暫時無法載入 清單一樣可以用' : '地圖載入中…'}</div>}
-      <button type="button" className="map-pill" onClick={() => setEditing(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg><span><b>{query.trim() || `${place} ${needs.budget.toLocaleString('en-US')} 萬以內`}</b><small>{needs.indoor} 坪　{needs.maxAge ? `${needs.maxAge} 年內` : '新舊都可'}　{needs.parking === false ? '不含車位' : '含車位'}</small></span></button>
+      <button type="button" className="map-pill" onClick={() => setEditing(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg><span><b>{query.trim() || `${place} ${needs.budget.toLocaleString('en-US')} 萬以內`}</b><small>{needs.indoor} 坪　{needs.selling ? '還在賣' : needs.maxAge ? `${needs.maxAge} 年內` : '新舊都可'}　{needs.parking === false ? '不含車位' : '含車位'}</small></span></button>
       <Sheet panel={panel} body={body} label={editing ? '找房條件' : '符合的建案'} size={size} onSize={setSize} full={editing}
         head={editing ? <><button type="button" className="round" aria-label="回到地圖" onClick={() => setEditing(false)}><BackArrow /></button><h2>想找怎樣的房子</h2></>
           : <h1>{here?.length ? `這裡 ${here.length} 個建案` : `${matching.length.toLocaleString('en-US')} 個建案`}</h1>}
@@ -235,7 +238,7 @@ export default function DecisionWorkspace({ hidden: away, saved: showSaved, open
             onBlur={() => { const value = Number(typed?.replace(/[,\s]/g, '')); if (Number.isFinite(value) && value > 0) need('budget', Math.min(100000, value)); setTyped(null); }} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} /><small>萬</small></label>
             <PriceBars values={totals} value={limitNow} step={50} label="總預算" unit="萬" onValue={(value, done) => { if (!done) return setBudget(value); setBudget(null); need('budget', value); }} /></section>
           <PickRow name="室內" label="室內坪數" value={needs.indoor} options={[...new Set([10, 15, 20, 25, 30, 35, 40, 50, 60, needs.indoor])].sort((a, b) => a - b).map(size => [size, `${size} 坪以上`] as const)} onChange={size => need('indoor', size)} />
-          <PickRow name="屋齡" label="屋齡" value={needs.maxAge} options={[...new Set([0, 3, 5, 10, needs.maxAge])].sort((a, b) => a - b).map(years => [years, years ? `${years} 年內` : '新舊都可'] as const)} onChange={years => need('maxAge', years)} />
+          <PickRow name="房子" label="還在賣或屋齡" value={needs.selling ? -1 : needs.maxAge} options={[[-1, '還在賣的'] as const, ...[...new Set([3, 5, 10, needs.maxAge])].filter(years => years > 0).sort((a, b) => a - b).map(years => [years, `完工 ${years} 年內`] as const), [0, '全部'] as const]} onChange={years => setPlan(p => ({ ...p, needs: { ...p.needs, selling: years < 0, maxAge: years < 0 ? p.needs.maxAge : years } }))} />
           <PickRow name="車位" label="車位" value={needs.parking === false ? 'no' : 'yes'} options={[['yes', '要'], ['no', '不用']]} onChange={parking => need('parking', parking === 'yes')} />
           <PickRow name="電梯" label="電梯" value={needs.elevator ? 'yes' : 'no'} options={[['yes', '要'], ['no', '沒有也可以']]} onChange={elevator => need('elevator', elevator === 'yes')} />
           {(['destinationA', 'destinationB'] as const).map((key, index) => (index === 0 || needs.destinationA || needs.destinationB) && <PickRow key={key} name={index ? '家人開車上班到' : '我開車上班到'} label={index ? '家人的上班地點' : '上班地點'} value={needs[key]} options={withCurrent([['', '不限'], ...commuteHubs.map(name => [name, name] as const)], needs[key])} onChange={place => need(key, place)} />)}
@@ -252,7 +255,7 @@ export default function DecisionWorkspace({ hidden: away, saved: showSaved, open
             <p><span>{hidden.length.toLocaleString('en-US')} 個不符條件</span><button type="button" className="map-chip" aria-pressed={showHidden} onClick={() => setShowHidden(v => !v)}>{showHidden ? '收起' : '顯示'}</button></p>
             {showHidden && <ul>{hiddenReasons.map(item => <li key={item.label}><span>{item.label}</span><b>{item.count}</b></li>)}</ul>}
           </div>}
-          <footer className="decision-footer"><button type="button" className="quiet" onClick={onMethod}>成交估算 不是在售房源</button><span>成交資料更新至 {site.generatedAt.slice(0, 10)}</span><a href={`https://www.sinyi.com.tw/buy/list/${sinyiCity[plan.city] || 'NewTaipei-city'}/presale/default-desc/1`} target="_blank" rel="noopener noreferrer">看信義房屋在售物件 ↗</a><ThemeToggle /></footer>
+          <footer className="decision-footer"><button type="button" className="quiet" onClick={onMethod}>{needs.selling ? '依半年內簽約判斷 價格是估算' : '成交估算 不是在售房源'}</button><span>成交資料更新至 {site.generatedAt.slice(0, 10)}</span><a href={`https://www.sinyi.com.tw/buy/list/${sinyiCity[plan.city] || 'NewTaipei-city'}/presale/default-desc/1`} target="_blank" rel="noopener noreferrer">看信義房屋在售物件 ↗</a><ThemeToggle /></footer>
         </>}
       </Sheet>
     </section>
