@@ -844,8 +844,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .map-group-pin > span { opacity:.6; }
 .map-pin-host:focus-visible { outline:3px solid rgba(5,150,105,.4); border-radius:999px; }
 .map-explorer .map-tools-control { border-radius:12px; box-shadow:var(--ui-shadow-md); }
-.leaflet-control-zoom { border:0!important; border-radius:12px!important; overflow:hidden; box-shadow:var(--ui-shadow-md)!important; }
-.leaflet-control-zoom a { width:36px!important; height:36px!important; line-height:36px!important; color:var(--ui-text)!important; border-color:var(--ui-border)!important; }
 .amenity-poi-marker { box-shadow:0 3px 10px rgba(15,23,42,.2); }
 
 /* 2026-11 使用者：「左邊這個很難用」。地區清單：一個數字、依縣市分組、字大好點 */
@@ -880,10 +878,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .map-overlay-layer { position:absolute; left:0; top:0; }
 .map-overlay-pin { position:absolute; font-family:var(--ui-font); line-height:normal; cursor:pointer; }
 .map-overlay-pin:hover,.map-overlay-pin:focus-visible { z-index:2000!important; }
-.map-zoom-control { display:flex; flex-direction:column; margin:0 10px 12px; overflow:hidden; border-radius:12px; background:#fff; box-shadow:var(--ui-shadow-md); }
-.map-zoom-control button { width:44px; height:44px; padding:0; border:0; background:#fff; color:var(--ui-text); font:600 22px/1 var(--ui-font); cursor:pointer; }
-.map-zoom-control button + button { border-top:1px solid var(--ui-border); }
-.map-zoom-control button:hover { background:#f1f5f9; }
 
 /* 2026-12：一個區塊一個房價。文字直接寫在區塊上，不再疊一層白色標籤 */
 .map-area-label { width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--ui-text); white-space:nowrap; text-shadow:0 0 2px #fff,0 0 3px #fff,0 0 4px #fff,0 1px 5px #fff,0 -1px 5px #fff; }

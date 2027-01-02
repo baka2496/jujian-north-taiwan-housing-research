@@ -57,7 +57,6 @@ html,body,.app-shell { color:var(--m-ink); font-family:var(--ui-font); }
 .sheet-grab { display:none; }
 .sheet-body { flex:1; min-height:0; padding:4px 20px 24px; overflow:auto; overscroll-behavior:contain; }
 .sheet-foot { flex:none; padding:12px 20px; border-top:1px solid var(--m-line); }
-.app-shell .quiet { min-height:0; margin:-8px 0 0; padding:8px 0; border:0; background:none; color:var(--m-sub); font:400 14px/1.4 var(--ui-font); cursor:pointer; }
 .app-shell .round { display:grid; flex:none; place-items:center; width:44px; min-width:44px; height:44px; min-height:0; padding:0; border:0; border-radius:22px; background:var(--m-soft); color:var(--m-ink); cursor:pointer; }
 .app-shell .main-button { display:flex; align-items:center; justify-content:center; width:100%; min-height:52px; padding:0 24px; border:0; border-radius:26px; background:var(--m-accent); color:var(--m-on); font:700 17px/1.2 var(--ui-font); cursor:pointer; }
 .app-shell .main-button[aria-pressed="true"] { background:var(--m-soft); color:var(--m-accent); }
@@ -123,7 +122,8 @@ html,body,.app-shell { color:var(--m-ink); font-family:var(--ui-font); }
 .app-shell .decision-hidden-note p { display:flex; align-items:center; justify-content:space-between; }
 .decision-hidden-note ul { margin:0; padding:0; list-style:none; }
 .decision-hidden-note li { display:flex; justify-content:space-between; padding:6px 0; }
-.app-shell .decision-footer { display:flex; flex-wrap:wrap; align-items:center; gap:0 20px; margin:12px 0 0; padding:8px 0; border:0; color:var(--m-sub); font-size:13px; }
+.app-shell .decision-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:0 20px; margin:12px 0 0; padding:8px 0; border:0; color:var(--m-sub); font-size:13px; }
+.app-shell .decision-footer .quiet { min-height:44px; padding:0; border:0; background:none; color:var(--m-sub); font:400 13px/1.4 var(--ui-font); cursor:pointer; }
 .decision-footer a { padding:12px 0; color:var(--m-sub); }
 .decision-footer .theme-toggle { margin-left:auto; }
 @media(min-width:761px),(max-height:500px) { .app-shell .decision-footer .theme-toggle { display:none; } }
@@ -267,7 +267,6 @@ html,body,.app-shell { color:var(--m-ink); font-family:var(--ui-font); }
   .app-shell .compare-bar { bottom:var(--m-tabs); }
   .app-shell .filter-bar { top:0; }
   .app-shell .filter-bar .global-search input { height:44px; }
-  .leaflet-control-zoom a { width:44px!important; height:44px!important; line-height:44px!important; }
   .app-shell :is(.map-price-legend,.map-price-legend small,.map-results-heading *) { font-size:13px; }
   .app-shell .drawer-content a { display:inline-block; padding-block:11px; }
   .rent-workspace .rent-links a { display:block; padding-block:10px 2px; }

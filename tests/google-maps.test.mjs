@@ -91,13 +91,7 @@ test("map positions and zoom fitting are correct", () => {
   assert.ok(Number.isFinite(worldPixel(...taipei).x));
 });
 
-test("labels are placed again once Google has put the zoom buttons on the map", async () => {
-  // 2026-12 手機第一眼：縮放按鈕蓋住「29,500」和新店區的價格，因為 Google 比標籤晚放上按鈕
-  const google = await readFile(new URL("../app/map-engine-google.ts", import.meta.url), "utf8");
-  assert.match(google, /new ResizeObserver\(\(\) => settled\.forEach/);
-  assert.match(google, /controlPlaced\.observe\(control\)/);
-  assert.match(google, /settled\.add\(callback\)/);
-  assert.match(google, /controlPlaced\.disconnect\(\)/);
+test("map labels leave room for the Google logo", async () => {
   // 2026-12 滿版租房地圖：左下角的「楊梅區 16,000」和 Google 標誌疊在一起
   const hook = await readFile(new URL("../app/use-map-engine.ts", import.meta.url), "utf8");
   assert.match(hook, /engine\.kind === "google" \? \[\{ x: GOOGLE_LOGO\.width \/ 2, y: frame\.height - GOOGLE_LOGO\.height \/ 2/);

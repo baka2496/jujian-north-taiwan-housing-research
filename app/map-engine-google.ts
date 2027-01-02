@@ -131,24 +131,6 @@ export async function createGoogleEngine(container: HTMLElement, options: MapEng
     }
   };
 
-  // Google 比標籤晚放上按鈕：按鈕一出現就通知畫面重排標籤，否則第一眼會有價格被按鈕蓋住
-  const settled = new Set<() => void>();
-  const controlPlaced = new ResizeObserver(() => settled.forEach((callback) => callback()));
-  if (!options.compact) {
-    const control = document.createElement("div");
-    control.className = "map-zoom-control";
-    for (const [text, label, step] of [["+", "放大地圖", 1], ["−", "縮小地圖", -1]] as const) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = text;
-      button.setAttribute("aria-label", label);
-      button.addEventListener("click", () => { options.onUserNavigate(); map.setZoom(zoom() + step); });
-      control.appendChild(button);
-    }
-    map.controls[maps.ControlPosition.RIGHT_BOTTOM].push(control);
-    controlPlaced.observe(control);
-  }
-
   let destroyed = false;
   const fail = () => { if (!destroyed) options.onFailure(); };
   failureListeners.add(fail);
@@ -173,15 +155,13 @@ export async function createGoogleEngine(container: HTMLElement, options: MapEng
     setAreas,
     onSettled: (callback) => {
       const listener = map.addListener("idle", callback);
-      settled.add(callback);
-      return () => { listener.remove(); settled.delete(callback); };
+      return () => listener.remove();
     },
     resize: () => { /* Google 地圖會自己跟著容器大小調整 */ },
     destroy: () => {
       destroyed = true;
       failureListeners.delete(fail);
       errorWatcher.disconnect();
-      controlPlaced.disconnect();
       stopListening();
       pinLayer.setMap(null);
       poiLayer.setMap(null);

@@ -13,16 +13,11 @@ export async function createLeafletEngine(container: HTMLElement, options: MapEn
   leaflet.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: MAX_ZOOM, updateWhenIdle: false, updateInterval: 120, keepBuffer: 4, attribution: "© OpenStreetMap contributors",
   }).addTo(map);
-  if (!options.compact) leaflet.control.zoom({ position: "bottomright" }).addTo(map);
   leaflet.control.attribution({ position: "bottomright", prefix: false }).addTo(map);
   const pinLayer = leaflet.layerGroup().addTo(map);
   const poiLayer = leaflet.layerGroup().addTo(map);
 
-  const zoomControlClick = (event: MouseEvent) => {
-    if (event.target instanceof Element && event.target.closest(".leaflet-control-zoom")) options.onUserNavigate();
-  };
   map.on("dragstart", options.onUserNavigate);
-  container.addEventListener("click", zoomControlClick, true);
   const stopListening = listenForUserNavigation(container, options.onUserNavigate);
 
   const iconFor = (pin: MapPin) => leaflet.divIcon({
@@ -85,7 +80,6 @@ export async function createLeafletEngine(container: HTMLElement, options: MapEn
     resize: () => { map.invalidateSize({ animate: false, pan: true }); },
     destroy: () => {
       map.off("dragstart", options.onUserNavigate);
-      container.removeEventListener("click", zoomControlClick, true);
       stopListening();
       map.remove();
     },
