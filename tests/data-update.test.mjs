@@ -5,7 +5,7 @@ import { deflateRawSync } from "node:zlib";
 import { updateProblems } from "../scripts/check-update-size.mjs";
 import { carryOverRoutes, needsOfficialLookup, needsRetry, reusableAmenity } from "../scripts/enrich-amenities.mjs";
 import { referencePeakDate } from "../scripts/enrich-route-times.mjs";
-import { readZipEntries, releasesIn, seasonsIn } from "../scripts/official-sales.mjs";
+import { emptyReleasesExpected, readZipEntries, releasesIn, seasonsIn } from "../scripts/official-sales.mjs";
 import { latestTransactions } from "../scripts/transaction-records.mjs";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
@@ -27,7 +27,8 @@ function zipOf(files) {
 
 // 2026-12：季度檔只到 8 月、本期只有 10 天，中間的成交每次更新都被蓋掉（大河吾疆 12 筆成交消失）。
 test("sales between the last season file and the current release are not lost", () => {
-  assert.ok(priceCoverage.releases?.length >= 1, "沒有合併過去各期的成交");
+  // 季度檔剛公布時官方會清空過去各期，這時最新一季要是剛結束的那一季
+  assert.ok(priceCoverage.releases?.length >= 1 || emptyReleasesExpected([priceCoverage.historyTo], new Date(`${priceCoverage.checkedAt}T04:00:00Z`)), "沒有合併過去各期的成交");
   const months = new Set(projects.map((project) => project.price?.latestDate?.slice(0, 7)).filter(Boolean));
   const latest = [...months].sort().at(-1);
   for (let back = 0; back < 4; back += 1) {

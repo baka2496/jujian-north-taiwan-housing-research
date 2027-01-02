@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fetchBytes, normalizeName, parseCsv, rocToIso, todayTaipei } from "./data-utils.mjs";
 import { downloadOfficialSales, FIRST_SEASON, officialSaleRows } from "./official-sales.mjs";
+import { matchSaleNames, rowsOf } from "./sale-names.mjs";
 import { saleRecords, saveSales } from "./sale-records.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -117,25 +118,27 @@ async function refreshPrices(missing) {
   const a7 = groupSales(await officialRows("h", "桃園市"), "龜山區");
   const linkou = await linkouTransactions();
   const sales = new Map();
+  const aliasesIn = (source, city, district) => matchSaleNames(payload.projects.filter((project) => project.city === city && project.district === district), new Map([...new Set([...source.grouped.keys(), ...source.excluded.keys()])].map((name) => [name, [...(source.grouped.get(name) ?? []), ...(source.excluded.get(name) ?? [])].map((row) => ({ ...row, 縣市: city }))])));
+  const aliases = new Map([...aliasesIn(a7, "桃園市", "龜山區"), ...aliasesIn(linkou, "新北市", "林口區")]);
   const regionStats = { A7: { matched: 0, unmatched: 0 }, 林口: { matched: 0, unmatched: 0 } };
 
   for (const project of payload.projects) {
     if (!["林口", "A7"].includes(project.region)) continue;
     const source = project.region === "A7" ? a7 : linkou;
     const ambiguousName = payload.projects.filter((item) => item.city === project.city && item.district === project.district && normalizeName(item.name) === normalizeName(project.name)).length > 1;
-    const rows = ambiguousName ? [] : source.grouped.get(normalizeName(project.name)) || [];
+    const rows = ambiguousName ? [] : rowsOf(project, source.grouped, aliases);
     const sourceUrl = officialPage;
     Object.assign(project, saleFacts(rows));
     sales.set(project.id, saleRecords(rows));
     if (rows.length) {
       project.price = summarize(rows, { unitPrice: "單價元平方公尺", date: "交易年月日" }, OFFICIAL_LABEL);
-      project.priceEvidence = matchedEvidence(project, rows, checkedAt, sourceUrl, "土地位置建物門牌", `建案名稱正規化完全相符；${SALE_SCOPE}`);
+      project.priceEvidence = matchedEvidence(project, rows, checkedAt, sourceUrl, "土地位置建物門牌", `建案名稱相符，寫法不同時另外核對路名；${SALE_SCOPE}`);
       project.dataCompleteness = Math.max(project.dataCompleteness || 0, 90);
       regionStats[project.region].matched += 1;
     } else {
       project.price = null;
       project.priceEvidence = unmatchedEvidence(checkedAt, sourceUrl);
-      const special = specialSaleLabel(source.excluded.get(normalizeName(project.name)));
+      const special = specialSaleLabel(rowsOf(project, source.excluded, aliases));
       if (special) Object.assign(project.priceEvidence, { statusLabel: special, matchMethod: `建案名稱正規化完全相符；${SALE_SCOPE}` });
       if (ambiguousName) { project.priceEvidence.status = "source-no-match"; project.priceEvidence.statusLabel = "同名建案待人工歸戶"; }
       project.dataCompleteness = Math.min(project.dataCompleteness || 70, 70);

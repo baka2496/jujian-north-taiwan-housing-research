@@ -32,7 +32,7 @@ test("opens with buyer requirements, evidence gaps, and historical research", as
   for (const name of ["買", "社會住宅", "包租代管", "記住的"]) assert.ok(html.includes(`>${name}</button>`), name);
   assert.doesNotMatch(html, /外部房源|查建案履歷|選屋工作台/);
   // 2027-01-02 使用者：標題下那一行「很佔空間」——提醒留在清單最下面
-  assert.match(html, /<footer class="decision-footer"><button[^>]*>依半年內簽約判斷 價格是估算/);
+  assert.match(html, /<footer class="decision-footer"><button[^>]*>依簽約紀錄判斷 價格是估算/);
   assert.match(html, /class="sheet-head">(?:(?!<\/div>)[\s\S])*個建案<\/h1><\/div>/);
   // 預設底線（2,000 萬、室內 20 坪、還在賣、含車位）要真的影響首屏的數量：和用同一套計算自己數一次的結果相同
   const [{ default: site }, { estimateMedian, prescreenCandidate }, { isMinorListing }] = await Promise.all(["../app/generated/index.js", "../app/decision.ts", "../app/catalogue.ts"].map((path) => import(path)));
