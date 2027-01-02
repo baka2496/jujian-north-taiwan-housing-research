@@ -4,7 +4,7 @@ import type { SaleRecord } from './asking-price';
 import type { PriceChange } from './price-change';
 import type { MapBlocksFile } from './map-blocks';
 import type { RentIndex, RentRecord } from './rent-market';
-import type { Listing, OpenBuilding, Opening, RentHome } from './rent-openings';
+import type { IdleCity, Listing, OpenBuilding, Opening, RentHome } from './rent-openings';
 import type { ManagedCity } from './rent-managed';
 
 // 首頁只帶清單需要的欄位；每個建案的細節由 loadProjectDetail 點開時才下載。
@@ -158,6 +158,6 @@ export const loadAmenityPois = () => loadJson<AmenityPoi[]>('pois.json');
 export const loadMapBlocks = () => loadJson<MapBlocksFile>('map-blocks.json');
 
 /** 租房頁的資料，打開那一頁才下載；逐筆租約另外按縣市分檔 */
-export type Rentals = { market: RentIndex; openings: Opening[]; managed: Record<string, ManagedCity>; homes: Listing<RentHome>; buildings: Listing<OpenBuilding>; recordFiles: Record<string, string> };
+export type Rentals = { market: RentIndex; openings: Opening[]; idle: Record<string, IdleCity>; managed: Record<string, ManagedCity>; homes: Listing<RentHome>; buildings: Listing<OpenBuilding>; recordFiles: Record<string, string> };
 export const loadRentals = () => loadJson<Rentals>('rent/index.json');
 export const loadRentRecords = (file: string) => loadJson<Record<string, RentRecord[]>>(`rent/${file}`);

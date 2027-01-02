@@ -4,6 +4,8 @@
 // 「社會住宅包租代管第三期至第五期計畫執行要點」第 21 點明定包租代管也用這張表，但只看每人平均、動產和不動產。
 
 export const LIMITS_YEAR = 2026;
+/** 哪一天查過全國法規資料庫，附表一還是 2026/6/11 這一版 */
+export const LIMITS_CHECKED = '2027-01-02';
 export const LIMITS_SOURCES = {
   table: { name: '住宅補貼對象一定所得及財產標準・附表一（115 年度）', url: 'https://www.nlma.gov.tw/uploads/files/49b571e472bd236324b767eef4125bf7.pdf' },
   law: { name: '內政部興辦社會住宅出租辦法第 3 條', url: 'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0070260' },
@@ -34,14 +36,14 @@ export const CITY_RULES: Record<string, { text: string; source: { name: string; 
 };
 
 /**
- * 「家裡有幾個人」算哪些人。2027-01-01 逐份核對：中央社宅（出租辦法第 3 條）、包租代管（執行要點第 16 點），
+ * 「家裡有幾個人」算哪些人。2027-01-02 逐份核對：中央社宅（出租辦法第 3 條）、包租代管（執行要點第 16 點），
  * 和各縣市自辦社宅的規定。共同部分是本人、配偶、同一戶號的直系親屬、胎兒；不同的只有配偶那一戶的長輩和兄弟姊妹的例外。
- * siblings：縣市自辦社宅沒有、或查不到兄弟姊妹例外時要寫出來；新竹縣沒有查到自辦社宅的規定。
+ * siblings：縣市自辦社宅沒有兄弟姊妹例外時要寫出來；新竹縣沒有查到自辦社宅的規定。
  */
 export const CITY_FAMILY: Record<string, { siblings?: string; source: { name: string; url: string } }> = {
   臺北市: { source: { name: '臺北市社會住宅出租辦法第 4 條', url: 'https://laws.gov.taipei/Law/LawSearch/LawArticleContent/FL071776' } },
   新北市: { siblings: '新北市自辦社宅沒有這個例外', source: { name: '新北市社會住宅申請須知', url: 'https://www.nthurc.org.tw/leasing-news/87' } },
-  桃園市: { siblings: '桃園市自辦社宅有沒有這個例外，未確認', source: { name: '桃園市住宅服務說明', url: 'https://ws.tycg.gov.tw/001/Upload/108/relfile/12583/9926/9e2df742-8dab-4290-b46f-c07f95fda9fa.pdf' } },
+  桃園市: { source: { name: '桃園市社會住宅隨到隨辦申請須知', url: 'https://www.tyhurc.org.tw/TaoyuanColiving/Portalsvc/api/HousingNews/DownloadFile/543' } },
   新竹市: { source: { name: '新竹市社會住宅出租辦法第 4、6 條', url: 'https://law.hccg.gov.tw/LawContent.aspx?id=GL000104' } },
 };
 
@@ -51,7 +53,7 @@ export function familyRules(city: string): { who: string; counts: string }[] {
     { who: '你自己、肚子裡的寶寶', counts: '算' },
     { who: '配偶', counts: '算，戶籍分開也算' },
     { who: '父母、祖父母（含外祖父母）、子女、孫子女', counts: '跟你同一個戶號才算，子女成年也一樣' },
-    { who: '公婆、岳父母等配偶的直系親屬', counts: '跟你同一個戶號才算；中央社宅和包租代管，跟配偶同戶號也算' },
+    { who: '公婆、岳父母等配偶的直系親屬', counts: `跟你同一個戶號才算；${city === '桃園市' ? '桃園市自辦社宅、' : ''}中央社宅和包租代管，跟配偶同戶號也算` },
     { who: '兄弟姊妹', counts: `不算。例外：父母都過世，同戶號又需要你照顧${siblings ? `（${siblings}）` : ''}` },
     { who: '叔伯阿姨、男女朋友、室友', counts: '不算' },
   ];

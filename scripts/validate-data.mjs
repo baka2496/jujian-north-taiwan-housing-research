@@ -18,7 +18,7 @@ const commute = await readJson("commute.json");
 const sales = await readJson("sales.json");
 const rents = await readJson("rents.json");
 const rentListings = await readJson("rent-listings.json");
-const { openings } = await readManualJson("social-housing-openings.json");
+const { openings, idle } = await readManualJson("social-housing-openings.json");
 const { cities: managedCities } = await readManualJson("managed-agencies.json");
 const qualityAudits = await readManualJson("quality-audits.json");
 const regionalSupplySource = await readManualJson("regional-supply-source.json");
@@ -167,8 +167,9 @@ fail(openings.every((opening) => opening.workProofArea && opening.incomeYear && 
 const phoneOk = (phone) => /^0\d{1,3}-(\d{5,8}|\d{3}-\d{3})(#\d+)?$/u.test(phone);
 for (const city of cities) {
   const managed = managedCities[city];
-  fail(managed?.agencies.length && managed.agencies.every(({ name, phone }) => name && phoneOk(phone)), `${city}缺少包租代管業者或電話格式不對`);
+  fail(managed?.agencies.length && [...managed.agencies, ...(managed.central ?? [])].every(({ name, phone }) => name && phoneOk(phone)), `${city}缺少包租代管業者或電話格式不對`);
   fail(/^\d{4}-\d{2}-\d{2}$/u.test(managed?.checkedAt) && managed?.source.url.startsWith("https://"), `${city}的包租代管業者名單缺少出處或核對日期`);
+  fail(idle[city]?.text && idle[city].url.startsWith("https://") && /^\d{4}-\d{2}-\d{2}$/u.test(idle[city].checkedAt), `${city}沒有寫目前有沒有自辦社宅招租（idle）`);
 }
 // 住都中心只寫「版權所有」，只能記官網的檔名和大小，不能存照片
 fail(rentListings.buildings.items.every((building) => (building.pictures ?? []).every(({ room, file, kb }) => room && /^\d+\/[\w.-]+\.(jpe?g|png)$/iu.test(file) && kb > 0)), "社會住宅照片的檔名或大小無效");

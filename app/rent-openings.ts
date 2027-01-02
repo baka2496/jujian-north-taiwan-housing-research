@@ -31,6 +31,8 @@ export type Opening = {
   /** 文件要在哪一天以後申請的；沒有寫就照住都中心的規定 */
   papersFrom?: string;
 };
+/** 縣市自己的社會住宅沒有在招租時寫的那一行 */
+export type IdleCity = { text: string; url: string; checkedAt: string };
 export type OpeningOffice = { name: string; phone: string; hours: string; places: { name: string; address: string; phone: string }[] };
 /** 住都中心的公告第 6 點都一樣：只收線上申請，問問題打這支電話 */
 export const HOUSING_CENTRE: OpeningOffice = { name: '住都中心', places: [], phone: '02-8979-1799', hours: '上班日 8:30–12:00、13:30–18:00' };
