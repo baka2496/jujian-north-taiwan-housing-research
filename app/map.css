@@ -5,7 +5,7 @@
 html,body { background:var(--m-edge,var(--m-paper)); }
 .app-shell { background:var(--m-paper); }
 html,body,.app-shell { color:var(--m-ink); font-family:var(--ui-font); }
-:root { --m-top:env(safe-area-inset-top,0px); --m-tabs:calc(60px + env(safe-area-inset-bottom,0px)); --m-peek:clamp(280px,44dvh,400px); --m-bottom:calc(var(--m-tabs) + var(--m-peek)); --m-side:0px; }
+:root { --m-top:env(safe-area-inset-top,0px); --m-safe:max(0px,env(safe-area-inset-bottom,0px) - 14px); --m-tabs:calc(50px + var(--m-safe)); --m-peek:clamp(280px,44dvh,400px); --m-bottom:calc(var(--m-tabs) + var(--m-peek)); --m-side:0px; }
 @media(min-width:761px),(max-height:500px) { :root { --m-top:64px; --m-tabs:0px; --m-bottom:0px; --m-side:400px; } }
 .app-shell :is(button,a,input,select,summary):focus-visible { outline:2px solid var(--m-accent); outline-offset:2px; }
 .app-shell :is(button,select,summary,a) { -webkit-tap-highlight-color:transparent; }
@@ -20,10 +20,12 @@ html,body,.app-shell { color:var(--m-ink); font-family:var(--ui-font); }
 .app-shell :is(.tabs,.map-pill,.round) svg { flex:none; width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .app-shell .theme-toggle { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; background:none; color:var(--m-ink); cursor:pointer; }
 @media(max-width:760px) and (min-height:501px) {
-  .app-shell .site-header { position:fixed; z-index:1300; top:auto; right:0; bottom:0; left:0; height:var(--m-tabs); padding:0 0 env(safe-area-inset-bottom,0px); border:0; border-top:1px solid var(--m-line); }
+  .app-shell .site-header { position:fixed; z-index:1300; top:auto; right:0; bottom:0; left:0; box-sizing:border-box; height:var(--m-tabs); padding:0 0 var(--m-safe); border:0; border-top:1px solid var(--m-line); }
+  /* iPhone 有時會露出分頁下面的一條：同一個底色往下延伸，看起來才會貼到底 */
+  .app-shell .site-header::after { content:""; position:absolute; top:100%; right:0; left:0; height:100px; background:inherit; pointer-events:none; }
   .app-shell .site-header :is(.site-brand,.theme-toggle) { display:none; }
   .tabs { height:100%; gap:0; }
-  .tabs button { flex:1; flex-direction:column; justify-content:center; gap:4px; height:100%; padding:0; border-radius:0; font-size:13px; }
+  .tabs button { flex:1; flex-direction:column; justify-content:center; gap:3px; min-height:0; height:100%; padding:0; border-radius:0; font-size:13px; }
   .tabs button:hover { background:none; }
 }
 
@@ -77,8 +79,8 @@ html,body,.app-shell { color:var(--m-ink); font-family:var(--ui-font); }
   .sheet-head > .round { position:relative; }
   .sheet[data-size="mid"][data-place="false"] .sheet-body,.sheet[data-size="low"] .sheet-body { overflow:hidden; touch-action:none; }
   /* 收合時只留標題：面板、標題和地圖下緣用同一個高度，才不會露出半排按鈕或蓋住 Google 標誌 */
-  .map-page:has(.sheet[data-size="low"]):not([data-detail="true"]) { --m-peek:76px; --m-bottom:calc(var(--m-tabs) + var(--m-peek)); }
-  .sheet[data-size="low"] .sheet-head { box-sizing:border-box; min-height:var(--m-peek); }
+  .map-page:has(.sheet[data-size="low"]):not([data-detail="true"]) { --m-peek:56px; --m-bottom:calc(var(--m-tabs) + var(--m-peek)); }
+  .sheet[data-size="low"] .sheet-head { box-sizing:border-box; min-height:var(--m-peek); padding-block:12px 0; }
   .map-page:has(.sheet[data-place="true"]) { --m-bottom:calc(var(--m-tabs) + (100dvh - var(--m-tabs)) * .62); }
   .sheet-foot { padding-block:10px; }
 }
