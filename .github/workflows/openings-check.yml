@@ -20,9 +20,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: 讀官網最新的清單
-        # 只在這次執行用，不存回 main；讀不到會沿用上次的並寫警告
-        run: node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/refresh-rent-listings.mjs
       - name: 有還沒核對的招租就開 issue
         env:
           GH_TOKEN: ${{ github.token }}
