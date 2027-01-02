@@ -3,6 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { regions } from "./regions.mjs";
 import { parseCsv, normalizeName, rocToIso, todayTaipei } from "./data-utils.mjs";
 import { downloadOfficialSales, FIRST_SEASON, officialSaleRows } from "./official-sales.mjs";
+import { matchSaleNames, projectNames, rowsOf } from "./sale-names.mjs";
 import { saleRecords, saveSales } from "./sale-records.mjs";
 
 // 用內政部「預售屋」季度檔（110S1 起）＋過去各期＋本期資料，替每個建案配對成交。
@@ -58,6 +59,18 @@ for (const region of regions) {
   sources.set(region.city, { byKey, areaParking, excludedByKey, files, excluded, url: `${officialBase}/DownloadOpenData` });
 }
 
+// 名稱寫法不同的成交：一個行政區一次，全部建案一起看，才知道是不是只有一案說得通
+const aliases = new Map();
+for (const [city, { byKey, excludedByKey }] of sources) {
+  const byDistrict = Map.groupBy([...new Set([...byKey.keys(), ...excludedByKey.keys()])], (key) => key.split("|")[0]);
+  for (const [district, keys] of byDistrict) {
+    const names = new Map(keys.map((key) => [key.split("|")[1], [...(byKey.get(key) ?? []), ...(excludedByKey.get(key) ?? [])].map((row) => ({ ...row, 縣市: city }))]));
+    for (const [id, found] of matchSaleNames(dataset.projects.filter((project) => project.city === city && project.district === district), names)) aliases.set(id, found);
+  }
+}
+/** rowsOf 用行政區內的名稱查；這裡的索引多了行政區 */
+const within = (index, district) => ({ get: (name) => index.get(`${district}|${name}`) });
+
 const seasonList = [...seasonsSeen].sort();
 const releaseList = [...releasesSeen].sort();
 
@@ -70,7 +83,7 @@ const MIN_AREA_PARKING_SAMPLES = 30;
 function projectParking(project) {
   const { byKey, areaParking } = sources.get(project.city);
   const unique = identityCounts.get(identityOf(project)) === 1;
-  const own = unique ? summarizeAmounts(parkingAmounts(byKey.get(`${project.district}|${normalizeName(project.name)}`) || [])) : null;
+  const own = unique ? summarizeAmounts(parkingAmounts(rowsOf(project, within(byKey, project.district), aliases))) : null;
   if (own?.count >= MIN_PARKING_SAMPLES) return { ...own, basis: "project" };
   const district = areaParking.districts.get(project.district);
   if (district?.count >= MIN_AREA_PARKING_SAMPLES) return { ...district, basis: "district" };
@@ -85,9 +98,9 @@ for (const project of dataset.projects) {
   // 林口與 A7 另外核對門牌，由 refresh-project-prices 處理
   if (["林口", "A7"].includes(project.region)) continue;
   const source = sources.get(project.city);
-  const ambiguous = identityCounts.get(identityOf(project)) > 1 || (officialIdentities.get(`${project.city}:${project.district}:${normalizeName(project.name)}`)?.size || 0) > 1;
-  const rows = ambiguous ? [] : source.byKey.get(`${project.district}|${normalizeName(project.name)}`) || [];
-  const noMarketLabel = specialSaleLabel(source.excludedByKey.get(`${project.district}|${normalizeName(project.name)}`)) ?? "官方尚無可配對成交";
+  const ambiguous = identityCounts.get(identityOf(project)) > 1 || projectNames(project).some((name) => (officialIdentities.get(`${project.city}:${project.district}:${normalizeName(name)}`)?.size || 0) > 1);
+  const rows = ambiguous ? [] : rowsOf(project, within(source.byKey, project.district), aliases);
+  const noMarketLabel = specialSaleLabel(rowsOf(project, within(source.excludedByKey, project.district), aliases)) ?? "官方尚無可配對成交";
   Object.assign(project, saleFacts(rows));
   sales.set(project.id, saleRecords(rows));
   const prices = rows.map((row) => Number(row.單價元平方公尺) * 3.305785 / 10000).sort((a, b) => a - b);
@@ -100,7 +113,7 @@ for (const project of dataset.projects) {
   project.priceEvidence = {
     status: prices.length ? "matched" : ambiguous ? "source-no-match" : "official-no-match",
     statusLabel: prices.length ? "官方成交已配對" : ambiguous ? "同名建案待人工歸戶" : noMarketLabel,
-    matchMethod: `同縣市＋行政區＋正規化建案名稱唯一配對；${seasonList[0] || FIRST_SEASON} 起歷史季度＋過去各期＋本期，${SALE_SCOPE}`,
+    matchMethod: `同縣市＋行政區＋建案名稱唯一配對，寫法不同時另外核對路名；${seasonList[0] || FIRST_SEASON} 起歷史季度＋過去各期＋本期，${SALE_SCOPE}`,
     addressCorroborated: null, addressTokens: [], lastCheckedAt: todayTaipei(), sourceUrl: source.url,
   };
 }

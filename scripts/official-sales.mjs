@@ -52,6 +52,15 @@ export function readZipEntries(zip, wanted) {
 }
 
 export const seasonsIn = (html) => [...new Set([...html.matchAll(/<option value="(\d{3}S[1-4])">/gu)].map((match) => match[1]))].filter((season) => season >= FIRST_SEASON).sort();
+/**
+ * 新一季的季度檔剛公布時，官方會把「過去各期」清空（2027-01-02 第一次遇到），因為都併進季度檔了。
+ * 只有最新一季就是剛結束的那一季時，空清單才正常；其他時候就是漏抓。
+ */
+export function emptyReleasesExpected(seasons, today = new Date()) {
+  const taipei = new Date(today.getTime() + 8 * 3600_000);
+  const quarter = Math.floor(taipei.getUTCMonth() / 3); // 剛結束的那一季：0 代表去年第 4 季
+  return seasons.at(-1) === `${taipei.getUTCFullYear() - 1911 - (quarter ? 0 : 1)}S${quarter || 4}`;
+}
 export const releasesIn = (html) => [...new Set([...html.matchAll(/downloadLast\('(20\d{6})'\)/gu)].map((match) => match[1]))].sort();
 
 async function downloadSeasons() {
@@ -79,9 +88,9 @@ async function downloadSeasons() {
 }
 
 /** 過去各期的壓縮檔裡，預售成交（b）和租賃（c）一次取出，同一個檔案不用抓兩次。 */
-async function downloadReleases() {
+async function downloadReleases(seasons) {
   const releases = releasesIn((await fetchBytes(`${officialBase}/DownloadHistory_ajax_list`, { method: "POST" })).toString("utf8"));
-  if (!releases.length) throw new Error("官方過去各期清單沒有回傳可用資料；少了它會漏掉最近幾個月的成交");
+  if (!releases.length && !emptyReleasesExpected(seasons)) throw new Error("官方過去各期清單沒有回傳可用資料；少了它會漏掉最近幾個月的成交");
   for (const release of releases) {
     const targets = saleLetters.flatMap((letter) => [
       [`${letter}_lvr_land_b.csv`, new URL(`${release}_${letter.toUpperCase()}_lvr_land_B.csv`, releaseDirectory), requiredFields],
@@ -104,13 +113,13 @@ async function downloadReleases() {
 export async function downloadOfficialSales() {
   for (const directory of [historyDirectory, releaseDirectory, rentReleaseDirectory, currentDirectory]) await mkdir(directory, { recursive: true });
   const { seasons, missing, fetched } = await downloadSeasons();
-  const releases = await downloadReleases();
+  const releases = await downloadReleases(seasons);
   for (const letter of saleLetters) {
     const bytes = await fetchBytes(`${officialBase}/Download?fileName=${letter}_lvr_land_b.csv`);
     if (!hasFields(bytes)) throw new Error(`本期 ${letter} 成交檔欄位無效`);
     await writeFile(new URL(`${letter}_lvr_land_b.csv`, currentDirectory), bytes);
   }
-  console.log(`已下載 ${fetched} 個季度檔（${seasons[0]}–${seasons.at(-1)}）、過去 ${releases.length} 期（${releases[0]}–${releases.at(-1)}）與本期${missing.length ? `；官方未提供：${missing.join("、")}` : ""}`);
+  console.log(`已下載 ${fetched} 個季度檔（${seasons[0]}–${seasons.at(-1)}）、過去 ${releases.length} 期（${releases[0] ?? "已併入季度檔"}–${releases.at(-1) ?? ""}）與本期${missing.length ? `；官方未提供：${missing.join("、")}` : ""}`);
   return { seasons, releases, missing };
 }
 
@@ -135,13 +144,13 @@ export async function downloadOfficialRents(seasonCount = 5) {
     if (!bytes) throw new Error(`${season} ${letter} 租賃季度檔抓不到或欄位無效`);
     await writeFile(target, bytes);
   }
-  const releases = await downloadReleases();
+  const releases = await downloadReleases(published);
   for (const letter of saleLetters) {
     const bytes = await fetchBytes(`${officialBase}/Download?fileName=${letter}_lvr_land_c.csv`);
     if (!hasFields(bytes, rentFields)) throw new Error(`本期 ${letter} 租賃檔欄位無效`);
     await writeFile(new URL(`${letter}_lvr_land_c.csv`, currentDirectory), bytes);
   }
-  console.log(`已下載租賃紀錄 ${seasons[0]}–${seasons.at(-1)}、過去 ${releases.length} 期（${releases[0]}–${releases.at(-1)}）與本期`);
+  console.log(`已下載租賃紀錄 ${seasons[0]}–${seasons.at(-1)}、過去 ${releases.length} 期與本期`);
 }
 
 const listFiles = async (directory, pattern) => (await exists(directory)) ? (await readdir(directory)).filter((name) => pattern.test(name)).sort() : [];

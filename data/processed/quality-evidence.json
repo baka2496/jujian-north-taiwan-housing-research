@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01",
+  "generatedAt": "2027-01-02",
   "methodology": {
     "publishRule": "僅刊登 A 級可直接核對資料，或至少兩個互相獨立來源構成的 B 級資料；C 級線索不形成品質結論。",
     "noEventDisclaimer": "0 件已刊登事件只代表目前沒有資料通過刊登門檻，不代表建案沒有漏水或施工問題。",
@@ -63,15 +63,15 @@
     }
   ],
   "summary": {
-    "projectCount": 3412,
+    "projectCount": 3478,
     "publishedEventCount": 7,
     "defectEventCount": 0,
     "contractEventCount": 7,
-    "queuedCount": 3370,
+    "queuedCount": 3436,
     "reviewedCount": 42,
-    "verifiedLocationCount": 457,
-    "approximateLocationCount": 2571,
-    "awaitingParcelCount": 384
+    "verifiedLocationCount": 471,
+    "approximateLocationCount": 2611,
+    "awaitingParcelCount": 396
   },
   "projects": {
     "林口-01-097315": {
@@ -3950,7 +3950,7 @@
       "searchTerms": [
         "謙昌日日",
         "謙昌建設有限公司",
-        "(114)桃市都建執照字第會平02002",
+        "桃市都建執照字第會平02002-01號",
         "新光段541地號"
       ],
       "defectSearchTerms": [
@@ -4468,19 +4468,19 @@
         ]
       },
       "searchTerms": [
-        "尚悅森活",
+        "心富町",
         "尚義建設有限公司",
         "114桃市都建執照字第會屋00607號",
         "番婆段35-1地號"
       ],
       "defectSearchTerms": [
-        "尚悅森活 漏水",
-        "尚悅森活 壁癌",
-        "尚悅森活 磁磚脫落",
-        "尚悅森活 地下室積水",
-        "尚悅森活 電梯",
-        "尚悅森活 隔音",
-        "尚悅森活 結構裂縫"
+        "心富町 漏水",
+        "心富町 壁癌",
+        "心富町 磁磚脫落",
+        "心富町 地下室積水",
+        "心富町 電梯",
+        "心富町 隔音",
+        "心富町 結構裂縫"
       ],
       "sourceChecks": [
         {
@@ -5055,7 +5055,7 @@
       "searchTerms": [
         "舞新妝",
         "禹晨開發股份有限公司",
-        "113府建字第00158號",
+        "113府建字第00158號(02)",
         "榮華段22地號"
       ],
       "defectSearchTerms": [
@@ -5445,7 +5445,7 @@
       "searchTerms": [
         "忠泰築明",
         "忠泰建設股份有限公司",
-        "114府建字第0179號",
+        "114府建字第0179號(01)",
         "台泥段4地號"
       ],
       "defectSearchTerms": [
@@ -9085,7 +9085,7 @@
       "searchTerms": [
         "聯同富景",
         "聯同建設股份有限公司",
-        "114桃市都建執照字第會溪01767號",
+        "桃市都建執照自地會溪01767-01號",
         "瑞源段2537地號"
       ],
       "defectSearchTerms": [
@@ -10710,7 +10710,7 @@
       "searchTerms": [
         "富益家-極美",
         "仲和建築經理股份有限公司",
-        "(114)桃市都建執照字第會溪01052",
+        "桃市都建執照字第會溪01052-01號",
         "瑞源段1232地號"
       ],
       "defectSearchTerms": [
@@ -11164,7 +11164,7 @@
       },
       "searchTerms": [
         "僑家晶鑽",
-        "伊洛熊多媒體科技有限公司",
+        "臺億建築經理股份有限公司",
         "111峽建字第00352號",
         "介壽段8-4地號"
       ],
@@ -15260,7 +15260,7 @@
       "searchTerms": [
         "安曼莊園",
         "新潤建設股份有限公司",
-        "(114)桃市都建執照字第會桃01793",
+        "桃市都建執照字第會桃01793-02",
         "忠義段668地號"
       ],
       "defectSearchTerms": [
@@ -17736,7 +17736,7 @@
       "searchTerms": [
         "宜雄森厚",
         "宜雄建設有限公司",
-        "桃市都建執照字第會桃01120-02",
+        "桃市都建執照字第會桃01120-03",
         "中路三段122地號"
       ],
       "defectSearchTerms": [
@@ -21051,7 +21051,7 @@
       "searchTerms": [
         "宜雄耀綻",
         "捷登建設股份有限公司",
-        "桃市都建執造字第會壢00201-01號",
+        "桃市都建執造字第會壢00201-02號",
         "雙嶺段1400地號"
       ],
       "defectSearchTerms": [
@@ -26919,7 +26919,7 @@
       "searchTerms": [
         "麗捷園航ONE",
         "麗捷建設股份有限公司",
-        "113桃市都建執照字第會園01356號",
+        "桃市都建執照字第會園01356-01號",
         "客運一段160地號"
       ],
       "defectSearchTerms": [
@@ -34522,19 +34522,19 @@
         ]
       },
       "searchTerms": [
-        "和峻上中央",
+        "御景",
         "和峻建設股份有限公司",
         "桃市都建執照字第會平01792-01號",
         "六和段535地號"
       ],
       "defectSearchTerms": [
-        "和峻上中央 漏水",
-        "和峻上中央 壁癌",
-        "和峻上中央 磁磚脫落",
-        "和峻上中央 地下室積水",
-        "和峻上中央 電梯",
-        "和峻上中央 隔音",
-        "和峻上中央 結構裂縫"
+        "御景 漏水",
+        "御景 壁癌",
+        "御景 磁磚脫落",
+        "御景 地下室積水",
+        "御景 電梯",
+        "御景 隔音",
+        "御景 結構裂縫"
       ],
       "sourceChecks": [
         {
@@ -38099,7 +38099,7 @@
       "searchTerms": [
         "勤樸大道",
         "勤樸開發有限公司",
-        "桃市都建執照字第會壢00429-01號",
+        "桃市都建執照字第會壢00429-02號",
         "豐興段53地號"
       ],
       "defectSearchTerms": [
@@ -39334,7 +39334,7 @@
       "searchTerms": [
         "新海城",
         "興富發建設股份有限公司",
-        "112淡建字第00054-01號",
+        "112淡建字第00054-03號",
         "淡海段38地號"
       ],
       "defectSearchTerms": [
@@ -39658,8 +39658,8 @@
       },
       "searchTerms": [
         "詮世代",
-        "易詮建設有限公司",
-        "(113)府建字第00218號",
+        "僑馥建築經理股份有限公司",
+        "(113)府建字第00218號(01)",
         "竹中段871地號"
       ],
       "defectSearchTerms": [
@@ -55260,7 +55260,7 @@
       "searchTerms": [
         "大盛麗",
         "冠弈建設股份有限公司",
-        "113重建字第0079號",
+        "113重建字第0079-1號",
         "三重段117地號"
       ],
       "defectSearchTerms": [
@@ -90291,7 +90291,7 @@
       "searchTerms": [
         "鈞貴極美II",
         "鈞貴建設開發股份有限公司",
-        "111桃市都建執照字第會園01099-1",
+        "111桃市都建執照字第會園01099-2",
         "客運二段154地號"
       ],
       "defectSearchTerms": [
@@ -142483,7 +142483,7 @@
       "searchTerms": [
         "竹城世田谷",
         "竹城建設股份有限公司",
-        "114林建字第00159號",
+        "114林建字第00159-02號",
         "行政段628地號"
       ],
       "defectSearchTerms": [
@@ -144775,8 +144775,8 @@
       },
       "searchTerms": [
         "承華苑",
-        "睿承建設有限公司-",
-        "桃市都建執造字第會平00165號",
+        "睿承建設有限公司_",
+        "113桃市都建執造字第會平00165號",
         "平東段639-4地號"
       ],
       "defectSearchTerms": [
@@ -145816,7 +145816,7 @@
       "searchTerms": [
         "寶欣大家",
         "寶欣建設股份有限公司",
-        "桃市都建執照字第會壢01166-01號",
+        "桃市都建執照字第會壢01166-02號",
         "健行段65地號"
       ],
       "defectSearchTerms": [
@@ -147441,7 +147441,7 @@
       "searchTerms": [
         "皇普鑄藝文",
         "皇普建設股份有限公司",
-        "桃市都建執照字第會桃00808",
+        "桃市都建執照字第會桃00808-02",
         "富國段99地號"
       ],
       "defectSearchTerms": [
@@ -148154,19 +148154,19 @@
         ]
       },
       "searchTerms": [
-        "鑫俋中山案",
+        "森寓",
         "鑫俋建設有限公司",
         "113鶯建字第00072號",
         "中山段163地號"
       ],
       "defectSearchTerms": [
-        "鑫俋中山案 漏水",
-        "鑫俋中山案 壁癌",
-        "鑫俋中山案 磁磚脫落",
-        "鑫俋中山案 地下室積水",
-        "鑫俋中山案 電梯",
-        "鑫俋中山案 隔音",
-        "鑫俋中山案 結構裂縫"
+        "森寓 漏水",
+        "森寓 壁癌",
+        "森寓 磁磚脫落",
+        "森寓 地下室積水",
+        "森寓 電梯",
+        "森寓 隔音",
+        "森寓 結構裂縫"
       ],
       "sourceChecks": [
         {
@@ -148285,7 +148285,7 @@
       },
       "searchTerms": [
         "上林云",
-        "上林建設股份有限公司",
+        "安信建築經理股份有限公司",
         "115峽建字第00053號",
         "大仁段726地號"
       ],
@@ -148806,7 +148806,7 @@
       "searchTerms": [
         "文昌匯",
         "?益實業有限公司",
-        "八建字第00017號",
+        "114八建字第00017號",
         "中庄段47地號"
       ],
       "defectSearchTerms": [
@@ -149131,7 +149131,7 @@
       "searchTerms": [
         "偉鉅雙捷韻",
         "偉鉅土地開發有限公司",
-        "112中建字第00271-01號",
+        "112中建字第00271號",
         "圓通段556地號"
       ],
       "defectSearchTerms": [
@@ -151144,19 +151144,19 @@
         ]
       },
       "searchTerms": [
-        "安心宅第十三期",
+        "中麗青岫",
         "中富建設股份有限公司",
         "114桃市都建執照字第會壢00235號",
         "青平段378地號"
       ],
       "defectSearchTerms": [
-        "安心宅第十三期 漏水",
-        "安心宅第十三期 壁癌",
-        "安心宅第十三期 磁磚脫落",
-        "安心宅第十三期 地下室積水",
-        "安心宅第十三期 電梯",
-        "安心宅第十三期 隔音",
-        "安心宅第十三期 結構裂縫"
+        "中麗青岫 漏水",
+        "中麗青岫 壁癌",
+        "中麗青岫 磁磚脫落",
+        "中麗青岫 地下室積水",
+        "中麗青岫 電梯",
+        "中麗青岫 隔音",
+        "中麗青岫 結構裂縫"
       ],
       "sourceChecks": [
         {
@@ -151404,19 +151404,19 @@
         ]
       },
       "searchTerms": [
-        "桃園市中壢區中運段141地號",
+        "遠雄馥玉",
         "遠雄建設事業股份有限公司",
         "115桃市都建執照字第會壢00407號",
         "中運段141地號"
       ],
       "defectSearchTerms": [
-        "桃園市中壢區中運段141地號 漏水",
-        "桃園市中壢區中運段141地號 壁癌",
-        "桃園市中壢區中運段141地號 磁磚脫落",
-        "桃園市中壢區中運段141地號 地下室積水",
-        "桃園市中壢區中運段141地號 電梯",
-        "桃園市中壢區中運段141地號 隔音",
-        "桃園市中壢區中運段141地號 結構裂縫"
+        "遠雄馥玉 漏水",
+        "遠雄馥玉 壁癌",
+        "遠雄馥玉 磁磚脫落",
+        "遠雄馥玉 地下室積水",
+        "遠雄馥玉 電梯",
+        "遠雄馥玉 隔音",
+        "遠雄馥玉 結構裂縫"
       ],
       "sourceChecks": [
         {
@@ -153492,7 +153492,7 @@
       "searchTerms": [
         "公園A+",
         "佳峻建設股份有限公司",
-        "110桃市都建執照字第會龜653-01號",
+        "110桃市都建執照字第會龜653-02號",
         "樂捷段80地號"
       ],
       "defectSearchTerms": [
@@ -153823,7 +153823,7 @@
       "searchTerms": [
         "紐約沐光",
         "建義建設開發股份有限公司",
-        "112八建字第00373-01號",
+        "112八建字第00373號",
         "訊塘段22-2地號"
       ],
       "defectSearchTerms": [
@@ -223210,6 +223210,4308 @@
         "status": "approximate",
         "label": "門牌或道路概略位置",
         "method": "official-road-section",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-6446cea57d": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "合翔旭3",
+        "合翔建設有限公司",
+        "桃市都建執照字第會屋01309-01號",
+        "新洲段1340地號"
+      ],
+      "defectSearchTerms": [
+        "合翔旭3 漏水",
+        "合翔旭3 壁癌",
+        "合翔旭3 磁磚脫落",
+        "合翔旭3 地下室積水",
+        "合翔旭3 電梯",
+        "合翔旭3 隔音",
+        "合翔旭3 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "合翔旭3"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-e4268d8b2c": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "晨悉陽光",
+        "駿龍營造有限公司",
+        "桃市都建執照字第會觀00150-01",
+        "中觀段1001地號"
+      ],
+      "defectSearchTerms": [
+        "晨悉陽光 漏水",
+        "晨悉陽光 壁癌",
+        "晨悉陽光 磁磚脫落",
+        "晨悉陽光 地下室積水",
+        "晨悉陽光 電梯",
+        "晨悉陽光 隔音",
+        "晨悉陽光 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "晨悉陽光"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-county-2542cef293": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "竹科主人11",
+        "圓福鎮建設股份有限公司",
+        "(113)府建字第00415號(01)",
+        "上德段70地號"
+      ],
+      "defectSearchTerms": [
+        "竹科主人11 漏水",
+        "竹科主人11 壁癌",
+        "竹科主人11 磁磚脫落",
+        "竹科主人11 地下室積水",
+        "竹科主人11 電梯",
+        "竹科主人11 隔音",
+        "竹科主人11 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "竹科主人11"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-d2933a90cb": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "則安",
+        "則豐建設有限公司 起造人：湯士頡",
+        "(115)桃市都建執照字第會桃00909",
+        "長安段63地號"
+      ],
+      "defectSearchTerms": [
+        "則安 漏水",
+        "則安 壁癌",
+        "則安 磁磚脫落",
+        "則安 地下室積水",
+        "則安 電梯",
+        "則安 隔音",
+        "則安 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "則安"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-6b980f4bf9": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "昭揚序",
+        "昭揚開發股份有限公司",
+        "115桃市都建執照字第會蘆01066號",
+        "新鼻段129-1地號"
+      ],
+      "defectSearchTerms": [
+        "昭揚序 漏水",
+        "昭揚序 壁癌",
+        "昭揚序 磁磚脫落",
+        "昭揚序 地下室積水",
+        "昭揚序 電梯",
+        "昭揚序 隔音",
+        "昭揚序 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "昭揚序"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-city-cf1f0e4ad9": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "益境之間",
+        "仲和建築經理股份有限公司",
+        "(115)府都建字第00029號",
+        "前溪段783地號"
+      ],
+      "defectSearchTerms": [
+        "益境之間 漏水",
+        "益境之間 壁癌",
+        "益境之間 磁磚脫落",
+        "益境之間 地下室積水",
+        "益境之間 電梯",
+        "益境之間 隔音",
+        "益境之間 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "益境之間"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taipei-5017e27329": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "璞永敦安",
+        "璞慶建設股份有限公司",
+        "115建字第0132號",
+        "通化段六小段202地號"
+      ],
+      "defectSearchTerms": [
+        "璞永敦安 漏水",
+        "璞永敦安 壁癌",
+        "璞永敦安 磁磚脫落",
+        "璞永敦安 地下室積水",
+        "璞永敦安 電梯",
+        "璞永敦安 隔音",
+        "璞永敦安 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "璞永敦安"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-road-section",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taipei-fb1862d9fd": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "閎城謙岳",
+        "閎城建設股份有限公司",
+        "110建字第0115號",
+        "溫泉段二小段414地號"
+      ],
+      "defectSearchTerms": [
+        "閎城謙岳 漏水",
+        "閎城謙岳 壁癌",
+        "閎城謙岳 磁磚脫落",
+        "閎城謙岳 地下室積水",
+        "閎城謙岳 電梯",
+        "閎城謙岳 隔音",
+        "閎城謙岳 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "閎城謙岳"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-road-section",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-f345235298": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "榮華富貴",
+        "漢翔開發股份有限公司",
+        "115莊建字第00272號",
+        "榮富段698地號"
+      ],
+      "defectSearchTerms": [
+        "榮華富貴 漏水",
+        "榮華富貴 壁癌",
+        "榮華富貴 磁磚脫落",
+        "榮華富貴 地下室積水",
+        "榮華富貴 電梯",
+        "榮華富貴 隔音",
+        "榮華富貴 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "榮華富貴"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taipei-bee2c18c49": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "THE DUO",
+        "向陽置業地產股份有限公司",
+        "115建字第0135號",
+        "向陽段22-1地號"
+      ],
+      "defectSearchTerms": [
+        "THE DUO 漏水",
+        "THE DUO 壁癌",
+        "THE DUO 磁磚脫落",
+        "THE DUO 地下室積水",
+        "THE DUO 電梯",
+        "THE DUO 隔音",
+        "THE DUO 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "THE DUO"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-city-e18a49d2dd": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "微笑大院3-B區",
+        "偉詮建設有限公司王忠正",
+        "(114)府都建字第00076號",
+        "香村段427-5地號"
+      ],
+      "defectSearchTerms": [
+        "微笑大院3-B區 漏水",
+        "微笑大院3-B區 壁癌",
+        "微笑大院3-B區 磁磚脫落",
+        "微笑大院3-B區 地下室積水",
+        "微笑大院3-B區 電梯",
+        "微笑大院3-B區 隔音",
+        "微笑大院3-B區 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "微笑大院3-B區"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-city-7749b6768c": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "微笑大院3-C區",
+        "偉詮建設有限公司王忠正",
+        "(114)府都建字第00081號",
+        "香村段427-6地號"
+      ],
+      "defectSearchTerms": [
+        "微笑大院3-C區 漏水",
+        "微笑大院3-C區 壁癌",
+        "微笑大院3-C區 磁磚脫落",
+        "微笑大院3-C區 地下室積水",
+        "微笑大院3-C區 電梯",
+        "微笑大院3-C區 隔音",
+        "微笑大院3-C區 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "微笑大院3-C區"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taipei-f4a303aaff": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "雅冊",
+        "吉緻生活股份有限公司",
+        "113建字第0181號",
+        "金華段四小段520-1地號"
+      ],
+      "defectSearchTerms": [
+        "雅冊 漏水",
+        "雅冊 壁癌",
+        "雅冊 磁磚脫落",
+        "雅冊 地下室積水",
+        "雅冊 電梯",
+        "雅冊 隔音",
+        "雅冊 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "雅冊"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taipei-427f580bec": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "中山悅蓉",
+        "安信建築經理股份有限公司",
+        "113建字第0183號",
+        "正義段一小段472地號"
+      ],
+      "defectSearchTerms": [
+        "中山悅蓉 漏水",
+        "中山悅蓉 壁癌",
+        "中山悅蓉 磁磚脫落",
+        "中山悅蓉 地下室積水",
+        "中山悅蓉 電梯",
+        "中山悅蓉 隔音",
+        "中山悅蓉 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "中山悅蓉"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taipei-d962870179": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "樂揚M ONE",
+        "樂揚建設股份有限公司",
+        "115建字第0091號",
+        "福星段二小段363地號"
+      ],
+      "defectSearchTerms": [
+        "樂揚M ONE 漏水",
+        "樂揚M ONE 壁癌",
+        "樂揚M ONE 磁磚脫落",
+        "樂揚M ONE 地下室積水",
+        "樂揚M ONE 電梯",
+        "樂揚M ONE 隔音",
+        "樂揚M ONE 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "樂揚M ONE"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-f081e5f0eb": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "漢皇洸境",
+        "漢皇開發股份有限公司",
+        "115中建字第00176號",
+        "尖山腳段3地號"
+      ],
+      "defectSearchTerms": [
+        "漢皇洸境 漏水",
+        "漢皇洸境 壁癌",
+        "漢皇洸境 磁磚脫落",
+        "漢皇洸境 地下室積水",
+        "漢皇洸境 電梯",
+        "漢皇洸境 隔音",
+        "漢皇洸境 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "漢皇洸境"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-98791894d6": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "NEX.　PARK",
+        "川悅建設股份有限公司",
+        "113重建字第00257號",
+        "光興段800-3地號"
+      ],
+      "defectSearchTerms": [
+        "NEX.　PARK 漏水",
+        "NEX.　PARK 壁癌",
+        "NEX.　PARK 磁磚脫落",
+        "NEX.　PARK 地下室積水",
+        "NEX.　PARK 電梯",
+        "NEX.　PARK 隔音",
+        "NEX.　PARK 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "NEX.　PARK"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taipei-36bb1b12b6": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "福容京都",
+        "福容開發股份有限公司",
+        "112建字第0242號",
+        "雙園段三小段694-1地號"
+      ],
+      "defectSearchTerms": [
+        "福容京都 漏水",
+        "福容京都 壁癌",
+        "福容京都 磁磚脫落",
+        "福容京都 地下室積水",
+        "福容京都 電梯",
+        "福容京都 隔音",
+        "福容京都 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "福容京都"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-b1ea32761d": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "謙和御璟",
+        "玖長建設有限公司",
+        "111重建字第00115號",
+        "仁愛段2127地號"
+      ],
+      "defectSearchTerms": [
+        "謙和御璟 漏水",
+        "謙和御璟 壁癌",
+        "謙和御璟 磁磚脫落",
+        "謙和御璟 地下室積水",
+        "謙和御璟 電梯",
+        "謙和御璟 隔音",
+        "謙和御璟 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "謙和御璟"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taipei-3022e1e44d": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "上陽羅斯福",
+        "臺億建築經理股份有限公司",
+        "未提供",
+        "未提供"
+      ],
+      "defectSearchTerms": [
+        "上陽羅斯福 漏水",
+        "上陽羅斯福 壁癌",
+        "上陽羅斯福 磁磚脫落",
+        "上陽羅斯福 地下室積水",
+        "上陽羅斯福 電梯",
+        "上陽羅斯福 隔音",
+        "上陽羅斯福 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "上陽羅斯福"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-9167e6da88": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "江陵天銘",
+        "天賀建設股份有限公司",
+        "110店建字第00125號",
+        "斯馨段115地號"
+      ],
+      "defectSearchTerms": [
+        "江陵天銘 漏水",
+        "江陵天銘 壁癌",
+        "江陵天銘 磁磚脫落",
+        "江陵天銘 地下室積水",
+        "江陵天銘 電梯",
+        "江陵天銘 隔音",
+        "江陵天銘 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "江陵天銘"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-cd04bcf97f": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "將捷舟際",
+        "將捷建設股份有限公司",
+        "114淡建字第00079號",
+        "海鷗段1191-4地號"
+      ],
+      "defectSearchTerms": [
+        "將捷舟際 漏水",
+        "將捷舟際 壁癌",
+        "將捷舟際 磁磚脫落",
+        "將捷舟際 地下室積水",
+        "將捷舟際 電梯",
+        "將捷舟際 隔音",
+        "將捷舟際 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "將捷舟際"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-30037a950f": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "大亮攸煦YOSHI",
+        "大亮建築股份有限公司",
+        "未提供",
+        "未提供"
+      ],
+      "defectSearchTerms": [
+        "大亮攸煦YOSHI 漏水",
+        "大亮攸煦YOSHI 壁癌",
+        "大亮攸煦YOSHI 磁磚脫落",
+        "大亮攸煦YOSHI 地下室積水",
+        "大亮攸煦YOSHI 電梯",
+        "大亮攸煦YOSHI 隔音",
+        "大亮攸煦YOSHI 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "大亮攸煦YOSHI"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-0664b0aefa": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "左岸明珠B區",
+        "愛山林建設開發股份有限公司",
+        "105中建字第00510號",
+        "福祥段648地號"
+      ],
+      "defectSearchTerms": [
+        "左岸明珠B區 漏水",
+        "左岸明珠B區 壁癌",
+        "左岸明珠B區 磁磚脫落",
+        "左岸明珠B區 地下室積水",
+        "左岸明珠B區 電梯",
+        "左岸明珠B區 隔音",
+        "左岸明珠B區 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "左岸明珠B區"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taipei-145f46ea61": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "德運安和",
+        "德運建設股份有限公司",
+        "未提供",
+        "未提供"
+      ],
+      "defectSearchTerms": [
+        "德運安和 漏水",
+        "德運安和 壁癌",
+        "德運安和 磁磚脫落",
+        "德運安和 地下室積水",
+        "德運安和 電梯",
+        "德運安和 隔音",
+        "德運安和 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "德運安和"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-56a828ba2d": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "宜誠泱",
+        "華曜建設股份有限公司",
+        "桃市都建執照字第會壢00910號",
+        "青昇段390地號"
+      ],
+      "defectSearchTerms": [
+        "宜誠泱 漏水",
+        "宜誠泱 壁癌",
+        "宜誠泱 磁磚脫落",
+        "宜誠泱 地下室積水",
+        "宜誠泱 電梯",
+        "宜誠泱 隔音",
+        "宜誠泱 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "宜誠泱"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-3f78a6e981": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "台北好漾",
+        "漢翔開發股份有限公司",
+        "113重建字第00353-03",
+        "三重段384地號"
+      ],
+      "defectSearchTerms": [
+        "台北好漾 漏水",
+        "台北好漾 壁癌",
+        "台北好漾 磁磚脫落",
+        "台北好漾 地下室積水",
+        "台北好漾 電梯",
+        "台北好漾 隔音",
+        "台北好漾 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "台北好漾"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-85f909d1ca": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "曄龍聚光",
+        "曄龍建設有限公司:莊哲豪",
+        "未提供",
+        "未提供"
+      ],
+      "defectSearchTerms": [
+        "曄龍聚光 漏水",
+        "曄龍聚光 壁癌",
+        "曄龍聚光 磁磚脫落",
+        "曄龍聚光 地下室積水",
+        "曄龍聚光 電梯",
+        "曄龍聚光 隔音",
+        "曄龍聚光 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "曄龍聚光"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taipei-4ec2cfc640": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "松玥學",
+        "安信建築經理股份有限公司",
+        "110建字第0256號",
+        "美仁段二小段301地號"
+      ],
+      "defectSearchTerms": [
+        "松玥學 漏水",
+        "松玥學 壁癌",
+        "松玥學 磁磚脫落",
+        "松玥學 地下室積水",
+        "松玥學 電梯",
+        "松玥學 隔音",
+        "松玥學 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "松玥學"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-7cb2f5513c": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "秀山晴",
+        "誠毅建設股份有限公司",
+        "112中建字第00073號",
+        "秀山段256地號"
+      ],
+      "defectSearchTerms": [
+        "秀山晴 漏水",
+        "秀山晴 壁癌",
+        "秀山晴 磁磚脫落",
+        "秀山晴 地下室積水",
+        "秀山晴 電梯",
+        "秀山晴 隔音",
+        "秀山晴 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "秀山晴"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taipei-5a1d39f28a": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "大將天母",
+        "大將開發股份有限公司",
+        "未提供",
+        "未提供"
+      ],
+      "defectSearchTerms": [
+        "大將天母 漏水",
+        "大將天母 壁癌",
+        "大將天母 磁磚脫落",
+        "大將天母 地下室積水",
+        "大將天母 電梯",
+        "大將天母 隔音",
+        "大將天母 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "大將天母"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-134df379ea": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "大坪林嵩賦",
+        "臺億建築經理股份有限公司",
+        "桃市都建執照字第會龜01502-01號",
+        "塔寮坑段837地號"
+      ],
+      "defectSearchTerms": [
+        "大坪林嵩賦 漏水",
+        "大坪林嵩賦 壁癌",
+        "大坪林嵩賦 磁磚脫落",
+        "大坪林嵩賦 地下室積水",
+        "大坪林嵩賦 電梯",
+        "大坪林嵩賦 隔音",
+        "大坪林嵩賦 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "大坪林嵩賦"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-31bc2e386c": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "蒔光",
+        "三多立建設開發股份有限公司",
+        "未提供",
+        "未提供"
+      ],
+      "defectSearchTerms": [
+        "蒔光 漏水",
+        "蒔光 壁癌",
+        "蒔光 磁磚脫落",
+        "蒔光 地下室積水",
+        "蒔光 電梯",
+        "蒔光 隔音",
+        "蒔光 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "蒔光"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-666acaf030": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "香寓",
+        "仙都建設有限公司",
+        "未提供",
+        "未提供"
+      ],
+      "defectSearchTerms": [
+        "香寓 漏水",
+        "香寓 壁癌",
+        "香寓 磁磚脫落",
+        "香寓 地下室積水",
+        "香寓 電梯",
+        "香寓 隔音",
+        "香寓 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "香寓"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-715dac2107": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "米蘭晶鑽NO.5",
+        "合旺建設有限公司",
+        "桃市都建執照字第會觀00420號",
+        "忠孝段958地號"
+      ],
+      "defectSearchTerms": [
+        "米蘭晶鑽NO.5 漏水",
+        "米蘭晶鑽NO.5 壁癌",
+        "米蘭晶鑽NO.5 磁磚脫落",
+        "米蘭晶鑽NO.5 地下室積水",
+        "米蘭晶鑽NO.5 電梯",
+        "米蘭晶鑽NO.5 隔音",
+        "米蘭晶鑽NO.5 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "米蘭晶鑽NO.5"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
+        "parcel": null
+      },
+      "events": []
+    },
+    "linkou-152ad06b57": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "亞昕森匯·天匯(森匯)",
+        "亞昕國際開發股份有限公司及益昕投資股份有限公司",
+        "112林建字第00453號",
+        "力行段174地號"
+      ],
+      "defectSearchTerms": [
+        "亞昕森匯·天匯(森匯) 漏水",
+        "亞昕森匯·天匯(森匯) 壁癌",
+        "亞昕森匯·天匯(森匯) 磁磚脫落",
+        "亞昕森匯·天匯(森匯) 地下室積水",
+        "亞昕森匯·天匯(森匯) 電梯",
+        "亞昕森匯·天匯(森匯) 隔音",
+        "亞昕森匯·天匯(森匯) 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "亞昕森匯·天匯(森匯)"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": {
+          "sectionName": "力行段",
+          "sectionCode": "0466",
+          "parcelNumber": "174",
+          "parcelCode": "046601740000",
+          "officialMapUrl": "https://maps.nlsc.gov.tw/goland/F/046601740000"
+        }
+      },
+      "events": []
+    },
+    "new-taipei-d130f102bf": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "喜福匯六期",
+        "祥旭龍實業有限公司",
+        "未提供",
+        "未提供"
+      ],
+      "defectSearchTerms": [
+        "喜福匯六期 漏水",
+        "喜福匯六期 壁癌",
+        "喜福匯六期 磁磚脫落",
+        "喜福匯六期 地下室積水",
+        "喜福匯六期 電梯",
+        "喜福匯六期 隔音",
+        "喜福匯六期 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "喜福匯六期"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-3c5751c8e7": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "新潤 THE RICH",
+        "新潤建設股份有限公司",
+        "110泰建字第00480-3號",
+        "新泰段18地號"
+      ],
+      "defectSearchTerms": [
+        "新潤 THE RICH 漏水",
+        "新潤 THE RICH 壁癌",
+        "新潤 THE RICH 磁磚脫落",
+        "新潤 THE RICH 地下室積水",
+        "新潤 THE RICH 電梯",
+        "新潤 THE RICH 隔音",
+        "新潤 THE RICH 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "新潤 THE RICH"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-f2dbdcc41c": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "馥華之丘-光茵",
+        "欣羽股份有限公司",
+        "111土建字第00335號",
+        "明德段240地號"
+      ],
+      "defectSearchTerms": [
+        "馥華之丘-光茵 漏水",
+        "馥華之丘-光茵 壁癌",
+        "馥華之丘-光茵 磁磚脫落",
+        "馥華之丘-光茵 地下室積水",
+        "馥華之丘-光茵 電梯",
+        "馥華之丘-光茵 隔音",
+        "馥華之丘-光茵 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "馥華之丘-光茵"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-b70c3ec803": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "華鋐晴光",
+        "華鋐企業股份有限公司",
+        "未提供",
+        "未提供"
+      ],
+      "defectSearchTerms": [
+        "華鋐晴光 漏水",
+        "華鋐晴光 壁癌",
+        "華鋐晴光 磁磚脫落",
+        "華鋐晴光 地下室積水",
+        "華鋐晴光 電梯",
+        "華鋐晴光 隔音",
+        "華鋐晴光 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "華鋐晴光"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-a582099ef6": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "亞昕森中央",
+        "亞昕國際開發股份有限公司",
+        "111莊建字第00057號",
+        "副都心段一小段59地號"
+      ],
+      "defectSearchTerms": [
+        "亞昕森中央 漏水",
+        "亞昕森中央 壁癌",
+        "亞昕森中央 磁磚脫落",
+        "亞昕森中央 地下室積水",
+        "亞昕森中央 電梯",
+        "亞昕森中央 隔音",
+        "亞昕森中央 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "亞昕森中央"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taipei-295c1ac3a3": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "中山□吉美",
+        "吉美建設事業股份有限公司",
+        "110建字第0096號",
+        "中山段三小段57地號"
+      ],
+      "defectSearchTerms": [
+        "中山□吉美 漏水",
+        "中山□吉美 壁癌",
+        "中山□吉美 磁磚脫落",
+        "中山□吉美 地下室積水",
+        "中山□吉美 電梯",
+        "中山□吉美 隔音",
+        "中山□吉美 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "中山□吉美"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-0d1da0c78d": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "心世界2",
+        "樸美建設股份有限公司",
+        "未提供",
+        "未提供"
+      ],
+      "defectSearchTerms": [
+        "心世界2 漏水",
+        "心世界2 壁癌",
+        "心世界2 磁磚脫落",
+        "心世界2 地下室積水",
+        "心世界2 電梯",
+        "心世界2 隔音",
+        "心世界2 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "心世界2"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-city-6b7e31b6fa": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "九如行館",
+        "凱歌堂開發建設有限公司",
+        "未提供",
+        "未提供"
+      ],
+      "defectSearchTerms": [
+        "九如行館 漏水",
+        "九如行館 壁癌",
+        "九如行館 磁磚脫落",
+        "九如行館 地下室積水",
+        "九如行館 電梯",
+        "九如行館 隔音",
+        "九如行館 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "九如行館"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-aa3e15b947": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "勝瀚晶湛",
+        "勝瀚建設股份有限公司",
+        "115店建字第00086號",
+        "斯馨段5地號"
+      ],
+      "defectSearchTerms": [
+        "勝瀚晶湛 漏水",
+        "勝瀚晶湛 壁癌",
+        "勝瀚晶湛 磁磚脫落",
+        "勝瀚晶湛 地下室積水",
+        "勝瀚晶湛 電梯",
+        "勝瀚晶湛 隔音",
+        "勝瀚晶湛 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "勝瀚晶湛"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-0468b04e56": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "X任務",
+        "悅峰建設股份有限公司",
+        "115永建字第00190號",
+        "文化段258地號"
+      ],
+      "defectSearchTerms": [
+        "X任務 漏水",
+        "X任務 壁癌",
+        "X任務 磁磚脫落",
+        "X任務 地下室積水",
+        "X任務 電梯",
+        "X任務 隔音",
+        "X任務 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "X任務"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "new-taipei-4dfecb3d29": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "碧瑤□璽",
+        "金碧瑤建設股份有限公司",
+        "115莊建字第00093號",
+        "瓊林段76地號"
+      ],
+      "defectSearchTerms": [
+        "碧瑤□璽 漏水",
+        "碧瑤□璽 壁癌",
+        "碧瑤□璽 磁磚脫落",
+        "碧瑤□璽 地下室積水",
+        "碧瑤□璽 電梯",
+        "碧瑤□璽 隔音",
+        "碧瑤□璽 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "碧瑤□璽"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-city-d5eb1026f9": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "昌傑苒苒",
+        "昌傑建設股份有限公司",
+        "(113)府都建字第00145號",
+        "東山段一小段914地號"
+      ],
+      "defectSearchTerms": [
+        "昌傑苒苒 漏水",
+        "昌傑苒苒 壁癌",
+        "昌傑苒苒 磁磚脫落",
+        "昌傑苒苒 地下室積水",
+        "昌傑苒苒 電梯",
+        "昌傑苒苒 隔音",
+        "昌傑苒苒 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "昌傑苒苒"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-city-b87348070e": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "寶田日安",
+        "寶田建設有限公司",
+        "(114)府都建字第00032號",
+        "中華段307地號"
+      ],
+      "defectSearchTerms": [
+        "寶田日安 漏水",
+        "寶田日安 壁癌",
+        "寶田日安 磁磚脫落",
+        "寶田日安 地下室積水",
+        "寶田日安 電梯",
+        "寶田日安 隔音",
+        "寶田日安 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "寶田日安"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-city-65da7865ee": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "蒔隱",
+        "宇立建設股份有限公司",
+        "(115)府都建字第00037號",
+        "親仁段二小段3地號"
+      ],
+      "defectSearchTerms": [
+        "蒔隱 漏水",
+        "蒔隱 壁癌",
+        "蒔隱 磁磚脫落",
+        "蒔隱 地下室積水",
+        "蒔隱 電梯",
+        "蒔隱 隔音",
+        "蒔隱 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "蒔隱"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-city-e2496d91c0": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "學‧玖木",
+        "玖木建設有限公司",
+        "(115)府都建字第00115號",
+        "民富段1121地號"
+      ],
+      "defectSearchTerms": [
+        "學‧玖木 漏水",
+        "學‧玖木 壁癌",
+        "學‧玖木 磁磚脫落",
+        "學‧玖木 地下室積水",
+        "學‧玖木 電梯",
+        "學‧玖木 隔音",
+        "學‧玖木 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "學‧玖木"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-city-78afc1cf71": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "大悅8",
+        "辰鴻建設股份有限公司",
+        "(115)府都建字第00049號",
+        "水源段551地號"
+      ],
+      "defectSearchTerms": [
+        "大悅8 漏水",
+        "大悅8 壁癌",
+        "大悅8 磁磚脫落",
+        "大悅8 地下室積水",
+        "大悅8 電梯",
+        "大悅8 隔音",
+        "大悅8 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "大悅8"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-city-4de21e07dc": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "竹慶同□",
+        "竹慶龍建設有限公司",
+        "(115)府都建字第00124號",
+        "聚吉段55-9地號"
+      ],
+      "defectSearchTerms": [
+        "竹慶同□ 漏水",
+        "竹慶同□ 壁癌",
+        "竹慶同□ 磁磚脫落",
+        "竹慶同□ 地下室積水",
+        "竹慶同□ 電梯",
+        "竹慶同□ 隔音",
+        "竹慶同□ 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "竹慶同□"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-county-598fee7244": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "竹科主人12",
+        "圓宸建設股份有限公司",
+        "(114)府建字第00308號",
+        "家興段223地號"
+      ],
+      "defectSearchTerms": [
+        "竹科主人12 漏水",
+        "竹科主人12 壁癌",
+        "竹科主人12 磁磚脫落",
+        "竹科主人12 地下室積水",
+        "竹科主人12 電梯",
+        "竹科主人12 隔音",
+        "竹科主人12 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "竹科主人12"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-county-4d0fab2662": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "築澄知遠",
+        "築澄建設有限公司",
+        "(115)府建字第00153號",
+        "竹義段778地號"
+      ],
+      "defectSearchTerms": [
+        "築澄知遠 漏水",
+        "築澄知遠 壁癌",
+        "築澄知遠 磁磚脫落",
+        "築澄知遠 地下室積水",
+        "築澄知遠 電梯",
+        "築澄知遠 隔音",
+        "築澄知遠 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "築澄知遠"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "hsinchu-county-9b7b887315": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "早見3",
+        "日冠開發有限公司",
+        "(115)府建字第 00231號",
+        "二重埔段200-82地號"
+      ],
+      "defectSearchTerms": [
+        "早見3 漏水",
+        "早見3 壁癌",
+        "早見3 磁磚脫落",
+        "早見3 地下室積水",
+        "早見3 電梯",
+        "早見3 隔音",
+        "早見3 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "早見3"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "linkou-31c77f46e5": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "創美NEXONE",
+        "美勝美開發股份有限公司",
+        "115林建字第00307號",
+        "力行段173地號"
+      ],
+      "defectSearchTerms": [
+        "創美NEXONE 漏水",
+        "創美NEXONE 壁癌",
+        "創美NEXONE 磁磚脫落",
+        "創美NEXONE 地下室積水",
+        "創美NEXONE 電梯",
+        "創美NEXONE 隔音",
+        "創美NEXONE 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "創美NEXONE"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": {
+          "sectionName": "力行段",
+          "sectionCode": "0466",
+          "parcelNumber": "173",
+          "parcelCode": "046601730000",
+          "officialMapUrl": "https://maps.nlsc.gov.tw/goland/F/046601730000"
+        }
+      },
+      "events": []
+    },
+    "taoyuan-21791180a3": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "宜佳起家",
+        "宜佳建設股份有限公司",
+        "(114)桃市都建執照字第會觀01719",
+        "草福段558地號"
+      ],
+      "defectSearchTerms": [
+        "宜佳起家 漏水",
+        "宜佳起家 壁癌",
+        "宜佳起家 磁磚脫落",
+        "宜佳起家 地下室積水",
+        "宜佳起家 電梯",
+        "宜佳起家 隔音",
+        "宜佳起家 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "宜佳起家"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-2775570f77": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "耀捷新家園",
+        "耀捷建設股份有限公司",
+        "114桃市都建執照字第會觀732-01號",
+        "忠愛段1041地號"
+      ],
+      "defectSearchTerms": [
+        "耀捷新家園 漏水",
+        "耀捷新家園 壁癌",
+        "耀捷新家園 磁磚脫落",
+        "耀捷新家園 地下室積水",
+        "耀捷新家園 電梯",
+        "耀捷新家園 隔音",
+        "耀捷新家園 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "耀捷新家園"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "awaiting-parcel-check",
+        "label": "等待地號核對",
+        "method": "region-center",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-dec35c8caf": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "鼎藏御林苑",
+        "創景建設股份有限公司",
+        "115桃市都建執照字第會園00636號",
+        "青山段261地號"
+      ],
+      "defectSearchTerms": [
+        "鼎藏御林苑 漏水",
+        "鼎藏御林苑 壁癌",
+        "鼎藏御林苑 磁磚脫落",
+        "鼎藏御林苑 地下室積水",
+        "鼎藏御林苑 電梯",
+        "鼎藏御林苑 隔音",
+        "鼎藏御林苑 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "鼎藏御林苑"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-9cb507ac9b": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "昭揚大智",
+        "昭揚開發股份有限公司",
+        "(115)桃市都建執照字第會壢01126",
+        "中運段375地號"
+      ],
+      "defectSearchTerms": [
+        "昭揚大智 漏水",
+        "昭揚大智 壁癌",
+        "昭揚大智 磁磚脫落",
+        "昭揚大智 地下室積水",
+        "昭揚大智 電梯",
+        "昭揚大智 隔音",
+        "昭揚大智 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "昭揚大智"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-street",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-7882b7ef6e": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "褶學家",
+        "逸達開發投資有限公司",
+        "(115)桃市都建執照字第會桃00896",
+        "桃園段長美小段161-1地號"
+      ],
+      "defectSearchTerms": [
+        "褶學家 漏水",
+        "褶學家 壁癌",
+        "褶學家 磁磚脫落",
+        "褶學家 地下室積水",
+        "褶學家 電梯",
+        "褶學家 隔音",
+        "褶學家 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "褶學家"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-807f4aa34d": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "惟昌晴澤",
+        "惟昌建設股份有限公司",
+        "桃市都建執照字第會壢00551號",
+        "福德段32地號"
+      ],
+      "defectSearchTerms": [
+        "惟昌晴澤 漏水",
+        "惟昌晴澤 壁癌",
+        "惟昌晴澤 磁磚脫落",
+        "惟昌晴澤 地下室積水",
+        "惟昌晴澤 電梯",
+        "惟昌晴澤 隔音",
+        "惟昌晴澤 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "惟昌晴澤"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "nlsc-road-extent",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-8691d8f7fd": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "惟昌富澤",
+        "惟昌建設股份有限公司",
+        "桃市都建執照字第會楊00787號",
+        "富岡段193-7地號"
+      ],
+      "defectSearchTerms": [
+        "惟昌富澤 漏水",
+        "惟昌富澤 壁癌",
+        "惟昌富澤 磁磚脫落",
+        "惟昌富澤 地下室積水",
+        "惟昌富澤 電梯",
+        "惟昌富澤 隔音",
+        "惟昌富澤 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "惟昌富澤"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-number",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-54a8e2b7ba": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "雅閣帝苑",
+        "奇楊建設有限公司",
+        "桃市都建執照字第會觀00992號",
+        "三座屋段橫圳頂小段575地號"
+      ],
+      "defectSearchTerms": [
+        "雅閣帝苑 漏水",
+        "雅閣帝苑 壁癌",
+        "雅閣帝苑 磁磚脫落",
+        "雅閣帝苑 地下室積水",
+        "雅閣帝苑 電梯",
+        "雅閣帝苑 隔音",
+        "雅閣帝苑 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "雅閣帝苑"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "approximate",
+        "label": "門牌或道路概略位置",
+        "method": "official-house-street",
+        "parcel": null
+      },
+      "events": []
+    },
+    "taoyuan-fa9849f912": {
+      "status": "queued",
+      "statusLabel": "已排入官方來源查核",
+      "lastReviewedAt": null,
+      "publishedEventCount": 0,
+      "evidenceCount": 0,
+      "defectEventCount": 0,
+      "contractEventCount": 0,
+      "defectReview": {
+        "status": "queued",
+        "label": "實際瑕疵待查核",
+        "categories": [
+          "漏水／滲水",
+          "壁癌／潮濕",
+          "磁磚脫落",
+          "地下室積水",
+          "電梯／機電",
+          "隔音",
+          "結構裂縫"
+        ]
+      },
+      "searchTerms": [
+        "昭揚天河",
+        "昭揚開發股份有限公司",
+        "115桃市都建執照字第會蘆01137號",
+        "新鼻段10地號"
+      ],
+      "defectSearchTerms": [
+        "昭揚天河 漏水",
+        "昭揚天河 壁癌",
+        "昭揚天河 磁磚脫落",
+        "昭揚天河 地下室積水",
+        "昭揚天河 電梯",
+        "昭揚天河 隔音",
+        "昭揚天河 結構裂縫"
+      ],
+      "sourceChecks": [
+        {
+          "sourceId": "judicial",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null,
+          "query": "昭揚天河"
+        },
+        {
+          "sourceId": "consumer-disputes",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        },
+        {
+          "sourceId": "contract-inspection",
+          "status": "not-reviewed",
+          "checkedAt": null,
+          "matchCount": null
+        }
+      ],
+      "locationReview": {
+        "status": "verified",
+        "label": "已有可信定位",
+        "method": "nlsc-official-intersection",
         "parcel": null
       },
       "events": []

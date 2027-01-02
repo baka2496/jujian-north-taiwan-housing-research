@@ -36,7 +36,7 @@ function validValue(value) {
 // 各縣市寫法不同：桃園寫「集合住宅」，臺北市多寫「住家用」「住商用」，新竹縣多寫「住家用」。
 // H2 的正式名稱是「供特定人長期住宿之場所」；「供不特定人士休息住宿」是旅館，不收。
 export function isResidentialUse(use = "") {
-  return /住宅|住家|住商|集合住|供特定人[^、，,]*住宿/u.test(use);
+  return /住宅|住家|住商|集合住|供特定人[^、，,]*住宿/u.test(use.replace(/\s/gu, ""));
 }
 
 function eligible(row, spec) {
@@ -67,10 +67,45 @@ function officialProject(row, spec) {
   return { ...project, sourceKey: sourceKeyFor(project) };
 }
 
+// 備查編號、建照、基地都沒有的，只能認名稱加起造人；之後官方補上建照也還對得回來
+const siteKey = (project) => `site:${project.region}:${normalizeName(project.name)}:${normalizeIdentity(project.builder)}`;
+/** 建照變更設計會在後面加 -02、(01)，是同一張 */
+const permitBase = (value) => normalizeIdentity(value.replace(/(?:-\d{1,2}|[（(]\d{1,2}[）)])(?=號?$)|(?<=號)(?:-\d{1,2}|[（(]\d{1,2}[）)])$/u, "")).replace(/號$/u, "");
+
+/**
+ * 建案改名、變更設計或重新備查後，官方只留新的那一筆。原本全部丟給人工，
+ * 秀山晴（舊名和典永峰）、左岸明珠B區這些正在賣的建案因此一直用舊名、也配不到成交。
+ * 建照、基地、名稱三樣有兩樣相同，或建照和起造人都相同，就是同一案。
+ */
+export function sameProject(existing, candidate) {
+  const same = (field, clean = normalizeIdentity) => validValue(existing[field]) && validValue(candidate[field]) && clean(existing[field]) === clean(candidate[field]);
+  const permit = same("permitNo", permitBase), name = same("name", normalizeName);
+  return [permit, same("buildingLand"), name].filter(Boolean).length >= 2 || permit && same("builder") || name && same("builder") && !validValue(existing.buildingLand);
+}
+
+/** 同一張建照、同一塊地、同樣戶數卻有兩筆：是改名後重新備查，留最新的名字，舊名記下來配對成交 */
+export function mergeRenamed(rows) {
+  // 同名又同一張建照的兩筆（戶數改過）只留最新的；同一天的不知道哪筆才對，兩筆都留著讓人核對
+  const newest = new Map();
+  for (const row of rows) { const key = `${row.sourceKey}|${normalizeName(row.name)}`; if (validValue(row.permitNo) && (row.declaredDate || "") > (newest.get(key) ?? "")) newest.set(key, row.declaredDate); }
+  const candidates = rows.filter((row) => !newest.has(`${row.sourceKey}|${normalizeName(row.name)}`) || (row.declaredDate || "") === newest.get(`${row.sourceKey}|${normalizeName(row.name)}`));
+  const merged = new Map();
+  for (const candidate of candidates) {
+    const key = [candidate.sourceKey, permitBase(candidate.permitNo), normalizeIdentity(candidate.buildingLand), candidate.households].join("|");
+    const kept = validValue(candidate.permitNo) && candidate.households > 0 ? merged.get(key) : null;
+    if (!kept) { merged.set(kept === null ? Symbol(key) : key, candidate); continue; }
+    const [latest, earlier] = (candidate.declaredDate || "") > (kept.declaredDate || "") ? [candidate, kept] : [kept, candidate];
+    const formerNames = [...new Set([...(latest.formerNames ?? []), ...(earlier.formerNames ?? []), earlier.name])].filter((name) => name !== latest.name);
+    merged.set(key, formerNames.length ? { ...latest, formerNames } : latest);
+  }
+  return [...merged.values()];
+}
+
 function matchKeys(project) {
   const keys = [];
   if (validValue(project.registryNumber)) keys.push(`registry:${project.region}:${normalizeIdentity(project.registryNumber)}`);
   if (validValue(project.permitNo)) keys.push(`permit:${project.region}:${normalizeIdentity(project.permitNo)}`);
+  if (!validValue(project.buildingLand)) keys.push(siteKey(project));
   keys.push(`fallback:${project.region}:${normalizeName(project.name)}:${normalizeIdentity(project.buildingLand)}`);
   return keys;
 }
@@ -162,14 +197,28 @@ async function main() {
   const updated = [];
   const ambiguous = [];
   const backlog = [];
-  const candidates = (await readCandidates()).sort((a, b) => (b.declaredDate || "").localeCompare(a.declaredDate || "") || a.sourceKey.localeCompare(b.sourceKey));
+  const candidates = mergeRenamed(await readCandidates()).sort((a, b) => (b.declaredDate || "").localeCompare(a.declaredDate || "") || a.sourceKey.localeCompare(b.sourceKey));
+  // 官方把兩個不同建案填成同一張建照時（宜誠泱、青城之愛3），加上名稱區分；連名稱都一樣才留給人核對
+  const sharing = Map.groupBy(candidates, (candidate) => candidate.sourceKey);
+  for (const [key, group] of sharing) if (group.length > 1 && new Set(group.map((item) => normalizeName(item.name))).size === group.length) for (const item of group) item.sourceKey = `${key}:${normalizeName(item.name)}`;
   const duplicates = new Set(candidates.filter((candidate, index) => candidates.findIndex((other) => other.sourceKey === candidate.sourceKey) !== index).map((candidate) => candidate.sourceKey));
   const acceptIds = new Set(process.argv.filter((arg) => arg.startsWith("--accept=")).map((arg) => arg.slice(9)));
   for (const key of acceptIds) if (!candidates.some((candidate) => candidate.sourceKey === key)) throw new Error(`找不到指定候選：${key}`);
 
+  const findExisting = (candidate) => {
+    const found = [...new Set([...matchKeys(candidate), siteKey(candidate)].flatMap((key) => existingIndex.get(key) || []))];
+    if (found.length < 2) return found;
+    // 同一張建照拆成兩個名字時，認名字
+    const named = found.filter((project) => normalizeName(project.name) === normalizeName(candidate.name));
+    return named.length === 1 ? named : found;
+  };
+  // 兩筆現行備查都對到同一個既有建案時，是同一張建照的兩個分案，不能當作改名
+  const claims = new Map();
+  for (const candidate of candidates) for (const project of findExisting(candidate)) claims.set(project.id, (claims.get(project.id) ?? 0) + 1);
+
   for (const candidate of candidates) {
     if (duplicates.has(candidate.sourceKey)) { ambiguous.push({ ...candidateView(candidate), reason: "來源身分重複，需人工核對" }); continue; }
-    let matches = [...new Set(matchKeys(candidate).flatMap((key) => existingIndex.get(key) || []))];
+    let matches = findExisting(candidate);
     if (!matches.length && candidate.sourceIntegrity?.status === "repaired-unquoted-commas") {
       const repairedMatches = dataset.projects.filter((project) => project.region === candidate.region
         && project.district === candidate.district
@@ -182,12 +231,17 @@ async function main() {
       ambiguous.push({ ...candidateView(candidate), matchedIds: matches.map((project) => project.id) });
       continue;
     }
-    if (matches.length === 1) {
+    // 新舊兩個名字官方都還列著：各算一案，才不會把正在賣的那個丟掉
+    const split = matches.length === 1 && claims.get(matches[0].id) > 1 && normalizeName(matches[0].name) !== normalizeName(candidate.name) && !dataset.projects.some((project) => project.sourceKey === candidate.sourceKey)
+      && candidates.some((other) => other !== candidate && normalizeName(other.name) === normalizeName(matches[0].name) && other.district === candidate.district);
+    if (matches.length === 1 && !split) {
       const existing = matches[0];
       matchedIds.add(existing.id);
-      if (!candidate.sourceIntegrity && ((validValue(existing.registryNumber) && validValue(candidate.registryNumber) && normalizeIdentity(existing.registryNumber) !== normalizeIdentity(candidate.registryNumber)) || (validValue(existing.permitNo) && validValue(candidate.permitNo) && normalizeIdentity(existing.permitNo) !== normalizeIdentity(candidate.permitNo)) || normalizeName(existing.name) !== normalizeName(candidate.name) || normalizeIdentity(existing.buildingLand) !== normalizeIdentity(candidate.buildingLand))) {
+      if (!candidate.sourceIntegrity && ((validValue(existing.registryNumber) && validValue(candidate.registryNumber) && normalizeIdentity(existing.registryNumber) !== normalizeIdentity(candidate.registryNumber)) || (validValue(existing.permitNo) && validValue(candidate.permitNo) && normalizeIdentity(existing.permitNo) !== normalizeIdentity(candidate.permitNo)) || normalizeName(existing.name) !== normalizeName(candidate.name) || normalizeIdentity(existing.buildingLand) !== normalizeIdentity(candidate.buildingLand)) && !(claims.get(existing.id) === 1 && sameProject(existing, candidate))) {
         ambiguous.push({ ...candidateView(candidate), matchedIds: [existing.id], reason: "備查編號、建照、名稱或基地變更，需人工核對" }); continue;
       }
+      const formerNames = [...new Set([...(existing.formerNames ?? []), ...(candidate.formerNames ?? []), existing.name])].filter((name) => normalizeName(name) !== normalizeName(candidate.name));
+      if (formerNames.length) existing.formerNames = formerNames;
       const changes = {};
       for (const field of officialFields) {
         if (JSON.stringify(existing[field] ?? null) !== JSON.stringify(candidate[field] ?? null)) {
@@ -200,8 +254,8 @@ async function main() {
       continue;
     }
 
-    if (!validValue(candidate.registryNumber) && !validValue(candidate.permitNo) && !validValue(candidate.buildingLand)) {
-      ambiguous.push({ ...candidateView(candidate), reason: "缺少備查編號、建照及基地，無法安全辨識" });
+    if (!validValue(candidate.registryNumber) && !validValue(candidate.permitNo) && !validValue(candidate.buildingLand) && !(validValue(candidate.builder) && validValue(candidate.address))) {
+      ambiguous.push({ ...candidateView(candidate), reason: "缺少備查編號、建照、基地，也沒有起造人或地址，無法安全辨識" });
       continue;
     }
     {

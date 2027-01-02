@@ -5,7 +5,7 @@ import { commuteHubs, projects, site, type Project } from './site-data';
 import { assessCandidate, compareByPrescreen, estimateLabels, estimateMedian, prescreenCandidate, type Needs, type OverReason, type Visit } from './decision';
 import { isMinorListing, matchesSearch, onlySpecialSales } from './catalogue';
 import { noChangeReason, priceChangeRank, priceChangeText } from './price-change';
-import { sellingText } from './selling';
+import { isMaybe, sellingText } from './selling';
 import { useBack } from './use-back';
 import { PickRow } from './Pick';
 import PriceBars from './PriceBars';
@@ -38,7 +38,7 @@ function restore(value: string): Plan {
   const needs = { ...initial.needs };
   for (const key of ['budget', 'indoor', 'maxAge', 'commute'] as const) if (Number.isFinite(data.needs[key]) && data.needs[key] >= 0) needs[key] = data.needs[key];
   for (const key of ['destinationA', 'destinationB'] as const) if (typeof data.needs[key] === 'string') needs[key] = data.needs[key];
-  for (const key of ['elevator', 'parking', 'selling'] as const) if (typeof data.needs[key] === 'boolean') needs[key] = data.needs[key];
+  for (const key of ['elevator', 'parking', 'selling', 'maybe'] as const) if (typeof data.needs[key] === 'boolean') needs[key] = data.needs[key];
   const visits: Record<string, Visit> = {};
   for (const [id, raw] of Object.entries(data.visits)) {
     if (!raw || typeof raw !== 'object') continue;
@@ -66,7 +66,7 @@ function BuyMap({ shapes, panel, pinsKey, openId, needs, city, group, onHomes }:
   const pins = useMemo(() => {
     const ids = new Set(pinsKey.split(','));
     return projects.filter(p => (ids.has(p.id) || p.id === openId) && onMap(p)).map(p => {
-      const total = estimateMedian(needs, p), text = total === null ? p.price ? `每坪 ${p.price.median} 萬` : p.selling ? '剛開賣' : '成交不足' : `${money(total)} 萬`;
+      const total = estimateMedian(needs, p), text = total === null ? p.price ? `每坪 ${p.price.median} 萬` : p.selling?.level === 'new' ? '剛開賣' : '成交不足' : `${money(total)} 萬`;
       return { id: p.id, point: [p.latitude, p.longitude] as [number, number], text, label: `${p.name} ${text}` };
     });
   }, [pinsKey, openId, needs]);
@@ -130,7 +130,7 @@ export default function DecisionWorkspace({ hidden: away, saved: showSaved, open
   const screened = useMemo(() => projects.filter(p =>
     (tab === 'saved' ? plan.saved.includes(p.id) : (plan.city === '全部' || p.city === plan.city) && (plan.district === '全部' || p.district === plan.district)) &&
     matchesSearch(p.name, [p.city, p.district, p.address, p.builder], tab === 'saved' ? '' : query)
-  ).map(project => ({ project, prescreen: prescreenCandidate(plan.needs, project, today, commuteHubs) })).sort(compareByPrescreen), [plan.city, plan.district, plan.saved, plan.needs, query, tab, today]);
+  ).map(project => ({ project, prescreen: prescreenCandidate(plan.needs, project, today, commuteHubs) })).sort((a, b) => Number(isMaybe(a.project.selling)) - Number(isMaybe(b.project.selling)) || compareByPrescreen(a, b)), [plan.city, plan.district, plan.saved, plan.needs, query, tab, today]);
   // 「我的清單」和搜尋照使用者選的顯示；探索時先收起不符條件的，以及少於 10 戶或用地號當名稱的小案，用同一個按鈕打開
   const isMinor = (p: Project) => tab !== 'saved' && !query.trim() && isMinorListing(p);
   // 剛開賣的還沒有成交，估不出總價，但正是在賣的，不收起來
@@ -168,6 +168,12 @@ export default function DecisionWorkspace({ hidden: away, saved: showSaved, open
       return estimateMedian(free, project) ?? [];
     });
   }, [plan.city, plan.district, barsKey, today]);
+  // 「可能還有」按下去會多幾個：用同一套條件再算一次，只差這一項
+  const maybes = useMemo(() => {
+    if (!plan.needs.selling) return 0;
+    const wider = { ...plan.needs, maybe: true };
+    return projects.filter(p => isMaybe(p.selling) && (plan.city === every || p.city === plan.city) && (plan.district === every || p.district === plan.district) && !isMinorListing(p)).filter(p => { const s = prescreenCandidate(wider, p, today, commuteHubs); return s.level !== 'over' && s.budget.level === 'within'; }).length;
+  }, [plan.needs, plan.city, plan.district, today]);
   const pinsKey = matching.map(p => p.id).join();
   const unplaced = candidates.filter(p => !onMap(p)).length;
   const openPlaced = projects.some(p => p.id === openId && onMap(p));
@@ -209,7 +215,7 @@ export default function DecisionWorkspace({ hidden: away, saved: showSaved, open
           // 只有真的不符合、接近上限或使用者自己記過的才多寫一句；其餘細節放在詳細頁。
           const reason = visit?.decision === '先排除' ? '我已排除' : failures[0]?.detail || (estimate.level === 'over' ? estimate.short : estimate.level === 'tight' ? estimateLabels.tight : '');
           return <li key={p.id}>
-            <button type="button" className="decision-row" onClick={() => onOpen(p.id)}><span><b>{p.name}</b><small>{plan.city === p.city && tab === 'discover' ? p.district : `${p.city}${p.district}`}{p.selling && ` ${sellingText(p.selling)}`}{!onMap(p) && ' 位置未確認'}</small></span><strong>{estimate.budget.total || (p.price ? `每坪 ${p.price.median} 萬` : onlySpecialSales(p) ? p.priceEvidence.statusLabel : p.selling ? '剛開賣' : '成交不足')}</strong></button>
+            <button type="button" className="decision-row" onClick={() => onOpen(p.id)}><span><b>{p.name}</b><small>{plan.city === p.city && tab === 'discover' ? p.district : `${p.city}${p.district}`}{p.selling && ` ${sellingText(p.selling)}`}{!onMap(p) && ' 位置未確認'}</small></span><strong>{estimate.budget.total || (p.price ? `每坪 ${p.price.median} 萬` : onlySpecialSales(p) ? p.priceEvidence.statusLabel : p.selling?.level === 'new' ? '剛開賣' : '成交不足')}</strong></button>
             {reason && <p>{reason}</p>}
             {(onlyCheaper || tab === 'saved') && p.priceChange && p.priceChange.level !== 'same' && <p>同樣的房子{priceChangeText(p.priceChange)}</p>}
             {(quote?.status === 'loading' || quote?.status === 'unavailable') && <p>{quote.message}</p>}
@@ -247,6 +253,7 @@ export default function DecisionWorkspace({ hidden: away, saved: showSaved, open
           <p className="map-chips">{here?.length ? <button type="button" className="map-chip" onClick={() => setGroup(null)}>看全部 {matching.length} 個</button> : <>
             <button type="button" className="map-chip" onClick={onAreas}>各區房價</button>
             <button type="button" className="map-chip" onClick={onRent}>租金行情</button>
+            {maybes > 0 && <button type="button" className="map-chip" aria-pressed={Boolean(needs.maybe)} onClick={() => { setPlan(p => ({ ...p, needs: { ...p.needs, maybe: !p.needs.maybe } })); toTop(); }}>可能還有 {maybes}</button>}
             {(cheaper.length > 0 || onlyCheaper) && <button type="button" className="map-chip" aria-pressed={onlyCheaper} onClick={() => { setOnlyCheaper(v => !v); toTop(); }}>比以前便宜 {cheaper.length}</button>}</>}</p>
           {storageError && <p className="map-note" role="alert">{storageError}</p>}
           {unplaced > 0 && <p className="map-note">{unplaced} 個位置未確認 地圖上沒有</p>}
@@ -255,7 +262,7 @@ export default function DecisionWorkspace({ hidden: away, saved: showSaved, open
             <p><span>{hidden.length.toLocaleString('en-US')} 個不符條件</span><button type="button" className="map-chip" aria-pressed={showHidden} onClick={() => setShowHidden(v => !v)}>{showHidden ? '收起' : '顯示'}</button></p>
             {showHidden && <ul>{hiddenReasons.map(item => <li key={item.label}><span>{item.label}</span><b>{item.count}</b></li>)}</ul>}
           </div>}
-          <footer className="decision-footer"><button type="button" className="quiet" onClick={onMethod}>{needs.selling ? '依半年內簽約判斷 價格是估算' : '成交估算 不是在售房源'}</button><span>成交資料更新至 {site.generatedAt.slice(0, 10)}</span><a href={`https://www.sinyi.com.tw/buy/list/${sinyiCity[plan.city] || 'NewTaipei-city'}/presale/default-desc/1`} target="_blank" rel="noopener noreferrer">看信義房屋在售物件 ↗</a><ThemeToggle /></footer>
+          <footer className="decision-footer"><button type="button" className="quiet" onClick={onMethod}>{needs.selling ? '依簽約紀錄判斷 價格是估算' : '成交估算 不是在售房源'}</button><span>成交資料更新至 {site.generatedAt.slice(0, 10)}</span><a href={`https://www.sinyi.com.tw/buy/list/${sinyiCity[plan.city] || 'NewTaipei-city'}/presale/default-desc/1`} target="_blank" rel="noopener noreferrer">看信義房屋在售物件 ↗</a><ThemeToggle /></footer>
         </>}
       </Sheet>
     </section>

@@ -1,7 +1,7 @@
 import { onlySpecialSales } from './catalogue.ts';
-import type { Selling } from './selling.ts';
+import { isMaybe, type Selling } from './selling.ts';
 
-export type Needs = { budget: number; indoor: number; maxAge: number; /** 只看還在賣的預售屋；開著的時候不看屋齡 */ selling?: boolean; elevator: boolean; parking?: boolean; destinationA: string; destinationB: string; commute: number };
+export type Needs = { budget: number; indoor: number; maxAge: number; /** 只看還在賣的預售屋；開著的時候不看屋齡 */ selling?: boolean; /** 連「可能還有」的也列：半年沒人簽約但沒賣完、剛完工可能有餘屋 */ maybe?: boolean; elevator: boolean; parking?: boolean; destinationA: string; destinationB: string; commute: number };
 export type Visit = { unit?: string; asking?: string; area?: string; parkingPrice?: string; floor?: string; indoor?: string; completed?: string; elevator?: string; minutesA?: string; minutesB?: string; destinationA?: string; destinationB?: string; availability?: string; source?: string; date?: string; notes?: string; checked?: string[]; decision?: string };
 export type Check = { key: string; label: string; state: 'pass' | 'fail' | 'unknown'; detail: string };
 type Amount = { median: number; low: number; count: number };
@@ -134,7 +134,7 @@ export function prescreenCandidate(needs: Needs, project: ProjectFacts, today: s
   let age: Prescreen['age'] = null;
   const registered = project.firstRegistrationDate;
   if (needs.selling) {
-    if (!project.selling) over.push({ reason: 'selling', badge: '沒有在賣的跡象', detail: registered ? '已經完工登記，看不出建商手上還有沒有房子' : '近半年沒有人簽約，或已經賣到九成以上', short: registered ? '已完工 看不出還有沒有在賣' : '近半年沒有人簽約或快賣完' });
+    if (!project.selling || isMaybe(project.selling) && !needs.maybe) over.push({ reason: 'selling', badge: '看不出還在賣', detail: '最近沒有人簽約、已經賣完，或已經完工', short: project.selling ? '不確定還有沒有在賣' : '看不出還在賣' });
   } else if (needs.maxAge > 0) {
     if (!registered) {
       // 2026-12：原本沒有登記日期就直接放行，選「5 年內成屋」前 20 名全是還沒登記的建案。
