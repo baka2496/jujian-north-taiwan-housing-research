@@ -416,3 +416,11 @@ test("each screen keeps to few buttons, and the words that prevent misreading st
   // 字少了，會影響判斷的提醒不能少
   for (const phrase of ["位置未確認", "不是在售", "品質尚未查核", "不代表一定沒有問題", "尚未含完整稅金", "不能直接判定仍是預售屋"]) assert.ok((home + await readFile(new URL("../app/MapExplorer.tsx", import.meta.url), "utf8")).includes(phrase), phrase);
 });
+
+test("the folded phone panel shows only its title and never covers the map credits", async () => {
+  // 2027-01-02 使用者傳手機截圖說「修好」：收合時露出半排按鈕，還蓋住 Google 標誌
+  const css = await readFile(new URL("../app/map.css", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /\.sheet\[data-size="low"\] \{ height:/);
+  assert.match(css, /--m-peek:76px; --m-bottom:calc\(var\(--m-tabs\) \+ var\(--m-peek\)\)/);
+  assert.match(css, /\.sheet\[data-size="low"\] \.sheet-head \{ box-sizing:border-box; min-height:var\(--m-peek\)/);
+});

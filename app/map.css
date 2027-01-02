@@ -67,7 +67,6 @@ html,body,.app-shell { color:var(--m-ink); font-family:var(--ui-font); }
 @media(max-width:760px) and (min-height:501px) {
   .map-pill { right:12px; width:auto; }
   .sheet,.sheet[data-full="true"],.map-page:not(:has(> .map-pill)) .sheet { top:auto; right:0; bottom:var(--m-tabs); left:0; width:auto; height:var(--m-peek); border-radius:28px 28px 0 0; transition:height .24s cubic-bezier(.2,.8,.2,1); }
-  .sheet[data-size="low"] { height:84px; }
   .app-shell .sheet[data-size="full"] { z-index:22; height:calc(100dvh - var(--m-tabs) - var(--m-top) - 12px); }
   .sheet[data-place="true"][data-size="mid"] { height:calc((100dvh - var(--m-tabs)) * .62); }
   .sheet-head { padding-top:22px; touch-action:none; }
@@ -77,7 +76,9 @@ html,body,.app-shell { color:var(--m-ink); font-family:var(--ui-font); }
   .sheet-head > div > button,.sheet-head > button { pointer-events:auto; }
   .sheet-head > .round { position:relative; }
   .sheet[data-size="mid"][data-place="false"] .sheet-body,.sheet[data-size="low"] .sheet-body { overflow:hidden; touch-action:none; }
-  .map-page:has(.sheet[data-size="low"]):not([data-detail="true"]) { --m-peek:72px; --m-bottom:calc(var(--m-tabs) + 72px); }
+  /* 收合時只留標題：面板、標題和地圖下緣用同一個高度，才不會露出半排按鈕或蓋住 Google 標誌 */
+  .map-page:has(.sheet[data-size="low"]):not([data-detail="true"]) { --m-peek:76px; --m-bottom:calc(var(--m-tabs) + var(--m-peek)); }
+  .sheet[data-size="low"] .sheet-head { box-sizing:border-box; min-height:var(--m-peek); }
   .map-page:has(.sheet[data-place="true"]) { --m-bottom:calc(var(--m-tabs) + (100dvh - var(--m-tabs)) * .62); }
   .sheet-foot { padding-block:10px; }
 }
