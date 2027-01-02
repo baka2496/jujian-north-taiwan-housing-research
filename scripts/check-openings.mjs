@@ -1,10 +1,11 @@
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { currentOpenings, openingState, overdueRound } from "../app/rent-openings.ts";
-import { fetchBytes } from "./data-utils.mjs";
+import { currentAlerts, currentOpenings, openingState, overdueRound } from "../app/rent-openings.ts";
+import { fetchBytes, todayTaipei } from "./data-utils.mjs";
 
 // 列出官網正在招租、但還沒有人讀過公告的社會住宅；沒有就什麼都不印。每天的檢查用它開 issue 提醒。
+// 加上 --write 會把名稱、期間或新聞標題寫進 data/processed/opening-alerts.json，網站當天就看得到；租金要讀過公告才補。
 const TAIPEI = "https://rent.thurc.org.taipei/";
 
 /** 臺北市自辦社宅：官網首頁每一次招租都有標題和「時間 115年10月30日9時 起至 115年11月13日17時 止」 */
@@ -48,10 +49,13 @@ export function openingNews(html) {
   return found.filter((item, index) => found.findIndex(({ title }) => title === item.title) === index);
 }
 
+/** 同一則只留一次；這次讀不到的來源、或新聞已經被擠出列表的，沿用上次的 */
+export const mergeAlerts = (found, before, data, now) => currentAlerts([...found, ...before].filter((item, index, all) => all.findIndex(({ city, title }) => city === item.city && title === item.title) === index), data, now);
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const read = async (name) => JSON.parse(await readFile(new URL(`../data/${name}.json`, import.meta.url), "utf8"));
-  const [{ openings, idle, centralCheckedAt }, { buildings }] = await Promise.all([read("manual/social-housing-openings"), read("processed/rent-listings")]);
-  const now = new Date();
+  const [manual, { buildings }] = await Promise.all([read("manual/social-housing-openings"), read("processed/rent-listings")]);
+  const now = new Date(), { openings, idle, centralCheckedAt } = manual, alerts = [], output = new URL("../data/processed/opening-alerts.json", import.meta.url);
 
   const waiting = ["臺北市", "新北市", "桃園市", "新竹市", "新竹縣"].flatMap((city) => { const { unconfirmed, ended } = currentOpenings(openings, buildings, city, now); return [...unconfirmed, ...ended]; });
   if (waiting.length) console.log([
@@ -62,14 +66,25 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   await Promise.all(NEWS.map(async ({ city, name, url, notice }) => {
     try {
       const checked = city === "中央" ? centralCheckedAt : idle[city].checkedAt;
-      for (const { title, day } of openingNews((await fetchBytes(url)).toString("utf8")).filter((item) => item.day > checked)) console.log(`${name} ${day} 的新聞可能是新的招租：${title}。請看公告：${notice}，核對後改 \`data/manual/social-housing-openings.json\` 的查過日期\n`);
+      for (const { title, day } of openingNews((await fetchBytes(url)).toString("utf8")).filter((item) => item.day > checked)) {
+        alerts.push({ city, title: title.replace(/^\d{3,4}-\d\d-\d\d\s*/, ""), url: notice, opensAt: null, closesAt: null, day });
+        console.log(`${name} ${day} 的新聞可能是新的招租：${title}。請看公告：${notice}，核對後改 \`data/manual/social-housing-openings.json\` 的查過日期\n`);
+      }
     } catch (error) { console.error(`::warning::${name}的新聞這次沒有查到（${error.cause?.code ?? error.message}）`); }
   }));
 
   try {
-    for (const { name, opensAt, closesAt } of newTaipeiRounds(taipeiRounds((await fetchBytes(TAIPEI)).toString("utf8")), openings, now)) console.log(`臺北市自己的社會住宅有新的招租：${name}，${opensAt.slice(0, 16).replace("T", " ")} 到 ${closesAt.slice(0, 16).replace("T", " ")}。請讀公告後補進來：${TAIPEI}\n`);
+    for (const { name, opensAt, closesAt } of newTaipeiRounds(taipeiRounds((await fetchBytes(TAIPEI)).toString("utf8")), openings, now)) {
+      alerts.push({ city: "臺北市", title: name, url: TAIPEI, opensAt, closesAt, day: null });
+      console.log(`臺北市自己的社會住宅有新的招租：${name}，${opensAt.slice(0, 16).replace("T", " ")} 到 ${closesAt.slice(0, 16).replace("T", " ")}。請讀公告後補進來：${TAIPEI}\n`);
+    }
   } catch (error) { console.error(`::warning::臺北市的招租這次沒有查到（${error.cause?.code ?? error.message}）`); }
 
   const last = overdueRound(openings, "新北市", now);
   if (last) console.log(`新北市自己的社會住宅上一次招租在 ${last} 截止，請看有沒有新的公告：https://www.nthurc.org.tw/leasing-news/residential-area`);
+
+  if (process.argv.includes("--write")) {
+    const before = JSON.parse(await readFile(output, "utf8").catch(() => '{"items":[]}')).items;
+    await writeFile(output, `${JSON.stringify({ checkedAt: todayTaipei(), items: mergeAlerts(alerts, before, manual, now) }, null, 1)}\n`);
+  }
 }

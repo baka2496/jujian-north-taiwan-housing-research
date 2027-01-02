@@ -53,7 +53,7 @@ export function homeLayouts(home: RentHome): number[] {
   return layouts.length > 1 && layouts.includes(exact) ? [exact] : layouts;
 }
 export const homePlace = (home: RentHome): Place => ({
-  id: `home-${home.id}`, city: home.city, district: home.district, title: home.road ?? home.district, latitude: home.latitude, longitude: home.longitude,
+  id: `home-${home.city === '臺北市' ? '' : 'ty-'}${home.id}`, city: home.city, district: home.district, title: home.road ?? home.district, latitude: home.latitude, longitude: home.longitude,
   rooms: [{ layouts: homeLayouts(home), rent: home.rent }], building: BUILDINGS.indexOf(home.building as (typeof BUILDINGS)[number]), home,
 });
 

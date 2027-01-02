@@ -811,5 +811,804 @@
     ]
    }
   ]
+ },
+ "taoyuan": {
+  "fetchedAt": "2027-01-02",
+  "source": {
+   "name": "桃園市社會住宅包租代管服務網",
+   "url": "https://housing.tycg.gov.tw/TYRentAgent/Default",
+   "license": "沒有查到開放授權的聲明；只引用房源事實，照片直接讀官網的檔案、不另存"
+  },
+  "pending": 4,
+  "items": [
+   {
+    "id": 39504,
+    "city": "桃園市",
+    "district": "中壢區",
+    "road": "環北路",
+    "layout": "三房以上",
+    "building": "電梯大樓",
+    "area": 29.24,
+    "rent": 23000,
+    "postedAt": null,
+    "url": "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=bbaNFEamK6o4kCd3foep0A%3D%3D",
+    "latitude": 24.966,
+    "longitude": 121.224,
+    "photos": [
+     "jPmWbS6p0BtiTbHE+LnCFA==",
+     "70fY2T8nWLbZFITHXWQ79w==",
+     "jQROeKccCYOJhQkUTfC33w==",
+     "rFwlo6/xKPjZyHpdVf0+4g==",
+     "FhRyTovSrwmusji4HvJE5Q==",
+     "QG4083usD+E6fwamnuzqgw==",
+     "ueRG57I53pr87Dm0TKj3bw==",
+     "jRFqgyyaeLDgAFxdWBmZ3Q==",
+     "Rk1Qb4SiCuhIxC/d3Hqu0A==",
+     "XEkTl1VkDeMWgD/4zFuIVg==",
+     "meglCuo4soIpC0SwwXN4tA==",
+     "E76wvj81Ot5LtEpbz1xR6Q=="
+    ],
+    "detail": {
+     "agency": "顧家租賃住宅服務",
+     "phone": "0800-345-888",
+     "caseNo": null,
+     "bedrooms": 3,
+     "halls": 1,
+     "baths": 2,
+     "floor": 4,
+     "floors": 22,
+     "age": 18,
+     "features": [
+      "可開伙",
+      "警衛",
+      "冷氣",
+      "沙發",
+      "洗衣機",
+      "床組",
+      "熱水器",
+      "衣櫃",
+      "冰箱",
+      "瓦斯爐",
+      "抽油煙機",
+      "餐桌椅"
+     ],
+     "fee": 2000,
+     "rents": [
+      20500,
+      23000
+     ]
+    }
+   },
+   {
+    "id": 39413,
+    "city": "桃園市",
+    "district": "中壢區",
+    "road": "新中北路",
+    "layout": "套房",
+    "building": "電梯大樓",
+    "area": 7.99,
+    "rent": 8500,
+    "postedAt": null,
+    "url": "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=Q2Bvxjl0R%2BYdfCMc5a%2B3BA%3D%3D",
+    "latitude": 24.958,
+    "longitude": 121.238,
+    "photos": [
+     "bNkNLuUqx6nFaX2D3xhG0A==",
+     "+15uc16cQd7/gpVj9btOAQ==",
+     "4nOcm2nBHhd+eFz2WiKR+g==",
+     "UzIg6OFyrnQ9K2qCI33qyg==",
+     "QGByXQRnpdSMXFGGznMkRQ==",
+     "4zqgo5UXYgi2jIuCOomSOw==",
+     "t4uuypFAhRildssCGj+73A==",
+     "BHNR9+ai33/H3+lr4BDiZw=="
+    ],
+    "detail": {
+     "agency": "顧家租賃住宅服務",
+     "phone": "0800-345-888",
+     "caseNo": null,
+     "bedrooms": 1,
+     "halls": 0,
+     "baths": 1,
+     "floor": 2,
+     "floors": 7,
+     "age": 30,
+     "features": [
+      "警衛",
+      "電視",
+      "冷氣",
+      "洗衣機",
+      "床組",
+      "熱水器",
+      "衣櫃",
+      "冰箱"
+     ],
+     "fee": 550,
+     "rents": [
+      7600,
+      8500
+     ]
+    }
+   },
+   {
+    "id": 39377,
+    "city": "桃園市",
+    "district": "觀音區",
+    "road": "八德二街",
+    "layout": "二房",
+    "building": "電梯大樓",
+    "area": 16.6,
+    "rent": 15000,
+    "postedAt": null,
+    "url": "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=GNxNenpHx7DJYZkA%2FyEbaw%3D%3D",
+    "latitude": 25.041,
+    "longitude": 121.137,
+    "photos": [
+     "quV3tXYfnh5IJH7oYM6ERg=="
+    ],
+    "detail": {
+     "agency": "顧家租賃住宅服務",
+     "phone": "0800-345-888",
+     "caseNo": null,
+     "bedrooms": 2,
+     "halls": 1,
+     "baths": 1,
+     "floor": 3,
+     "floors": 7,
+     "age": 6,
+     "features": [
+      "可開伙",
+      "警衛",
+      "熱水器"
+     ],
+     "fee": 1451,
+     "rents": [
+      13400,
+      15000
+     ]
+    }
+   },
+   {
+    "id": 39359,
+    "city": "桃園市",
+    "district": "楊梅區",
+    "road": "青山六街",
+    "layout": "二房",
+    "building": "電梯大樓",
+    "area": 17.5,
+    "rent": 7500,
+    "postedAt": null,
+    "url": "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=Is9CALXM2sy42BNNQB1Orw%3D%3D",
+    "latitude": 24.92,
+    "longitude": 121.17,
+    "photos": [
+     "HsAOUiIBpy2o1FVFcp3aTw==",
+     "l+VAy1ctk8NgOtT3Slv9uw==",
+     "8qOLh9X/gfX8kQRy07tucw==",
+     "hqI3eQcFUNR1P08LJWeCdA==",
+     "IQ0lfvNOsysMuakTmXdR6A==",
+     "KP/eJ4jM4SBQrlZ1yxsUvA==",
+     "pt9f9pbxJlpboAqcw4HXwA==",
+     "a3oNKpK9GlwJt3ZB/NVePA==",
+     "8OaA4WMjLxF1pAs83qMxaw==",
+     "pxju0xXxfya3cgyMg3VMuA=="
+    ],
+    "detail": {
+     "agency": "顧家租賃住宅服務",
+     "phone": "0800-345-888",
+     "caseNo": null,
+     "bedrooms": 2,
+     "halls": 1,
+     "baths": 1,
+     "floor": 4,
+     "floors": 12,
+     "age": 32,
+     "features": [
+      "可開伙",
+      "無障礙",
+      "警衛",
+      "電視",
+      "冷氣",
+      "沙發",
+      "洗衣機",
+      "床組",
+      "熱水器",
+      "衣櫃",
+      "冰箱",
+      "瓦斯爐",
+      "抽油煙機",
+      "餐桌椅"
+     ],
+     "fee": 500,
+     "rents": [
+      6700,
+      7500
+     ]
+    }
+   },
+   {
+    "id": 39332,
+    "city": "桃園市",
+    "district": "中壢區",
+    "road": "中北路",
+    "layout": "套房",
+    "building": "電梯大樓",
+    "area": 6.26,
+    "rent": 5500,
+    "postedAt": null,
+    "url": "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=3gYAiF%2Fq6pkiaavTDpsK5Q%3D%3D",
+    "latitude": 24.956,
+    "longitude": 121.236,
+    "photos": [
+     "54OHP/ka6F2Jyip9VeP+LQ==",
+     "XZ/1cay6Lymjhf8TWyNWdA==",
+     "GyK5uxMD01y5gY8lHIcz/g==",
+     "Xps0BSfI11ONgUupUkdcSA==",
+     "YiW3dXuqwixaVwF410LFZg==",
+     "7g/RYlfxF2uFr8ZTMleRsg==",
+     "dDy4uvCLZU5mHmyFPlmTpQ==",
+     "cVlH0IMp1A0qNDUKKUvllQ==",
+     "Ft6uVNt1V1yE15sT87TmuQ=="
+    ],
+    "detail": {
+     "agency": "顧家租賃住宅服務",
+     "phone": "0800-345-888",
+     "caseNo": null,
+     "bedrooms": 1,
+     "halls": 0,
+     "baths": 1,
+     "floor": 3,
+     "floors": 7,
+     "age": 35,
+     "features": [
+      "無障礙",
+      "電視",
+      "冷氣",
+      "洗衣機",
+      "床組",
+      "熱水器",
+      "衣櫃",
+      "冰箱",
+      "餐桌椅"
+     ],
+     "fee": 0,
+     "rents": [
+      4900,
+      5500
+     ]
+    }
+   },
+   {
+    "id": 39317,
+    "city": "桃園市",
+    "district": "中壢區",
+    "road": "興仁路二段",
+    "layout": "套房",
+    "building": "電梯大樓",
+    "area": 7.17,
+    "rent": 6800,
+    "postedAt": null,
+    "url": "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=QbngG9FQ0jKzx5LVSFjvFA%3D%3D",
+    "latitude": 24.968,
+    "longitude": 121.263,
+    "photos": [
+     "ko503bFM1UggVH/wCFpAeQ==",
+     "u7JdzezAEAFvmQuigWgOrQ==",
+     "WjJb3TRp9J4siSzdnUaX7A==",
+     "0WafWiI9bYaTmRtKMMwHRQ==",
+     "3bfMykCRbq5cxbtVpgY/5Q==",
+     "qlrr2tmQhyUzQJ/XqVn6tw==",
+     "2+WCy435iUVAZVzZpO0lKA==",
+     "mdjhmMtPQh/nrZdOwpQECA=="
+    ],
+    "detail": {
+     "agency": "顧家租賃住宅服務",
+     "phone": "0800-345-888",
+     "caseNo": null,
+     "bedrooms": 1,
+     "halls": 0,
+     "baths": 1,
+     "floor": 3,
+     "floors": 6,
+     "age": 31,
+     "features": [
+      "電視",
+      "冷氣",
+      "沙發",
+      "洗衣機",
+      "床組",
+      "熱水器",
+      "衣櫃",
+      "冰箱"
+     ],
+     "fee": 500,
+     "rents": [
+      6100,
+      6800
+     ]
+    }
+   },
+   {
+    "id": 39306,
+    "city": "桃園市",
+    "district": "中壢區",
+    "road": "榮民路",
+    "layout": "三房以上",
+    "building": "透天厝",
+    "area": 26.41,
+    "rent": 15000,
+    "postedAt": null,
+    "url": "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=PWHuT4gwh%2BQXEFDwGuRuTQ%3D%3D",
+    "latitude": 24.964,
+    "longitude": 121.261,
+    "photos": [
+     "c/qDQNT/aO1TdcxBFQJksA==",
+     "2CJZhhTcwJls1PDGdFhxMg==",
+     "i7EV5nQ9K/FQUBv7nki1lQ==",
+     "j9L6dTyA6yJN9oLxXh96OQ==",
+     "pGFlk3YqYWHpND1b930hvg==",
+     "NvFXRd27Rh6bi7v5iHRo5A==",
+     "fDiOsWJBdM0h3iG54x4BqA==",
+     "HiBw9KvvaOne82uja13KRQ==",
+     "QFk7bm07mht/tGWkiJe/Fw==",
+     "yxKe/AjXofxRnO1JEQuE6w==",
+     "qLrh9y3KMQeMoYKb/aaK6g=="
+    ],
+    "detail": {
+     "agency": "萬隆不動產開發",
+     "phone": "03-2873855",
+     "caseNo": null,
+     "bedrooms": 3,
+     "halls": 1,
+     "baths": 1,
+     "floor": null,
+     "floors": 2,
+     "age": 54,
+     "features": [
+      "可開伙",
+      "冷氣",
+      "床組",
+      "熱水器",
+      "衣櫃",
+      "瓦斯爐",
+      "抽油煙機"
+     ],
+     "fee": 0,
+     "rents": [
+      15000,
+      16800
+     ]
+    }
+   },
+   {
+    "id": 39305,
+    "city": "桃園市",
+    "district": "龍潭區",
+    "road": "龍平路",
+    "layout": "三房以上",
+    "building": "電梯大樓",
+    "area": 18.16,
+    "rent": 13500,
+    "postedAt": null,
+    "url": "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=SDrqNqu%2BUcq8YiXm7wUJLQ%3D%3D",
+    "latitude": 24.886,
+    "longitude": 121.226,
+    "photos": [
+     "M1wc723TzBe1n9+PpEka9A==",
+     "IGEVhBy35+6YrNY/9QeuNg==",
+     "tLAgc3Wa2voFBXxKNuNw4A==",
+     "kD6RnvZW7+5TXQb40tDBjg==",
+     "9C1UTGBnCy2BjXZEqWIgJw==",
+     "Ri49vOMVs0fDHAIdSNtQ1Q==",
+     "00Q64j9GeKjYo/ecHeB7pA==",
+     "6oaeLJLaCqGZLEB+IMTAJw==",
+     "jngmfZJtYJtIxOOxqqrwxw==",
+     "wfoiRqJGSlj6W9PCSmQ+iA==",
+     "6/F9nBHaLRj5rRRr0MCq3g==",
+     "ZhxurBqXAfntkMQqu+tl4A==",
+     "oVX21vP4ghP/H5QGt6DAVQ=="
+    ],
+    "detail": {
+     "agency": "顧家租賃住宅服務",
+     "phone": "0800-345-888",
+     "caseNo": null,
+     "bedrooms": 4,
+     "halls": 1,
+     "baths": 2,
+     "floor": 5,
+     "floors": 6,
+     "age": 32,
+     "features": [
+      "可開伙",
+      "無障礙",
+      "警衛",
+      "冷氣",
+      "沙發",
+      "洗衣機",
+      "床組",
+      "熱水器",
+      "衣櫃",
+      "冰箱",
+      "瓦斯爐",
+      "抽油煙機",
+      "餐桌椅"
+     ],
+     "fee": 1200,
+     "rents": [
+      12000,
+      13500
+     ]
+    }
+   },
+   {
+    "id": 39109,
+    "city": "桃園市",
+    "district": "中壢區",
+    "road": "後興路一段",
+    "layout": "二房",
+    "building": "電梯大樓",
+    "area": 20.78,
+    "rent": 14700,
+    "postedAt": null,
+    "url": "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=OdUyibA8J8d8S2jyRDUvIQ%3D%3D",
+    "latitude": 24.942,
+    "longitude": 121.248,
+    "photos": [
+     "TdbxvxaIh36LYw9qp+XBJA=="
+    ],
+    "detail": {
+     "agency": "顧家租賃住宅服務",
+     "phone": "0800-345-888",
+     "caseNo": null,
+     "bedrooms": 2,
+     "halls": 1,
+     "baths": 1,
+     "floor": 9,
+     "floors": 9,
+     "age": 27,
+     "features": [
+      "可開伙",
+      "可養寵物",
+      "無障礙",
+      "警衛",
+      "電視",
+      "冷氣",
+      "沙發",
+      "洗衣機",
+      "床組",
+      "熱水器",
+      "衣櫃",
+      "冰箱",
+      "瓦斯爐",
+      "抽油煙機",
+      "餐桌椅"
+     ],
+     "fee": 2400,
+     "rents": [
+      14700,
+      16500
+     ]
+    }
+   },
+   {
+    "id": 39079,
+    "city": "桃園市",
+    "district": "平鎮區",
+    "road": "星友街",
+    "layout": "三房以上",
+    "building": "透天厝",
+    "area": 32.41,
+    "rent": 12000,
+    "postedAt": null,
+    "url": "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=yClL263Vmik9PujfI8ZDHQ%3D%3D",
+    "latitude": 24.915,
+    "longitude": 121.255,
+    "photos": [
+     "z6aPWN3okzQbWRGEEh7i1Q==",
+     "KtelXg7xhmaaYONT/QOK1A==",
+     "RSVpRUBaqefvPb3D2dihsQ==",
+     "NWd6Oi2gOjiUlltk+/72mg==",
+     "sCQJcBIdwpahWFCxe008sg==",
+     "bOtzch+vdnIsrPVNDQsUTw==",
+     "Lzkv6CwyxGsEnAx2fGMHOA==",
+     "OVcIebvbxgj9Tp4HCcI5yA==",
+     "cGlMgQs3s//HLJDPrlfbWg==",
+     "OjLMGMVHDA/9vAJTLrZI6Q==",
+     "DtHyp32mh+CLsYffh0otcw=="
+    ],
+    "detail": {
+     "agency": "顧家租賃住宅服務",
+     "phone": "0800-345-888",
+     "caseNo": null,
+     "bedrooms": 3,
+     "halls": 1,
+     "baths": 1,
+     "floor": null,
+     "floors": 2,
+     "age": 46,
+     "features": [
+      "可開伙",
+      "電視",
+      "沙發",
+      "洗衣機",
+      "床組",
+      "熱水器",
+      "冰箱",
+      "瓦斯爐",
+      "抽油煙機"
+     ],
+     "fee": 0,
+     "rents": [
+      10700,
+      12000
+     ]
+    }
+   },
+   {
+    "id": 39034,
+    "city": "桃園市",
+    "district": "中壢區",
+    "road": "元化路",
+    "layout": "三房以上",
+    "building": "公寓",
+    "area": 31.38,
+    "rent": 15000,
+    "postedAt": null,
+    "url": "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=LFBpX10lA%2FhBDe4d5sFd%2Bg%3D%3D",
+    "latitude": 24.959,
+    "longitude": 121.229,
+    "photos": [
+     "VgNGKuXCPFi+kwu1PYoh5g==",
+     "hlBcjnjevtOoCR5aNSAG0g==",
+     "Zufi+Lz68ZJh1H9gNrYmfA==",
+     "fA7paArP0H/uWJQcMbSUXQ==",
+     "R5TUDZ4QNCeOFrEuSi7K4Q==",
+     "T5l5GylpDo8LhGJi1ETmDg==",
+     "+Z0UpxrJtc7ERzs0M+yY4g==",
+     "im4PO02EgYOdygxy3P8TPw==",
+     "qrI2N1oRunWHawBrxtDBgQ==",
+     "CidRYxB7cMOTPRGmWNWDvA==",
+     "gYaVyQtTQH7fXDzqNoYBCw==",
+     "Ma2yesUKnrlJzJqzJavilw=="
+    ],
+    "detail": {
+     "agency": "顧家租賃住宅服務",
+     "phone": "0800-345-888",
+     "caseNo": null,
+     "bedrooms": 3,
+     "halls": 1,
+     "baths": 1,
+     "floor": 3,
+     "floors": 5,
+     "age": 40,
+     "features": [
+      "可開伙",
+      "冷氣",
+      "熱水器",
+      "瓦斯爐",
+      "抽油煙機"
+     ],
+     "fee": 0,
+     "rents": [
+      13400,
+      15000
+     ]
+    }
+   },
+   {
+    "id": 39020,
+    "city": "桃園市",
+    "district": "桃園區",
+    "road": "樹仁三街",
+    "layout": "三房以上",
+    "building": "電梯大樓",
+    "area": 28.27,
+    "rent": 17000,
+    "postedAt": null,
+    "url": "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=oB5QX8yrUcDfDyDppSSz7A%3D%3D",
+    "latitude": 24.974,
+    "longitude": 121.322,
+    "photos": [
+     "UKewXTCM2JUII3/q8sp2Aw==",
+     "4m9JXeNQ1pNLvDf1hFu73g==",
+     "SoAI0BcjpzV5yDyRzGqGqA==",
+     "iquQC1xGG88bW9a5WH+u6Q==",
+     "kXNXamdbFVXSVgsTE/zSjg==",
+     "HTUOsykkbk5Vgi6Hi0Fljw==",
+     "PpvDfLKYxjn0eFzF8bG3bg==",
+     "pP8v8tzZ5L2AnQeEs1vZuw==",
+     "IGqafhFRTss2hOyBkujXbA==",
+     "tFBVExafAKSw+V1iLPPg3w==",
+     "m69tdHgbQnHahmz1DnWDDQ==",
+     "nvr8GpVehmOqsopMzJQQNw==",
+     "KEkGkTIw4tBhl99yJGcWdg=="
+    ],
+    "detail": {
+     "agency": "顧家租賃住宅服務",
+     "phone": "0800-345-888",
+     "caseNo": null,
+     "bedrooms": 3,
+     "halls": 1,
+     "baths": 2,
+     "floor": 1,
+     "floors": 7,
+     "age": 23,
+     "features": [
+      "可開伙",
+      "無障礙",
+      "電視",
+      "冷氣",
+      "沙發",
+      "洗衣機",
+      "熱水器",
+      "衣櫃",
+      "冰箱",
+      "瓦斯爐",
+      "抽油煙機"
+     ],
+     "fee": 0,
+     "rents": [
+      15200,
+      17000
+     ]
+    }
+   },
+   {
+    "id": 39004,
+    "city": "桃園市",
+    "district": "中壢區",
+    "road": "龍岡路二段",
+    "layout": "二房",
+    "building": "電梯大樓",
+    "area": 25.76,
+    "rent": 13000,
+    "postedAt": null,
+    "url": "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=0ESDAtsi65Y19oYXA6ps4Q%3D%3D",
+    "latitude": 24.941,
+    "longitude": 121.231,
+    "photos": [
+     "aVfcKFholbU0kBWF1guJ0Q==",
+     "h6z0jawjwvKCAzJ89rMdMg==",
+     "Hv7o9b3Jj3G5wfHqHrfJyA==",
+     "70hoOKlaPcX1u+qyIuS5Ew==",
+     "f5ClpLt1IYfdfz7W2qmn1A==",
+     "IwcUg5K7NcP52UG/iOav2Q==",
+     "jz1Kzwm9xeH1LY3oG08Ipw==",
+     "7rJeamftFfz8xuBn9Dj7Mg==",
+     "k7uL0J1v8W779+vpcUbmSA==",
+     "4MxJxozZ2IcE0McWmt3uqA=="
+    ],
+    "detail": {
+     "agency": "顧家租賃住宅服務",
+     "phone": "0800-345-888",
+     "caseNo": null,
+     "bedrooms": 2,
+     "halls": 1,
+     "baths": 1,
+     "floor": 16,
+     "floors": 16,
+     "age": 33,
+     "features": [
+      "可開伙",
+      "冷氣",
+      "洗衣機",
+      "熱水器",
+      "瓦斯爐",
+      "抽油煙機"
+     ],
+     "fee": 0,
+     "rents": [
+      11600,
+      13000
+     ]
+    }
+   },
+   {
+    "id": 38970,
+    "city": "桃園市",
+    "district": "中壢區",
+    "road": "實踐路",
+    "layout": "套房",
+    "building": "電梯大樓",
+    "area": 5.73,
+    "rent": 5500,
+    "postedAt": null,
+    "url": "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=Pnh5KpdgltVSSpJEyB8%2B9w%3D%3D",
+    "latitude": 24.957,
+    "longitude": 121.239,
+    "photos": [
+     "qf7lJkt6iY2WFhDeC0J2EQ==",
+     "04wj6/fPbTGbztixA0rivQ==",
+     "cbgk17WtE0HWpCvsy4RbAw==",
+     "8MqybffEeU1SIfq6PbKgpw==",
+     "zE46wkSG530faHVM7Jxx9w==",
+     "AuJ59dxJTly4OCu0F9opkQ==",
+     "awe663nS8p2rWStL9dvwfg==",
+     "dfeCQc6pW4oKHd1b1DwWzA==",
+     "ICKTftPXG8UyYnYEjKrYNw==",
+     "pUScaVaPJOOa7bmAn0yjjQ==",
+     "ERevb5mSLdv7fzWGC9+r1w=="
+    ],
+    "detail": {
+     "agency": "萬隆不動產開發",
+     "phone": "03-2873855",
+     "caseNo": null,
+     "bedrooms": 1,
+     "halls": 0,
+     "baths": 1,
+     "floor": 8,
+     "floors": 10,
+     "age": 23,
+     "features": [
+      "警衛",
+      "電視",
+      "冷氣",
+      "床組",
+      "熱水器",
+      "衣櫃",
+      "冰箱",
+      "書桌椅"
+     ],
+     "fee": 460,
+     "rents": [
+      5500,
+      6100
+     ]
+    }
+   },
+   {
+    "id": 38967,
+    "city": "桃園市",
+    "district": "中壢區",
+    "road": "實踐路",
+    "layout": "套房",
+    "building": "電梯大樓",
+    "area": 5.73,
+    "rent": 5500,
+    "postedAt": null,
+    "url": "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=DC9R6v%2BS5dw%2BKdcCwRPBQw%3D%3D",
+    "latitude": 24.957,
+    "longitude": 121.239,
+    "photos": [
+     "01rjgJ7T/8ydMkRBJzR9fg==",
+     "GzECqTdHbn2m78nHdlS07A==",
+     "3pwSQPFBiWpC5gsbd5edDA==",
+     "l+JXb9ZOJsup4uyfPZb+KA==",
+     "l50r1ODFlymCGTpc3EYXZA==",
+     "1UW9SUWTTIIOZkvnCdAVjw==",
+     "4JKq5BaytBUHh3EDldIMbA==",
+     "N5TXWTw4bNuWLrH5YMMYwA==",
+     "yHA1112I3cTNBxdKYIPjPA==",
+     "d9rsAMzoj9zOjYkiHBxRkg==",
+     "VGVh+r98Ebi5ZnoVfYgSaA=="
+    ],
+    "detail": {
+     "agency": "萬隆不動產開發",
+     "phone": "03-2873855",
+     "caseNo": null,
+     "bedrooms": 1,
+     "halls": 0,
+     "baths": 1,
+     "floor": 5,
+     "floors": 10,
+     "age": 23,
+     "features": [
+      "警衛",
+      "電視",
+      "冷氣",
+      "洗衣機",
+      "床組",
+      "熱水器",
+      "衣櫃",
+      "冰箱",
+      "書桌椅"
+     ],
+     "fee": 460,
+     "rents": [
+      5500,
+      6100
+     ]
+    }
+   }
+  ]
  }
 }
