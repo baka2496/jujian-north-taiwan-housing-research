@@ -150,7 +150,7 @@ export async function downloadOfficialRents(seasonCount = 5) {
     if (!hasFields(bytes, rentFields)) throw new Error(`本期 ${letter} 租賃檔欄位無效`);
     await writeFile(new URL(`${letter}_lvr_land_c.csv`, currentDirectory), bytes);
   }
-  console.log(`已下載租賃紀錄 ${seasons[0]}–${seasons.at(-1)}、過去 ${releases.length} 期（${releases[0]}–${releases.at(-1)}）與本期`);
+  console.log(`已下載租賃紀錄 ${seasons[0]}–${seasons.at(-1)}、過去 ${releases.length} 期與本期`);
 }
 
 const listFiles = async (directory, pattern) => (await exists(directory)) ? (await readdir(directory)).filter((name) => pattern.test(name)).sort() : [];

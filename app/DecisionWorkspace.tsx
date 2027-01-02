@@ -130,7 +130,7 @@ export default function DecisionWorkspace({ hidden: away, saved: showSaved, open
   const screened = useMemo(() => projects.filter(p =>
     (tab === 'saved' ? plan.saved.includes(p.id) : (plan.city === '全部' || p.city === plan.city) && (plan.district === '全部' || p.district === plan.district)) &&
     matchesSearch(p.name, [p.city, p.district, p.address, p.builder], tab === 'saved' ? '' : query)
-  ).map(project => ({ project, prescreen: prescreenCandidate(plan.needs, project, today, commuteHubs) })).sort(compareByPrescreen), [plan.city, plan.district, plan.saved, plan.needs, query, tab, today]);
+  ).map(project => ({ project, prescreen: prescreenCandidate(plan.needs, project, today, commuteHubs) })).sort((a, b) => Number(isMaybe(a.project.selling)) - Number(isMaybe(b.project.selling)) || compareByPrescreen(a, b)), [plan.city, plan.district, plan.saved, plan.needs, query, tab, today]);
   // 「我的清單」和搜尋照使用者選的顯示；探索時先收起不符條件的，以及少於 10 戶或用地號當名稱的小案，用同一個按鈕打開
   const isMinor = (p: Project) => tab !== 'saved' && !query.trim() && isMinorListing(p);
   // 剛開賣的還沒有成交，估不出總價，但正是在賣的，不收起來

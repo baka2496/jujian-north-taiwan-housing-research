@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-25",
+  "generatedAt": "2027-01-02",
   "status": "attention",
   "summary": {
-    "officialEligibleCount": 3436,
+    "officialEligibleCount": 3471,
     "catalogueBefore": 3412,
-    "catalogueAfter": 3412,
-    "autoAddedCount": 0,
-    "updatedExistingCount": 0,
-    "ambiguousCount": 84,
-    "missingFromCurrentSourceCount": 7,
+    "catalogueAfter": 3478,
+    "autoAddedCount": 66,
+    "updatedExistingCount": 135,
+    "ambiguousCount": 6,
+    "missingFromCurrentSourceCount": 11,
     "historicalBacklogCount": 0
   },
   "safeguards": [
@@ -19,47 +19,237 @@
   ],
   "coverage": {
     "新北市": {
-      "officialRows": 881,
-      "catalogue": 802
+      "officialRows": 887,
+      "catalogue": 824
     },
     "桃園市": {
-      "officialRows": 1309,
-      "catalogue": 1266
+      "officialRows": 1322,
+      "catalogue": 1284
     },
     "新竹縣": {
-      "officialRows": 498,
-      "catalogue": 488
+      "officialRows": 501,
+      "catalogue": 492
     },
     "新竹市": {
-      "officialRows": 269,
-      "catalogue": 262
+      "officialRows": 278,
+      "catalogue": 272
     },
     "臺北市": {
-      "officialRows": 637,
-      "catalogue": 594
+      "officialRows": 644,
+      "catalogue": 606
     }
   },
   "changes": {
-    "added": [],
-    "updated": [],
-    "ambiguous": [
+    "added": [
       {
-        "sourceKey": "新北其他:registry:SPRNMLNLRHLGFGF27DG",
+        "sourceKey": "桃園其他:permit:桃市都建執照字第會屋0130901號",
+        "city": "桃園市",
+        "district": "新屋區",
+        "name": "合翔旭3",
+        "region": "桃園其他",
+        "builder": "合翔建設有限公司",
+        "households": 16,
+        "declaredDate": "2026-12-04",
+        "address": "新洲二街18號旁",
+        "buildingLand": "新洲段1340地號",
+        "permitNo": "桃市都建執照字第會屋01309-01號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:permit:桃市都建執照字第會觀0015001",
+        "city": "桃園市",
+        "district": "觀音區",
+        "name": "晨悉陽光",
+        "region": "桃園其他",
+        "builder": "駿龍營造有限公司",
+        "households": 66,
+        "declaredDate": "2026-12-03",
+        "address": "新富路66號旁",
+        "buildingLand": "中觀段1001地號",
+        "permitNo": "桃市都建執照字第會觀00150-01",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新竹縣:permit:113府建字第00415號01",
+        "city": "新竹縣",
+        "district": "芎林鄉",
+        "name": "竹科主人11",
+        "region": "新竹縣",
+        "builder": "圓福鎮建設股份有限公司",
+        "households": 15,
+        "declaredDate": "2026-12-01",
+        "address": "文強街",
+        "buildingLand": "上德段70地號",
+        "permitNo": "(113)府建字第00415號(01)",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:permit:115桃市都建執照字第會桃00909",
+        "city": "桃園市",
+        "district": "桃園區",
+        "name": "則安",
+        "region": "桃園其他",
+        "builder": "則豐建設有限公司 起造人：湯士頡",
+        "households": 21,
+        "declaredDate": "2026-12-01",
+        "address": "愛七街20號旁",
+        "buildingLand": "長安段63地號",
+        "permitNo": "(115)桃市都建執照字第會桃00909",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:permit:115桃市都建執照字第會蘆01066號",
+        "city": "桃園市",
+        "district": "蘆竹區",
+        "name": "昭揚序",
+        "region": "桃園其他",
+        "builder": "昭揚開發股份有限公司",
+        "households": 42,
+        "declaredDate": "2026-11-27",
+        "address": "南山路三段和機捷路二段交叉口",
+        "buildingLand": "新鼻段129-1地號",
+        "permitNo": "115桃市都建執照字第會蘆01066號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新竹市:permit:115府都建字第00029號",
+        "city": "新竹市",
+        "district": "新竹市",
+        "name": "益境之間",
+        "region": "新竹市",
+        "builder": "仲和建築經理股份有限公司",
+        "households": 20,
+        "declaredDate": "2026-11-18",
+        "address": "經國路一段",
+        "buildingLand": "前溪段783地號",
+        "permitNo": "(115)府都建字第00029號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "臺北市:registry:QPPNMLOJJILGFDA77CG",
+        "city": "臺北市",
+        "district": "大安區",
+        "name": "璞永敦安",
+        "region": "臺北市",
+        "builder": "璞慶建設股份有限公司",
+        "households": 64,
+        "declaredDate": "2026-11-04",
+        "address": "全安里安和路二段",
+        "buildingLand": "通化段六小段202地號",
+        "permitNo": "115建字第0132號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "臺北市:registry:QPPNMLLMIILGFDA67CG",
+        "city": "臺北市",
+        "district": "北投區",
+        "name": "閎城謙岳",
+        "region": "臺北市",
+        "builder": "閎城建設股份有限公司",
+        "households": 64,
+        "declaredDate": "2026-10-31",
+        "address": "溫泉里公館路25巷1號 共6筆",
+        "buildingLand": "溫泉段二小段414地號",
+        "permitNo": "110建字第0115號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新北其他:registry:QPPNMLPLIILGFBF38DG",
         "city": "新北市",
-        "district": "三重區",
-        "name": "森瀚琢月",
+        "district": "新莊區",
+        "name": "榮華富貴",
         "region": "新北其他",
-        "builder": "森瀚建設股份有限公司",
-        "households": 44,
-        "declaredDate": "2026-09-23",
-        "address": "介壽路與萬壽街口",
-        "buildingLand": "長樂段299地號",
-        "permitNo": "115重建字第00099",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-925373f5bb"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
+        "builder": "漢翔開發股份有限公司",
+        "households": 155,
+        "declaredDate": "2026-10-25",
+        "address": "中平路292巷1弄與中和街155巷24弄交叉口",
+        "buildingLand": "榮富段698地號",
+        "permitNo": "115莊建字第00272號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "臺北市:registry:UPPNMLQKIILGFDA38CG",
+        "city": "臺北市",
+        "district": "南港區",
+        "name": "THE DUO",
+        "region": "臺北市",
+        "builder": "向陽置業地產股份有限公司",
+        "households": 163,
+        "declaredDate": "2026-10-16",
+        "address": "重陽里向陽路162巷",
+        "buildingLand": "向陽段22-1地號",
+        "permitNo": "115建字第0135號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新竹市:registry:QPQNMLOKIILGFAO09DG",
+        "city": "新竹市",
+        "district": "新竹市",
+        "name": "微笑大院3-B區",
+        "region": "新竹市",
+        "builder": "偉詮建設有限公司王忠正",
+        "households": 10,
+        "declaredDate": "2026-10-14",
+        "address": "草漯街233巷",
+        "buildingLand": "香村段427-5地號",
+        "permitNo": "(114)府都建字第00076號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新竹市:registry:QPRNMLOKIILGFAO56DG",
+        "city": "新竹市",
+        "district": "新竹市",
+        "name": "微笑大院3-C區",
+        "region": "新竹市",
+        "builder": "偉詮建設有限公司王忠正",
+        "households": 9,
+        "declaredDate": "2026-10-14",
+        "address": "草漯街233巷",
+        "buildingLand": "香村段427-6地號",
+        "permitNo": "(114)府都建字第00081號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "臺北市:permit:113建字第0181號",
+        "city": "臺北市",
+        "district": "大安區",
+        "name": "雅冊",
+        "region": "臺北市",
+        "builder": "吉緻生活股份有限公司",
+        "households": 12,
+        "declaredDate": "2026-10-13",
+        "address": "金山南路二段",
+        "buildingLand": "金華段四小段520-1地號",
+        "permitNo": "113建字第0181號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "臺北市:registry:QPPNMLKMRHLGFDA38CG",
+        "city": "臺北市",
+        "district": "中山區",
+        "name": "中山悅蓉",
+        "region": "臺北市",
+        "builder": "安信建築經理股份有限公司",
+        "households": 17,
+        "declaredDate": "2026-09-30",
+        "address": "林森北路67巷",
+        "buildingLand": "正義段一小段472地號",
+        "permitNo": "113建字第0183號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "臺北市:registry:QPPNMLQKRHLGFDA78CG",
+        "city": "臺北市",
+        "district": "萬華區",
+        "name": "樂揚M ONE",
+        "region": "臺北市",
+        "builder": "樂揚建設股份有限公司",
+        "households": 255,
+        "declaredDate": "2026-09-16",
+        "address": "西門里西寧南路24號",
+        "buildingLand": "福星段二小段363地號",
+        "permitNo": "115建字第0091號",
+        "sourceIntegrity": null
       },
       {
         "sourceKey": "新北其他:permit:115中建字第00176號",
@@ -73,26 +263,35 @@
         "address": "環河東路5段",
         "buildingLand": "尖山腳段3地號",
         "permitNo": "115中建字第00176號",
-        "sourceIntegrity": null,
-        "reason": "來源身分重複，需人工核對"
+        "sourceIntegrity": null
       },
       {
-        "sourceKey": "新竹市:registry:TPPNMLTJRHLGFAO77CG",
-        "city": "新竹市",
-        "district": "新竹市",
-        "name": "邀悅",
-        "region": "新竹市",
-        "builder": "里樂資產管理股份有限公司",
-        "households": 288,
-        "declaredDate": "2026-09-09",
-        "address": "中華路二段159號旁",
-        "buildingLand": "東光段144地號",
-        "permitNo": "(115)府都建字第00054號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "hsinchu-city-d623b23725"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
+        "sourceKey": "新北其他:registry:QPPNMLLKRHLGFGF09CG",
+        "city": "新北市",
+        "district": "三重區",
+        "name": "NEX.　PARK",
+        "region": "新北其他",
+        "builder": "川悅建設股份有限公司",
+        "households": 231,
+        "declaredDate": "2026-09-11",
+        "address": "文化南路",
+        "buildingLand": "光興段800-3地號",
+        "permitNo": "113重建字第00257號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "臺北市:registry:QPPNMLRJRHLGFDA78CG",
+        "city": "臺北市",
+        "district": "萬華區",
+        "name": "福容京都",
+        "region": "臺北市",
+        "builder": "福容開發股份有限公司",
+        "households": 101,
+        "declaredDate": "2026-09-07",
+        "address": "錦德里德昌街272巷",
+        "buildingLand": "雙園段三小段694-1地號",
+        "permitNo": "112建字第0242號",
+        "sourceIntegrity": null
       },
       {
         "sourceKey": "新北其他:permit:111重建字第00115號",
@@ -106,386 +305,7 @@
         "address": "福隆路",
         "buildingLand": "仁愛段2127地號",
         "permitNo": "111重建字第00115號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-96b0c940f9"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:permit:115中建字第00176號",
-        "city": "新北市",
-        "district": "中和區",
-        "name": "漢皇洸境Aqua One",
-        "region": "新北其他",
-        "builder": "漢皇開發股份有限公司",
-        "households": 160,
-        "declaredDate": "2026-07-31",
-        "address": "環河東路5段",
-        "buildingLand": "尖山腳段3地號",
-        "permitNo": "115中建字第00176號",
-        "sourceIntegrity": null,
-        "reason": "來源身分重複，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:registry:RPPNMLRLPHLGFAF09CG",
-        "city": "新北市",
-        "district": "板橋區",
-        "name": "潤泰峘翠",
-        "region": "新北其他",
-        "builder": "潤泰創新國際股份有限公司",
-        "households": 297,
-        "declaredDate": "2026-07-27",
-        "address": "田單北街與懷德街201巷交叉口",
-        "buildingLand": "環翠段109地號",
-        "permitNo": "113板建字第00166號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-c05dedde00"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "A7:permit:110桃市都建執照字第會龜65302號",
-        "city": "桃園市",
-        "district": "龜山區",
-        "name": "公園A+",
-        "region": "A7",
-        "builder": "佳峻建設股份有限公司",
-        "households": 126,
-        "declaredDate": "2026-07-14",
-        "address": "樂學路",
-        "buildingLand": "樂捷段80地號",
-        "permitNo": "110桃市都建執照字第會龜653-02號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "a7-823472fdf2"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:registry:TPPNMLTJPHLGFCF86CG",
-        "city": "新北市",
-        "district": "新店區",
-        "name": "鈞豐大苑",
-        "region": "新北其他",
-        "builder": "鈞豐建設股份有限公司",
-        "households": 61,
-        "declaredDate": "2026-07-09",
-        "address": "中央五街14至18號",
-        "buildingLand": "中央段1063地號",
-        "permitNo": "115店建字第00146號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-6bcf261086"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:registry:SPPNMLRJPHLGFDH96DG",
-        "city": "桃園市",
-        "district": "大園區",
-        "name": "慢威日記",
-        "region": "桃園其他",
-        "builder": "日霖建設股份有限公司",
-        "households": 50,
-        "declaredDate": "2026-07-07",
-        "address": "五青路151巷211號旁",
-        "buildingLand": "五塊厝段大埔小段1123地號",
-        "permitNo": "(114)桃市都建執照第會園01268號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-fed14615f1"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新竹市:registry:SPPNMLNLOHLGFAO96CG",
-        "city": "新竹市",
-        "district": "新竹市",
-        "name": "恆益城序",
-        "region": "新竹市",
-        "builder": "恆益建設有限公司",
-        "households": 35,
-        "declaredDate": "2026-06-23",
-        "address": "中華路四段",
-        "buildingLand": "和平段604地號",
-        "permitNo": "115府都建字第00039號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "hsinchu-city-8eb0f9b7bb"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:registry:WPQNMLMLOHLGFHF27DG",
-        "city": "新北市",
-        "district": "中和區",
-        "name": "漢寶捷運學府No.6",
-        "region": "新北其他",
-        "builder": "漢堡開發建設股份有限公司",
-        "households": 322,
-        "declaredDate": "2026-06-22",
-        "address": "華新街113巷旁",
-        "buildingLand": "華新段665地號",
-        "permitNo": "114中 建字第00240號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-f05a50a733"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:permit:114八建字第00017號",
-        "city": "新北市",
-        "district": "八里區",
-        "name": "文昌匯",
-        "region": "新北其他",
-        "builder": "?益實業有限公司",
-        "households": 41,
-        "declaredDate": "2026-05-28",
-        "address": "文昌七街",
-        "buildingLand": "中庄段47地號",
-        "permitNo": "114八建字第00017號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-de06a7a84a"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:permit:113鶯建字第00072號",
-        "city": "新北市",
-        "district": "鶯歌區",
-        "name": "森寓",
-        "region": "新北其他",
-        "builder": "鑫俋建設有限公司",
-        "households": 21,
-        "declaredDate": "2026-05-25",
-        "address": "中正一路311號旁",
-        "buildingLand": "中山段163地號",
-        "permitNo": "113鶯建字第00072號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-c86518de4f"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:registry:WPPNMLTKNHLGFDH37CG",
-        "city": "桃園市",
-        "district": "平鎮區",
-        "name": "謙昌日日",
-        "region": "桃園其他",
-        "builder": "謙昌建設有限公司",
-        "households": 63,
-        "declaredDate": "2026-05-19",
-        "address": "新光路二段31巷10弄8號對面",
-        "buildingLand": "新光段541地號",
-        "permitNo": "桃市都建執照字第會平02002-01號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-b817cf6046"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:registry:QPQNMLPKNHLGFHF76DG",
-        "city": "新北市",
-        "district": "中和區",
-        "name": "偉鉅雙捷韻",
-        "region": "新北其他",
-        "builder": "偉鉅土地開發有限公司",
-        "households": 40,
-        "declaredDate": "2026-05-15",
-        "address": "中正路167巷64號旁",
-        "buildingLand": "圓通段556地號",
-        "permitNo": "112中建字第00271號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-489c0d7b07"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新竹市:registry:TPPNMLRJNHLGFAO17CG",
-        "city": "新竹市",
-        "district": "新竹市",
-        "name": "文畫功邸",
-        "region": "新竹市",
-        "builder": "閎基開發股份有限公司",
-        "households": 82,
-        "declaredDate": "2026-05-07",
-        "address": "南大路",
-        "buildingLand": "光鎮段19地號",
-        "permitNo": "(115)府都建字第00046號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "hsinchu-city-caf7587f5e"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:registry:SPPNMLLLMHLGFDH78CG",
-        "city": "桃園市",
-        "district": "中壢區",
-        "name": "安彊",
-        "region": "桃園其他",
-        "builder": "璞園開發股份有限公司",
-        "households": 199,
-        "declaredDate": "2026-04-21",
-        "address": "後興路二段與中運路口",
-        "buildingLand": "中運段187地號",
-        "permitNo": "(115)桃市都建執照字第會壢00350",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-65130fc6a7"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "林口:permit:114林建字第0015902號",
-        "city": "新北市",
-        "district": "林口區",
-        "name": "竹城世田谷",
-        "region": "林口",
-        "builder": "竹城建設股份有限公司",
-        "households": 109,
-        "declaredDate": "2026-04-17",
-        "address": "行政段628地號",
-        "buildingLand": "行政段628地號",
-        "permitNo": "114林建字第00159-02號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "linkou-936c63ac06"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:registry:RPPNMLNKMHLGFCF48CG",
-        "city": "新北市",
-        "district": "新店區",
-        "name": "華垿",
-        "region": "新北其他",
-        "builder": "華南金資產管理股份有限公司",
-        "households": 30,
-        "declaredDate": "2026-04-13",
-        "address": "中央四街",
-        "buildingLand": "中央段901地號",
-        "permitNo": "111店建字第00383號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-d47c0f5c52"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新竹縣:permit:113府建字第00158號02",
-        "city": "新竹縣",
-        "district": "新豐鄉",
-        "name": "舞新妝",
-        "region": "新竹縣",
-        "builder": "禹晨開發股份有限公司",
-        "households": 96,
-        "declaredDate": "2026-03-25",
-        "address": "建興路二段",
-        "buildingLand": "榮華段22地號",
-        "permitNo": "113府建字第00158號(02)",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "hsinchu-county-2ca30e5950"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:registry:SPQNMLQKLHLGFDH66DG",
-        "city": "桃園市",
-        "district": "觀音區",
-        "name": "遠景",
-        "region": "桃園其他",
-        "builder": "新傳成建設有限公司",
-        "households": 95,
-        "declaredDate": "2026-03-16",
-        "address": "新生路及九如街口旁",
-        "buildingLand": "草新段431-1地號",
-        "permitNo": "113桃市都建執造字第會觀00699-1",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-f1afca11a7"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新竹市:registry:VPPNMLOJLHLGFAO96DG",
-        "city": "新竹市",
-        "district": "新竹市",
-        "name": "磐龍吾疆",
-        "region": "新竹市",
-        "builder": "金旺宏實業股份有限公司",
-        "households": 231,
-        "declaredDate": "2026-03-04",
-        "address": "北區警光路",
-        "buildingLand": "成德段25地號",
-        "permitNo": "(114)府都建字第00113號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "hsinchu-city-d7645a9b14"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新竹縣:registry:TPPNMLOLKHLGFCJ09CG",
-        "city": "新竹縣",
-        "district": "竹東鎮",
-        "name": "忠泰築明",
-        "region": "新竹縣",
-        "builder": "忠泰建設股份有限公司",
-        "households": 320,
-        "declaredDate": "2026-02-24",
-        "address": "龍鳳路、吉祥街口",
-        "buildingLand": "台泥段4地號",
-        "permitNo": "114府建字第0179號(01)",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "hsinchu-county-3674f0da7f"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:registry:TPRNMLQJKHLGFDH66DG",
-        "city": "桃園市",
-        "district": "大溪區",
-        "name": "聯同富景",
-        "region": "桃園其他",
-        "builder": "聯同建設股份有限公司",
-        "households": 61,
-        "declaredDate": "2026-02-06",
-        "address": "石園路776巷上，石園路788號對面",
-        "buildingLand": "瑞源段2537地號",
-        "permitNo": "桃市都建執照自地會溪01767-01號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-321b224b0a"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:permit:桃市都建執照字第會溪0105201號",
-        "city": "桃園市",
-        "district": "大溪區",
-        "name": "富益家-極美",
-        "region": "桃園其他",
-        "builder": "仲和建築經理股份有限公司",
-        "households": 32,
-        "declaredDate": "2025-12-29",
-        "address": "石園路291號旁",
-        "buildingLand": "瑞源段1232地號",
-        "permitNo": "桃市都建執照字第會溪01052-01號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-fbfd09d18b"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
+        "sourceIntegrity": null
       },
       {
         "sourceKey": "臺北市:fallback:上陽羅斯福:未提供",
@@ -499,47 +319,10 @@
         "address": "羅斯福路六段222巷",
         "buildingLand": "未提供",
         "permitNo": "未提供",
-        "sourceIntegrity": null,
-        "reason": "缺少備查編號、建照及基地，無法安全辨識"
+        "sourceIntegrity": null
       },
       {
-        "sourceKey": "新竹市:registry:VPPNMLQJJIKGFAO86CG",
-        "city": "新竹市",
-        "district": "新竹市",
-        "name": "容邑",
-        "region": "新竹市",
-        "builder": "大和邑建設有限公司",
-        "households": 53,
-        "declaredDate": "2025-11-06",
-        "address": "中山路",
-        "buildingLand": "唐高段437地號",
-        "permitNo": "(114)府都建字第00122號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "hsinchu-city-9cbff08b9d"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:registry:QPPNMLKMIIKGFDH18CG",
-        "city": "桃園市",
-        "district": "中壢區",
-        "name": "寶欣大家",
-        "region": "桃園其他",
-        "builder": "寶欣建設股份有限公司",
-        "households": 90,
-        "declaredDate": "2025-10-30",
-        "address": "長沙路與長沙路36巷交叉口",
-        "buildingLand": "健行段65地號",
-        "permitNo": "桃市都建執照字第會壢01166-02號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-6ef8c3d544"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:permit:110店建字第0012502號",
+        "sourceKey": "新北其他:permit:110店建字第00125號",
         "city": "新北市",
         "district": "新店區",
         "name": "江陵天銘",
@@ -549,48 +332,22 @@
         "declaredDate": "2025-10-16",
         "address": "央北二路近中央路口",
         "buildingLand": "斯馨段115地號",
-        "permitNo": "110店建字第00125-02號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-e0c8580e10"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
+        "permitNo": "110店建字第00125號",
+        "sourceIntegrity": null
       },
       {
-        "sourceKey": "桃園其他:registry:UPPNMLQJQHKGFDH07DG",
-        "city": "桃園市",
-        "district": "桃園區",
-        "name": "宜雄森厚",
-        "region": "桃園其他",
-        "builder": "宜雄建設有限公司",
-        "households": 103,
-        "declaredDate": "2025-08-06",
-        "address": "力行路、保定三街",
-        "buildingLand": "中路三段122地號",
-        "permitNo": "桃市都建執照字第會桃01120-03",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-974a796be5"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "林口:registry:SPPNMLTLPHKGFBF76CG",
+        "sourceKey": "新北其他:registry:QPPNMLRKPHKGFEF66DG",
         "city": "新北市",
-        "district": "林口區",
-        "name": "立陽頤興",
-        "region": "林口",
-        "builder": "頤興建設有限公司",
-        "households": 174,
-        "declaredDate": "2025-07-29",
-        "address": "吉祥路",
-        "buildingLand": "力行段243地號",
-        "permitNo": "114林建字第00161號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "林口-02-d292ac"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
+        "district": "淡水區",
+        "name": "將捷舟際",
+        "region": "新北其他",
+        "builder": "將捷建設股份有限公司",
+        "households": 200,
+        "declaredDate": "2025-07-17",
+        "address": "淡金路、中正東路一段間",
+        "buildingLand": "海鷗段1191-4地號",
+        "permitNo": "114淡建字第00079號",
+        "sourceIntegrity": null
       },
       {
         "sourceKey": "新北其他:fallback:大亮攸煦YOSHI:未提供",
@@ -604,116 +361,7 @@
         "address": "福德一街66號旁",
         "buildingLand": "未提供",
         "permitNo": "未提供",
-        "sourceIntegrity": null,
-        "reason": "缺少備查編號、建照及基地，無法安全辨識"
-      },
-      {
-        "sourceKey": "新北其他:registry:RPQNMLTKOHKGFBF56CG",
-        "city": "新北市",
-        "district": "新莊區",
-        "name": "富都新玉-新玉區",
-        "region": "新北其他",
-        "builder": "方圓開發建設股份有限公司",
-        "households": 61,
-        "declaredDate": "2025-06-19",
-        "address": "中平路82巷",
-        "buildingLand": "中泰段471地號",
-        "permitNo": "113莊建字第00373號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-680ba702e5"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:registry:XPQNMLOJOHKGFDH07DG",
-        "city": "桃園市",
-        "district": "中壢區",
-        "name": "宜雄耀綻",
-        "region": "桃園其他",
-        "builder": "捷登建設股份有限公司",
-        "households": 140,
-        "declaredDate": "2025-06-04",
-        "address": "松勤路與松勇路交叉口",
-        "buildingLand": "雙嶺段1400地號",
-        "permitNo": "桃市都建執造字第會壢00201-02號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-23b92f0055"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:permit:桃市都建執照字第會桃0080802",
-        "city": "桃園市",
-        "district": "桃園區",
-        "name": "皇普鑄藝文",
-        "region": "桃園其他",
-        "builder": "皇普建設股份有限公司",
-        "households": 279,
-        "declaredDate": "2025-05-23",
-        "address": "莊敬路二段36號對面",
-        "buildingLand": "富國段99地號",
-        "permitNo": "桃市都建執照字第會桃00808-02",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-ae4b88b3b3"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:registry:VPPNMLMKNHKGFAF68DG",
-        "city": "新北市",
-        "district": "土城區",
-        "name": "松陽馥麗",
-        "region": "新北其他",
-        "builder": "宸實建設股份有限公司",
-        "households": 200,
-        "declaredDate": "2025-05-12",
-        "address": "永寧路55號旁",
-        "buildingLand": "永寧一段4地號",
-        "permitNo": "113土建字第00215號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-185bb0e468"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "林口:registry:RPPNMLSJNHKGFBF78CG",
-        "city": "新北市",
-        "district": "林口區",
-        "name": "雲玥",
-        "region": "林口",
-        "builder": "鉅翰建設股份有限公司",
-        "households": 11,
-        "declaredDate": "2025-05-08",
-        "address": "東湖路55巷",
-        "buildingLand": "新林段890地號",
-        "permitNo": "114林建字第00042號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "linkou-9b5ee02dc9"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "臺北市:registry:UPPNMLPJNHKGFDA48CG",
-        "city": "臺北市",
-        "district": "內湖區",
-        "name": "湖漾VISTA",
-        "region": "臺北市",
-        "builder": "騰鑫建設股份有限公司",
-        "households": 20,
-        "declaredDate": "2025-05-05",
-        "address": "康寧路一段195巷3弄",
-        "buildingLand": "康寧段三小段545-11地號",
-        "permitNo": "114建字第0086號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taipei-2eb294e587"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
+        "sourceIntegrity": null
       },
       {
         "sourceKey": "新北其他:registry:QPRNMLSJMHKGFHF76CG",
@@ -727,47 +375,7 @@
         "address": "環河西路三段與永和路交叉口",
         "buildingLand": "福祥段648地號",
         "permitNo": "105中建字第00510號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-3b7f8aa929"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新竹市:registry:RPPNMLRJMHKGFAO86DG",
-        "city": "新竹市",
-        "district": "新竹市",
-        "name": "鴻序",
-        "region": "新竹市",
-        "builder": "鴻?建設股份有限公司",
-        "households": 52,
-        "declaredDate": "2025-04-07",
-        "address": "中華路一段",
-        "buildingLand": "中華段20地號",
-        "permitNo": "(114)府都建字第00044號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "hsinchu-city-98b21a561c"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:permit:桃市都建執照字第會園0135601號",
-        "city": "桃園市",
-        "district": "大園區",
-        "name": "麗捷園航ONE",
-        "region": "桃園其他",
-        "builder": "麗捷建設股份有限公司",
-        "households": 204,
-        "declaredDate": "2025-03-21",
-        "address": "園六街與園七街交叉路口",
-        "buildingLand": "客運一段160地號",
-        "permitNo": "桃市都建執照字第會園01356-01號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-f410c6f112"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
+        "sourceIntegrity": null
       },
       {
         "sourceKey": "臺北市:fallback:德運安和:未提供",
@@ -781,42 +389,2348 @@
         "address": "和平東路三段",
         "buildingLand": "未提供",
         "permitNo": "未提供",
-        "sourceIntegrity": null,
-        "reason": "缺少備查編號、建照及基地，無法安全辨識"
+        "sourceIntegrity": null
       },
       {
-        "sourceKey": "新北其他:registry:YPPNMLRJLHKGFBF56CG",
+        "sourceKey": "桃園其他:permit:桃市都建執照字第會壢00910號:宜誠泱",
+        "city": "桃園市",
+        "district": "中壢區",
+        "name": "宜誠泱",
+        "region": "桃園其他",
+        "builder": "華曜建設股份有限公司",
+        "households": 130,
+        "declaredDate": "2024-12-10",
+        "address": "領航南路四段170號旁",
+        "buildingLand": "青昇段390地號",
+        "permitNo": "桃市都建執照字第會壢00910號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新北其他:registry:ZPPNMLLKJIJGFGF56DG",
+        "city": "新北市",
+        "district": "三重區",
+        "name": "台北好漾",
+        "region": "新北其他",
+        "builder": "漢翔開發股份有限公司",
+        "households": 141,
+        "declaredDate": "2024-11-11",
+        "address": "成功二街",
+        "buildingLand": "三重段384地號",
+        "permitNo": "113重建字第00353-03",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:fallback:曄龍聚光:未提供",
+        "city": "桃園市",
+        "district": "觀音區",
+        "name": "曄龍聚光",
+        "region": "桃園其他",
+        "builder": "曄龍建設有限公司:莊哲豪",
+        "households": 28,
+        "declaredDate": "2024-11-01",
+        "address": "保障路與莊敬二街交叉口附近",
+        "buildingLand": "未提供",
+        "permitNo": "未提供",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "臺北市:registry:QPPNMLQKQHJGFDA58DG",
+        "city": "臺北市",
+        "district": "松山區",
+        "name": "松玥學",
+        "region": "臺北市",
+        "builder": "安信建築經理股份有限公司",
+        "households": 41,
+        "declaredDate": "2024-08-16",
+        "address": "八德路三段201號二樓 共五筆",
+        "buildingLand": "美仁段二小段301地號",
+        "permitNo": "110建字第0256號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新北其他:permit:112中建字第00073號",
+        "city": "新北市",
+        "district": "中和區",
+        "name": "秀山晴",
+        "region": "新北其他",
+        "builder": "誠毅建設股份有限公司",
+        "households": 141,
+        "declaredDate": "2024-08-09",
+        "address": "立人街14巷",
+        "buildingLand": "秀山段256地號",
+        "permitNo": "112中建字第00073號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "臺北市:fallback:大將天母:未提供",
+        "city": "臺北市",
+        "district": "士林區",
+        "name": "大將天母",
+        "region": "臺北市",
+        "builder": "大將開發股份有限公司",
+        "households": 56,
+        "declaredDate": "2024-05-10",
+        "address": "中山北路七段81巷39之1號2樓共29筆",
+        "buildingLand": "未提供",
+        "permitNo": "未提供",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:permit:桃市都建執照字第會龜0150201號",
+        "city": "桃園市",
+        "district": "龜山區",
+        "name": "大坪林嵩賦",
+        "region": "桃園其他",
+        "builder": "臺億建築經理股份有限公司",
+        "households": 97,
+        "declaredDate": "2024-03-07",
+        "address": "桃園市龜山區東萬壽路西側",
+        "buildingLand": "塔寮坑段837地號",
+        "permitNo": "桃市都建執照字第會龜01502-01號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新北其他:fallback:蒔光:未提供",
+        "city": "新北市",
+        "district": "五股區",
+        "name": "蒔光",
+        "region": "新北其他",
+        "builder": "三多立建設開發股份有限公司",
+        "households": 47,
+        "declaredDate": "2024-01-26",
+        "address": "新城八路",
+        "buildingLand": "未提供",
+        "permitNo": "未提供",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新北其他:fallback:香寓:未提供",
+        "city": "新北市",
+        "district": "五股區",
+        "name": "香寓",
+        "region": "新北其他",
+        "builder": "仙都建設有限公司",
+        "households": 70,
+        "declaredDate": "2024-01-26",
+        "address": "新城八路",
+        "buildingLand": "未提供",
+        "permitNo": "未提供",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:permit:桃市都建執照字第會觀00420號",
+        "city": "桃園市",
+        "district": "觀音區",
+        "name": "米蘭晶鑽NO.5",
+        "region": "桃園其他",
+        "builder": "合旺建設有限公司",
+        "households": 21,
+        "declaredDate": "2024-01-24",
+        "address": "新村路二段28號旁",
+        "buildingLand": "忠孝段958地號",
+        "permitNo": "桃市都建執照字第會觀00420號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "林口:registry:QPPNMLPJJHJGFBF97DG",
+        "city": "新北市",
+        "district": "林口區",
+        "name": "亞昕森匯·天匯(森匯)",
+        "region": "林口",
+        "builder": "亞昕國際開發股份有限公司及益昕投資股份有限公司",
+        "households": 364,
+        "declaredDate": "2024-01-05",
+        "address": "信義路與吉祥路交叉口",
+        "buildingLand": "力行段174地號",
+        "permitNo": "112林建字第00453號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新北其他:fallback:喜福匯六:未提供",
+        "city": "新北市",
+        "district": "蘆洲區",
+        "name": "喜福匯六期",
+        "region": "新北其他",
+        "builder": "祥旭龍實業有限公司",
+        "households": 58,
+        "declaredDate": "2023-11-09",
+        "address": "三民路483~493號",
+        "buildingLand": "未提供",
+        "permitNo": "未提供",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新北其他:permit:110泰建字第004803號",
+        "city": "新北市",
+        "district": "泰山區",
+        "name": "新潤 THE RICH",
+        "region": "新北其他",
+        "builder": "新潤建設股份有限公司",
+        "households": 199,
+        "declaredDate": "2023-02-03",
+        "address": "新北大道五段與幸福路口",
+        "buildingLand": "新泰段18地號",
+        "permitNo": "110泰建字第00480-3號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新北其他:registry:RPPNMLSKQHHGFAF78CG",
+        "city": "新北市",
+        "district": "土城區",
+        "name": "馥華之丘-光茵",
+        "region": "新北其他",
+        "builder": "欣羽股份有限公司",
+        "households": 362,
+        "declaredDate": "2022-08-18",
+        "address": "青福街青隆街口",
+        "buildingLand": "明德段240地號",
+        "permitNo": "111土建字第00335號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新北其他:fallback:華鋐晴光:未提供",
+        "city": "新北市",
+        "district": "汐止區",
+        "name": "華鋐晴光",
+        "region": "新北其他",
+        "builder": "華鋐企業股份有限公司",
+        "households": 38,
+        "declaredDate": "2022-07-14",
+        "address": "樟樹一路266號",
+        "buildingLand": "未提供",
+        "permitNo": "未提供",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新北其他:registry:TPRNMLPKKHHGFBF48DG",
         "city": "新北市",
         "district": "新莊區",
+        "name": "亞昕森中央",
+        "region": "新北其他",
+        "builder": "亞昕國際開發股份有限公司",
+        "households": 339,
+        "declaredDate": "2022-02-15",
+        "address": "富貴路與昌仁路交接口",
+        "buildingLand": "副都心段一小段59地號",
+        "permitNo": "111莊建字第00057號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "臺北市:registry:VPPNMLRLIIGGFDA18CG",
+        "city": "臺北市",
+        "district": "中山區",
+        "name": "中山□吉美",
+        "region": "臺北市",
+        "builder": "吉美建設事業股份有限公司",
+        "households": 197,
+        "declaredDate": "2021-10-27",
+        "address": "聚盛里錦州街30巷",
+        "buildingLand": "中山段三小段57地號",
+        "permitNo": "110建字第0096號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:fallback:心世界2:未提供",
+        "city": "桃園市",
+        "district": "觀音區",
+        "name": "心世界2",
+        "region": "桃園其他",
+        "builder": "樸美建設股份有限公司",
+        "households": 18,
+        "declaredDate": "2021-10-14",
+        "address": "福祥街125號旁",
+        "buildingLand": "未提供",
+        "permitNo": "未提供",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新竹市:fallback:九如行館:未提供",
+        "city": "新竹市",
+        "district": "新竹市",
+        "name": "九如行館",
+        "region": "新竹市",
+        "builder": "凱歌堂開發建設有限公司",
+        "households": 9,
+        "declaredDate": "2021-09-02",
+        "address": "東區經國路一段315巷6弄旁",
+        "buildingLand": "未提供",
+        "permitNo": "未提供",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新北其他:registry:QPPNMLMLKILGFCF38DG",
+        "city": "新北市",
+        "district": "新店區",
+        "name": "勝瀚晶湛",
+        "region": "新北其他",
+        "builder": "勝瀚建設股份有限公司",
+        "households": 41,
+        "declaredDate": null,
+        "address": "央北二路",
+        "buildingLand": "斯馨段5地號",
+        "permitNo": "115店建字第00086號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新北其他:registry:QPPNMLSLQHLGFHF27CG",
+        "city": "新北市",
+        "district": "永和區",
+        "name": "X任務",
+        "region": "新北其他",
+        "builder": "悅峰建設股份有限公司",
+        "households": 66,
+        "declaredDate": null,
+        "address": "環河西路一段75巷24弄",
+        "buildingLand": "文化段258地號",
+        "permitNo": "115永建字第00190號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新北其他:registry:QPPNMLTJKILGFBF78DG",
+        "city": "新北市",
+        "district": "新莊區",
+        "name": "碧瑤□璽",
+        "region": "新北其他",
+        "builder": "金碧瑤建設股份有限公司",
+        "households": 322,
+        "declaredDate": null,
+        "address": "瓊林路.環漢路二段",
+        "buildingLand": "瓊林段76地號",
+        "permitNo": "115莊建字第00093號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新竹市:permit:113府都建字第00145號",
+        "city": "新竹市",
+        "district": "新竹市",
+        "name": "昌傑苒苒",
+        "region": "新竹市",
+        "builder": "昌傑建設股份有限公司",
+        "households": 56,
+        "declaredDate": null,
+        "address": "東大路一段78號旁",
+        "buildingLand": "東山段一小段914地號",
+        "permitNo": "(113)府都建字第00145號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新竹市:permit:114府都建字第00032號",
+        "city": "新竹市",
+        "district": "新竹市",
+        "name": "寶田日安",
+        "region": "新竹市",
+        "builder": "寶田建設有限公司",
+        "households": 8,
+        "declaredDate": null,
+        "address": "經國路一段315巷",
+        "buildingLand": "中華段307地號",
+        "permitNo": "(114)府都建字第00032號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新竹市:permit:115府都建字第00037號",
+        "city": "新竹市",
+        "district": "新竹市",
+        "name": "蒔隱",
+        "region": "新竹市",
+        "builder": "宇立建設股份有限公司",
+        "households": 16,
+        "declaredDate": null,
+        "address": "仁愛街18巷",
+        "buildingLand": "親仁段二小段3地號",
+        "permitNo": "(115)府都建字第00037號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新竹市:permit:115府都建字第00115號",
+        "city": "新竹市",
+        "district": "新竹市",
+        "name": "學‧玖木",
+        "region": "新竹市",
+        "builder": "玖木建設有限公司",
+        "households": 33,
+        "declaredDate": null,
+        "address": "西大路",
+        "buildingLand": "民富段1121地號",
+        "permitNo": "(115)府都建字第00115號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新竹市:registry:QPPNMLKKKILGFAO68CG",
+        "city": "新竹市",
+        "district": "新竹市",
+        "name": "大悅8",
+        "region": "新竹市",
+        "builder": "辰鴻建設股份有限公司",
+        "households": 18,
+        "declaredDate": null,
+        "address": "原興路",
+        "buildingLand": "水源段551地號",
+        "permitNo": "(115)府都建字第00049號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新竹市:registry:QPPNMLOKKILGFAO09CG",
+        "city": "新竹市",
+        "district": "新竹市",
+        "name": "竹慶同□",
+        "region": "新竹市",
+        "builder": "竹慶龍建設有限公司",
+        "households": 76,
+        "declaredDate": null,
+        "address": "中華路二段",
+        "buildingLand": "聚吉段55-9地號",
+        "permitNo": "(115)府都建字第00124號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新竹縣:permit:114府建字第00308號",
+        "city": "新竹縣",
+        "district": "竹北市",
+        "name": "竹科主人12",
+        "region": "新竹縣",
+        "builder": "圓宸建設股份有限公司",
+        "households": 15,
+        "declaredDate": null,
+        "address": "嘉政二街",
+        "buildingLand": "家興段223地號",
+        "permitNo": "(114)府建字第00308號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新竹縣:permit:115府建字第00153號",
+        "city": "新竹縣",
+        "district": "竹北市",
+        "name": "築澄知遠",
+        "region": "新竹縣",
+        "builder": "築澄建設有限公司",
+        "households": 35,
+        "declaredDate": null,
+        "address": "中正東路345號",
+        "buildingLand": "竹義段778地號",
+        "permitNo": "(115)府建字第00153號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "新竹縣:permit:115府建字第00231號",
+        "city": "新竹縣",
+        "district": "竹東鎮",
+        "name": "早見3",
+        "region": "新竹縣",
+        "builder": "日冠開發有限公司",
+        "households": 1,
+        "declaredDate": null,
+        "address": "學府路100巷",
+        "buildingLand": "二重埔段200-82地號",
+        "permitNo": "(115)府建字第 00231號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "林口:registry:QPPNMLTLKILGFBF88CG",
+        "city": "新北市",
+        "district": "林口區",
+        "name": "創美NEXONE",
+        "region": "林口",
+        "builder": "美勝美開發股份有限公司",
+        "households": 164,
+        "declaredDate": null,
+        "address": "文化二路二段信義路口",
+        "buildingLand": "力行段173地號",
+        "permitNo": "115林建字第00307號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:permit:114桃市都建執照字第會觀01719",
+        "city": "桃園市",
+        "district": "觀音區",
+        "name": "宜佳起家",
+        "region": "桃園其他",
+        "builder": "宜佳建設股份有限公司",
+        "households": 129,
+        "declaredDate": null,
+        "address": "莊敬路與富國街附近",
+        "buildingLand": "草福段558地號",
+        "permitNo": "(114)桃市都建執照字第會觀01719",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:permit:114桃市都建執照字第會觀73201號",
+        "city": "桃園市",
+        "district": "觀音區",
+        "name": "耀捷新家園",
+        "region": "桃園其他",
+        "builder": "耀捷建設股份有限公司",
+        "households": 140,
+        "declaredDate": null,
+        "address": "正大路201巷上",
+        "buildingLand": "忠愛段1041地號",
+        "permitNo": "114桃市都建執照字第會觀732-01號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:permit:115桃市都建執照字第會園00636號",
+        "city": "桃園市",
+        "district": "大園區",
+        "name": "鼎藏御林苑",
+        "region": "桃園其他",
+        "builder": "創景建設股份有限公司",
+        "households": 307,
+        "declaredDate": null,
+        "address": "洽溪路與致善二路交叉口旁",
+        "buildingLand": "青山段261地號",
+        "permitNo": "115桃市都建執照字第會園00636號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:permit:115桃市都建執照字第會壢01126",
+        "city": "桃園市",
+        "district": "中壢區",
+        "name": "昭揚大智",
+        "region": "桃園其他",
+        "builder": "昭揚開發股份有限公司",
+        "households": 111,
+        "declaredDate": null,
+        "address": "龍岡路三段115巷63弄與興元路交叉口",
+        "buildingLand": "中運段375地號",
+        "permitNo": "(115)桃市都建執照字第會壢01126",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:permit:115桃市都建執照字第會桃00896",
+        "city": "桃園市",
+        "district": "桃園區",
+        "name": "褶學家",
+        "region": "桃園其他",
+        "builder": "逸達開發投資有限公司",
+        "households": 197,
+        "declaredDate": null,
+        "address": "中山路與民權路交叉口附近",
+        "buildingLand": "桃園段長美小段161-1地號",
+        "permitNo": "(115)桃市都建執照字第會桃00896",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:permit:桃市都建執照字第會壢00551號",
+        "city": "桃園市",
+        "district": "中壢區",
+        "name": "惟昌晴澤",
+        "region": "桃園其他",
+        "builder": "惟昌建設股份有限公司",
+        "households": 8,
+        "declaredDate": null,
+        "address": "中寮街59號旁",
+        "buildingLand": "福德段32地號",
+        "permitNo": "桃市都建執照字第會壢00551號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:permit:桃市都建執照字第會楊00787號",
+        "city": "桃園市",
+        "district": "楊梅區",
+        "name": "惟昌富澤",
+        "region": "桃園其他",
+        "builder": "惟昌建設股份有限公司",
+        "households": 18,
+        "declaredDate": null,
+        "address": "民安路52巷1弄81號旁",
+        "buildingLand": "富岡段193-7地號",
+        "permitNo": "桃市都建執照字第會楊00787號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:permit:桃市都建執照字第會觀00992號",
+        "city": "桃園市",
+        "district": "觀音區",
+        "name": "雅閣帝苑",
+        "region": "桃園其他",
+        "builder": "奇楊建設有限公司",
+        "households": 7,
+        "declaredDate": null,
+        "address": "文化路坑尾段188巷288號",
+        "buildingLand": "三座屋段橫圳頂小段575地號",
+        "permitNo": "桃市都建執照字第會觀00992號",
+        "sourceIntegrity": null
+      },
+      {
+        "sourceKey": "桃園其他:registry:QPPNMLLLKILGFDH58DG",
+        "city": "桃園市",
+        "district": "蘆竹區",
+        "name": "昭揚天河",
+        "region": "桃園其他",
+        "builder": "昭揚開發股份有限公司",
+        "households": 186,
+        "declaredDate": null,
+        "address": "山鼻路與埤腳街交叉口",
+        "buildingLand": "新鼻段10地號",
+        "permitNo": "115桃市都建執照字第會蘆01137號",
+        "sourceIntegrity": null
+      }
+    ],
+    "updated": [
+      {
+        "id": "new-taipei-e766338727",
+        "name": "昕花町",
+        "region": "新北其他",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-11-24"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-e5154be9c0",
+        "name": "武泰臻藏",
+        "region": "新北其他",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-11-17"
+          }
+        }
+      },
+      {
+        "id": "linkou-012605bd69",
+        "name": "盛德正",
+        "region": "林口",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-11-17"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-639816b9da",
+        "name": "沐學",
+        "region": "新竹縣",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-11-11"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-d3c9cbaad8",
+        "name": "茂德詠河",
+        "region": "新北其他",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-11-05"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-2a2f1ca094",
+        "name": "敦陽擎天",
+        "region": "新北其他",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-11-05"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-7785247f3f",
+        "name": "昭揚藝文",
+        "region": "桃園其他",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-11-05"
+          }
+        }
+      },
+      {
+        "id": "taipei-888c699d71",
+        "name": "華和馥欣",
+        "region": "臺北市",
+        "changes": {
+          "registryNumber": {
+            "before": "QPPNMLPJJILGFDA87CG",
+            "after": "RPPNMLPJJILGFDA97CG"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-city-c2bbb13b27",
+        "name": "冀晨",
+        "region": "新竹市",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-10-29"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-fdf85a2e5f",
+        "name": "站前賞",
+        "region": "桃園其他",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-10-27"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-abc5b869b7",
+        "name": "群浩昕未來",
+        "region": "新竹縣",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-10-21"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-0af19b51f2",
+        "name": "精曜臻寶",
+        "region": "新北其他",
+        "changes": {
+          "mainUse": {
+            "before": "住宅",
+            "after": "店鋪、集合住宅"
+          },
+          "declaredDate": {
+            "before": null,
+            "after": "2026-10-19"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-10c29bedd1",
+        "name": "冠輝永萃",
+        "region": "新北其他",
+        "changes": {
+          "mainUse": {
+            "before": "住商用(店鋪、集合住宅)",
+            "after": "集合住宅H2"
+          },
+          "declaredDate": {
+            "before": null,
+            "after": "2026-10-12"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-cdac952b1d",
+        "name": "嵐庭苑",
+        "region": "新北其他",
+        "changes": {
+          "registryNumber": {
+            "before": "QPPNMLSJIILGFDF68DG",
+            "after": "TPPNMLSJIILGFDF98DG"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-22893aac94",
+        "name": "中麗青岫",
+        "region": "桃園其他",
+        "changes": {
+          "name": {
+            "before": "安心宅第十三期",
+            "after": "中麗青岫"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-925373f5bb",
+        "name": "森瀚琢月",
+        "region": "新北其他",
+        "changes": {
+          "registryNumber": {
+            "before": "QPRNMLNLRHLGFGF07DG",
+            "after": "SPRNMLNLRHLGFGF27DG"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-b98f34905b",
+        "name": "柏德序日",
+        "region": "桃園其他",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-09-22"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-6aa3a8b83a",
+        "name": "遠雄馥玉",
+        "region": "桃園其他",
+        "changes": {
+          "name": {
+            "before": "桃園市中壢區中運段141地號",
+            "after": "遠雄馥玉"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-city-d623b23725",
+        "name": "邀悅",
+        "region": "新竹市",
+        "changes": {
+          "registryNumber": {
+            "before": "QPPNMLTJRHLGFAO47CG",
+            "after": "TPPNMLTJRHLGFAO77CG"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-f22bc117a6",
+        "name": "力璞大于",
+        "region": "新北其他",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-09-08"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-0f5eb0f025",
+        "name": "利居中原",
+        "region": "桃園其他",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-08-11"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-7a363267b4",
+        "name": "景御大苑",
+        "region": "新北其他",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-08-03"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-c05dedde00",
+        "name": "潤泰峘翠",
+        "region": "新北其他",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-07-27"
+          },
+          "registryNumber": {
+            "before": "QPPNMLRLPHLGFAF98CG",
+            "after": "RPPNMLRLPHLGFAF09CG"
+          }
+        }
+      },
+      {
+        "id": "taipei-6348ab9e31",
+        "name": "安翊居",
+        "region": "臺北市",
+        "changes": {
+          "registryNumber": {
+            "before": "QPPNMLLLPHLGFDA18CG",
+            "after": "RPPNMLLLPHLGFDA28CG"
+          }
+        }
+      },
+      {
+        "id": "a7-823472fdf2",
+        "name": "公園A+",
+        "region": "A7",
+        "changes": {
+          "permitDate": {
+            "before": "2022-08-03",
+            "after": "2026-10-16"
+          },
+          "permitNo": {
+            "before": "110桃市都建執照字第會龜653-01號",
+            "after": "110桃市都建執照字第會龜653-02號"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-6bcf261086",
+        "name": "鈞豐大苑",
+        "region": "新北其他",
+        "changes": {
+          "registryNumber": {
+            "before": "SPPNMLTJPHLGFCF76CG",
+            "after": "TPPNMLTJPHLGFCF86CG"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-d665bc92ad",
+        "name": "瓏莊",
+        "region": "新竹縣",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-07-09"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-fed14615f1",
+        "name": "慢威日記",
+        "region": "桃園其他",
+        "changes": {
+          "registryNumber": {
+            "before": "QPPNMLRJPHLGFDH76DG",
+            "after": "SPPNMLRJPHLGFDH96DG"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-a51e59ac7d",
+        "name": "紐約沐光",
+        "region": "新北其他",
+        "changes": {
+          "permitDate": {
+            "before": "2026-06-05",
+            "after": "2023-11-06"
+          },
+          "permitNo": {
+            "before": "112八建字第00373-01號",
+            "after": "112八建字第00373號"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-4b398e34a8",
+        "name": "森川",
+        "region": "桃園其他",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-06-29"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-city-8eb0f9b7bb",
+        "name": "恆益城序",
+        "region": "新竹市",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-06-23"
+          },
+          "registryNumber": {
+            "before": "QPPNMLNLOHLGFAO76CG",
+            "after": "SPPNMLNLOHLGFAO96CG"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-f05a50a733",
+        "name": "漢寶捷運學府No.6",
+        "region": "新北其他",
+        "changes": {
+          "registryNumber": {
+            "before": "QPQNMLMLOHLGFHF66DG",
+            "after": "WPQNMLMLOHLGFHF27DG"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-de06a7a84a",
+        "name": "文昌匯",
+        "region": "新北其他",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-05-28"
+          },
+          "permitNo": {
+            "before": "八建字第00017號",
+            "after": "114八建字第00017號"
+          },
+          "registryNumber": {
+            "before": "QPPNMLSLNHLGFEF66CG",
+            "after": "未提供"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-c86518de4f",
+        "name": "森寓",
+        "region": "新北其他",
+        "changes": {
+          "name": {
+            "before": "鑫俋中山案",
+            "after": "森寓"
+          },
+          "declaredDate": {
+            "before": null,
+            "after": "2026-05-25"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-bf7831377a",
+        "name": "馥二代II",
+        "region": "桃園其他",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-05-21"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-b817cf6046",
+        "name": "謙昌日日",
+        "region": "桃園其他",
+        "changes": {
+          "permitDate": {
+            "before": "2025-10-21",
+            "after": "2026-05-26"
+          },
+          "permitNo": {
+            "before": "(114)桃市都建執照字第會平02002",
+            "after": "桃市都建執照字第會平02002-01號"
+          },
+          "registryNumber": {
+            "before": "未提供",
+            "after": "WPPNMLTKNHLGFDH37CG"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-31613d55b3",
+        "name": "上林云",
+        "region": "新北其他",
+        "changes": {
+          "builder": {
+            "before": "上林建設股份有限公司",
+            "after": "安信建築經理股份有限公司"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-489c0d7b07",
+        "name": "偉鉅雙捷韻",
+        "region": "新北其他",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-05-15"
+          },
+          "permitDate": {
+            "before": "2024-10-16",
+            "after": "2023-08-02"
+          },
+          "permitNo": {
+            "before": "112中建字第00271-01號",
+            "after": "112中建字第00271號"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-city-caf7587f5e",
+        "name": "文畫功邸",
+        "region": "新竹市",
+        "changes": {
+          "declaredDate": {
+            "before": null,
+            "after": "2026-05-07"
+          },
+          "registryNumber": {
+            "before": "QPPNMLRJNHLGFAO86CG",
+            "after": "TPPNMLRJNHLGFAO17CG"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-65130fc6a7",
+        "name": "安彊",
+        "region": "桃園其他",
+        "changes": {
+          "registryNumber": {
+            "before": "QPPNMLLLMHLGFDH58CG",
+            "after": "SPPNMLLLMHLGFDH78CG"
+          }
+        }
+      },
+      {
+        "id": "linkou-936c63ac06",
+        "name": "竹城世田谷",
+        "region": "林口",
+        "changes": {
+          "households": {
+            "before": 74,
+            "after": 109
+          },
+          "material": {
+            "before": "鋼筋混凝土造",
+            "after": "鋼筋混凝土構造"
+          },
+          "declaredDate": {
+            "before": null,
+            "after": "2026-04-17"
+          },
+          "permitDate": {
+            "before": "2025-06-26",
+            "after": "2026-07-30"
+          },
+          "permitNo": {
+            "before": "114林建字第00159號",
+            "after": "114林建字第00159-02號"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-745d4c3be1",
+        "name": "心富町",
+        "region": "桃園其他",
+        "changes": {
+          "name": {
+            "before": "尚悅森活",
+            "after": "心富町"
+          },
+          "registryNumber": {
+            "before": "QPPNMLRKMHLGFDH56DG",
+            "after": "RPPNMLRKMHLGFDH66DG"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-d47c0f5c52",
+        "name": "華垿",
+        "region": "新北其他",
+        "changes": {
+          "registryNumber": {
+            "before": "QPPNMLNKMHLGFCF38CG",
+            "after": "RPPNMLNKMHLGFCF48CG"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-2ca30e5950",
+        "name": "舞新妝",
+        "region": "新竹縣",
+        "changes": {
+          "households": {
+            "before": 98,
+            "after": 96
+          },
+          "zoning": {
+            "before": "特定農業甲種建築用地",
+            "after": "特定農業區甲種建築用地"
+          },
+          "permitNo": {
+            "before": "113府建字第00158號",
+            "after": "113府建字第00158號(02)"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-242518c628",
+        "name": "竹林涵舍",
+        "region": "新北其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-23"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-f1afca11a7",
+        "name": "遠景",
+        "region": "桃園其他",
+        "changes": {
+          "registryNumber": {
+            "before": "QPQNMLQKLHLGFDH09DG",
+            "after": "SPQNMLQKLHLGFDH66DG"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-city-d7645a9b14",
+        "name": "磐龍吾疆",
+        "region": "新竹市",
+        "changes": {
+          "registryNumber": {
+            "before": "UPPNMLOJLHLGFAO86DG",
+            "after": "VPPNMLOJLHLGFAO96DG"
+          }
+        }
+      },
+      {
+        "id": "taipei-f7cc3392fc",
+        "name": "文心天母",
+        "region": "臺北市",
+        "changes": {
+          "registryNumber": {
+            "before": "QPQNMLOJLHLGFDA97CG",
+            "after": "TPQNMLOJLHLGFDA28CG"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-3674f0da7f",
+        "name": "忠泰築明",
+        "region": "新竹縣",
+        "changes": {
+          "address": {
+            "before": "龍鳳路、如意街口",
+            "after": "龍鳳路、吉祥街口"
+          },
+          "permitNo": {
+            "before": "114府建字第0179號",
+            "after": "114府建字第0179號(01)"
+          },
+          "registryNumber": {
+            "before": "QPPNMLOLKHLGFCJ78CG",
+            "after": "TPPNMLOLKHLGFCJ09CG"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-321b224b0a",
+        "name": "聯同富景",
+        "region": "桃園其他",
+        "changes": {
+          "zoning": {
+            "before": "特定農業區甲種建築用地",
+            "after": "一般農業區甲種建築用地"
+          },
+          "permitDate": {
+            "before": "2025-10-07",
+            "after": null
+          },
+          "permitNo": {
+            "before": "114桃市都建執照字第會溪01767號",
+            "after": "桃市都建執照自地會溪01767-01號"
+          },
+          "registryNumber": {
+            "before": "QPRNMLQJKHLGFDH98DG",
+            "after": "UPRNMLQJKHLGFDH76DG"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-c61ae1fb62",
+        "name": "宇惠 曦",
+        "region": "桃園其他",
+        "changes": {
+          "registryNumber": {
+            "before": "QPQNMLPJJHLGFDH68DG",
+            "after": "RPQNMLPJJHLGFDH78DG"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-fbfd09d18b",
+        "name": "富益家-極美",
+        "region": "桃園其他",
+        "changes": {
+          "permitNo": {
+            "before": "(114)桃市都建執照字第會溪01052",
+            "after": "桃市都建執照字第會溪01052-01號"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-4deb52de32",
+        "name": "僑家晶鑽",
+        "region": "新北其他",
+        "changes": {
+          "builder": {
+            "before": "伊洛熊多媒體科技有限公司",
+            "after": "臺億建築經理股份有限公司"
+          },
+          "households": {
+            "before": 17,
+            "after": 19
+          },
+          "registryNumber": {
+            "before": "QPRNMLNLKIKGFIF56DG",
+            "after": "UPRNMLNLKIKGFIF96DG"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-88ef585a72",
+        "name": "鋐之丘",
+        "region": "新竹縣",
+        "changes": {
+          "registryNumber": {
+            "before": "SPPNMLMKKIKGFBJ58CG",
+            "after": "VPPNMLMKKIKGFBJ88CG"
+          }
+        }
+      },
+      {
+        "id": "taipei-e8b62a172b",
+        "name": "西門翫",
+        "region": "臺北市",
+        "changes": {
+          "address": {
+            "before": "新起里內江街82號",
+            "after": "內江街82號"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-87b8ebf622",
+        "name": "京懋明日和",
+        "region": "新北其他",
+        "changes": {
+          "households": {
+            "before": 354,
+            "after": 343
+          },
+          "registryNumber": {
+            "before": "QPQNMLQLJIKGFIF66DG",
+            "after": "RQQNMLQLJIKGFIF86DG"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-city-9cbff08b9d",
+        "name": "容邑",
+        "region": "新竹市",
+        "changes": {
+          "registryNumber": {
+            "before": "TPPNMLQJJIKGFAO66CG",
+            "after": "VPPNMLQJJIKGFAO86CG"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-6ef8c3d544",
+        "name": "寶欣大家",
+        "region": "桃園其他",
+        "changes": {
+          "households": {
+            "before": 78,
+            "after": 90
+          },
+          "declaredDate": {
+            "before": null,
+            "after": "2025-10-30"
+          },
+          "permitDate": {
+            "before": "2024-07-18",
+            "after": "2026-05-29"
+          },
+          "permitNo": {
+            "before": "桃市都建執照字第會壢01166-01號",
+            "after": "桃市都建執照字第會壢01166-02號"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-e4e71b06cb",
+        "name": "安曼莊園",
+        "region": "桃園其他",
+        "changes": {
+          "permitDate": {
+            "before": "2025-09-17",
+            "after": "2026-08-28"
+          },
+          "permitNo": {
+            "before": "(114)桃市都建執照字第會桃01793",
+            "after": "桃市都建執照字第會桃01793-02"
+          },
+          "registryNumber": {
+            "before": "QPPNMLQKRHKGFDH76CG",
+            "after": "SPPNMLQKRHKGFDH96CG"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-5c5b82eec0",
+        "name": "京美晴朗",
+        "region": "新北其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-29"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-974a796be5",
+        "name": "宜雄森厚",
+        "region": "桃園其他",
+        "changes": {
+          "permitDate": {
+            "before": "2024-07-12",
+            "after": "2026-01-27"
+          },
+          "permitNo": {
+            "before": "桃市都建執照字第會桃01120-02",
+            "after": "桃市都建執照字第會桃01120-03"
+          },
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-10-07"
+          },
+          "registryNumber": {
+            "before": "QPPNMLQJQHKGFDH66DG",
+            "after": "UPPNMLQJQHKGFDH07DG"
+          }
+        }
+      },
+      {
+        "id": "林口-02-d292ac",
+        "name": "立陽頤興",
+        "region": "林口",
+        "changes": {
+          "registryNumber": {
+            "before": "QPPNMLTLPHKGFBF56CG",
+            "after": "SPPNMLTLPHKGFBF76CG"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-680ba702e5",
+        "name": "富都新玉-新玉區",
+        "region": "新北其他",
+        "changes": {
+          "registryNumber": {
+            "before": "QPQNMLTKOHKGFBF09CG",
+            "after": "RPQNMLTKOHKGFBF56CG"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-23b92f0055",
+        "name": "宜雄耀綻",
+        "region": "桃園其他",
+        "changes": {
+          "permitDate": {
+            "before": "2025-09-23",
+            "after": "2026-09-03"
+          },
+          "permitNo": {
+            "before": "桃市都建執造字第會壢00201-01號",
+            "after": "桃市都建執造字第會壢00201-02號"
+          },
+          "registryNumber": {
+            "before": "WPQNMLOJOHKGFDH96DG",
+            "after": "XPQNMLOJOHKGFDH07DG"
+          }
+        }
+      },
+      {
+        "id": "taipei-400b5f5bad",
+        "name": "聲光沁玥",
+        "region": "臺北市",
+        "changes": {
+          "registryNumber": {
+            "before": "SPPNMLMJOHKGFDA18DG",
+            "after": "WPPNMLMJOHKGFDA58DG"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-ae4b88b3b3",
+        "name": "皇普鑄藝文",
+        "region": "桃園其他",
+        "changes": {
+          "households": {
+            "before": 159,
+            "after": 279
+          },
+          "address": {
+            "before": "莊敬路二段2號對面",
+            "after": "莊敬路二段36號對面"
+          },
+          "declaredDate": {
+            "before": null,
+            "after": "2025-05-23"
+          },
+          "permitDate": {
+            "before": "2024-08-15",
+            "after": "2026-09-14"
+          },
+          "permitNo": {
+            "before": "桃市都建執照字第會桃00808",
+            "after": "桃市都建執照字第會桃00808-02"
+          },
+          "registryNumber": {
+            "before": "QPXNMLNLNHKGFDH07DG",
+            "after": "未提供"
+          }
+        }
+      },
+      {
+        "id": "taipei-17c5862677",
+        "name": "松裔",
+        "region": "臺北市",
+        "changes": {
+          "registryNumber": {
+            "before": "UQPNMLTKNHKGFDA09CG",
+            "after": "VQPNMLTKNHKGFDA56CG"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-185bb0e468",
+        "name": "松陽馥麗",
+        "region": "新北其他",
+        "changes": {
+          "households": {
+            "before": 211,
+            "after": 200
+          },
+          "registryNumber": {
+            "before": "RPPNMLMKNHKGFAF28DG",
+            "after": "VPPNMLMKNHKGFAF68DG"
+          }
+        }
+      },
+      {
+        "id": "linkou-9b5ee02dc9",
+        "name": "雲玥",
+        "region": "林口",
+        "changes": {
+          "registryNumber": {
+            "before": "QPPNMLSJNHKGFBF68CG",
+            "after": "RPPNMLSJNHKGFBF78CG"
+          }
+        }
+      },
+      {
+        "id": "taipei-2eb294e587",
+        "name": "湖漾VISTA",
+        "region": "臺北市",
+        "changes": {
+          "registryNumber": {
+            "before": "SPPNMLPJNHKGFDA28CG",
+            "after": "UPPNMLPJNHKGFDA48CG"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-city-98b21a561c",
+        "name": "鴻序",
+        "region": "新竹市",
+        "changes": {
+          "registryNumber": {
+            "before": "QPPNMLRJMHKGFAO76DG",
+            "after": "RPPNMLRJMHKGFAO86DG"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-city-5fb406802b",
+        "name": "吉壹庭琚",
+        "region": "新竹市",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-03"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-f410c6f112",
+        "name": "麗捷園航ONE",
+        "region": "桃園其他",
+        "changes": {
+          "permitDate": {
+            "before": "2024-11-15",
+            "after": "2026-05-19"
+          },
+          "permitNo": {
+            "before": "113桃市都建執照字第會園01356號",
+            "after": "桃市都建執照字第會園01356-01號"
+          }
+        }
+      },
+      {
+        "id": "taipei-dbe3dfe40b",
+        "name": "恆美無界",
+        "region": "臺北市",
+        "changes": {
+          "registryNumber": {
+            "before": "RPQNMLLLLHKGFDA97DG",
+            "after": "SPQNMLLLLHKGFDA08DG"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-1455b687c1",
         "name": "富都新玉-富都區",
         "region": "新北其他",
-        "builder": "方圓開發建設股份有限公司",
-        "households": 128,
-        "declaredDate": "2025-03-07",
-        "address": "中港一街",
-        "buildingLand": "中泰段482地號",
-        "permitNo": "113莊建字第00368號",
+        "changes": {
+          "registryNumber": {
+            "before": "QPPNMLRJLHKGFBF38CG",
+            "after": "YPPNMLRJLHKGFBF56CG"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-b6f7633579",
+        "name": "竹風真好 Q MAX",
+        "region": "新竹縣",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-22"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-183d8a58a6",
+        "name": "聯懋杉苑",
+        "region": "桃園其他",
+        "changes": {
+          "households": {
+            "before": 49,
+            "after": 79
+          }
+        }
+      },
+      {
+        "id": "taoyuan-aebafbd39a",
+        "name": "富櫻翫",
+        "region": "桃園其他",
+        "changes": {
+          "registryNumber": {
+            "before": "TPQNMLKKJHKGFDH48DG",
+            "after": "VPQNMLKKJHKGFDH68DG"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-395f5eb6da",
+        "name": "慶升森．森品",
+        "region": "桃園其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-18"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-f615805018",
+        "name": "御景",
+        "region": "桃園其他",
+        "changes": {
+          "name": {
+            "before": "和峻上中央",
+            "after": "御景"
+          },
+          "registryNumber": {
+            "before": "QPQNMLQJKIJGFDH68CG",
+            "after": "RPQNMLQJKIJGFDH78CG"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-40642bdce2",
+        "name": "瑞塘名城12",
+        "region": "桃園其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-21"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-b42aeeba48",
+        "name": "新碩永傳",
+        "region": "新北其他",
+        "changes": {
+          "registryNumber": {
+            "before": "RPPNMLMLJIJGFHF58CG",
+            "after": "SPPNMLMLJIJGFHF68CG"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-111965d807",
+        "name": "福田雲蔚",
+        "region": "新竹縣",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-17"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-75875f8d64",
+        "name": "勤樸大道",
+        "region": "桃園其他",
+        "changes": {
+          "permitDate": {
+            "before": "2024-06-18",
+            "after": "2025-03-24"
+          },
+          "permitNo": {
+            "before": "桃市都建執照字第會壢00429-01號",
+            "after": "桃市都建執照字第會壢00429-02號"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-d6db5c43cf",
+        "name": "新潤世界城",
+        "region": "新北其他",
+        "changes": {
+          "registryNumber": {
+            "before": "VPPNMLLLIIJGFAF08CG",
+            "after": "YPPNMLLLIIJGFAF38CG"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-0b3fd783e5",
+        "name": "新海城",
+        "region": "新北其他",
+        "changes": {
+          "permitDate": {
+            "before": "2024-09-09",
+            "after": "2026-03-27"
+          },
+          "permitNo": {
+            "before": "112淡建字第00054-01號",
+            "after": "112淡建字第00054-03號"
+          },
+          "registryNumber": {
+            "before": "SPQNMLQLRHJGFEF96CG",
+            "after": "TPQNMLQLRHJGFEF07CG"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-7572a58e9c",
+        "name": "詮世代",
+        "region": "新竹縣",
+        "changes": {
+          "builder": {
+            "before": "易詮建設有限公司",
+            "after": "僑馥建築經理股份有限公司"
+          },
+          "permitNo": {
+            "before": "(113)府建字第00218號",
+            "after": "(113)府建字第00218號(01)"
+          },
+          "registryNumber": {
+            "before": "UPPNMLNLRHJGFCJ07DG",
+            "after": "ZPPNMLNLRHJGFCJ57DG"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-c47808a209",
+        "name": "和雅琚",
+        "region": "新北其他",
+        "changes": {
+          "registryNumber": {
+            "before": "QPQNMLKLRHJGFHF56DG",
+            "after": "WPQNMLKLRHJGFHF17DG"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-a72190b664",
+        "name": "朗沐",
+        "region": "新北其他",
+        "changes": {
+          "registryNumber": {
+            "before": "VPPNMLSKRHJGFAF86CG",
+            "after": "ZPPNMLSKRHJGFAF27CG"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-7e19c6e957",
+        "name": "集緻美",
+        "region": "新北其他",
+        "changes": {
+          "registryNumber": {
+            "before": "QPQNMLPJRHJGFGF76DG",
+            "after": "XPQNMLPJRHJGFGF47DG"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-f45bf3ba93",
+        "name": "寶欣好漾",
+        "region": "桃園其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-10"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-9b91174a82",
+        "name": "鴻湛",
+        "region": "新竹縣",
+        "changes": {
+          "registryNumber": {
+            "before": "RPPNMLNLQHJGFBJ56DG",
+            "after": "UPPNMLNLQHJGFBJ86DG"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-e11f6c4d86",
+        "name": "微上",
+        "region": "新竹縣",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-23"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-039a9e189b",
+        "name": "晴空墅語2",
+        "region": "新竹縣",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-17"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-a393e37603",
+        "name": "鈞貴極馥",
+        "region": "桃園其他",
+        "changes": {
+          "registryNumber": {
+            "before": "TPSNMLPJPHJGFDH86CG",
+            "after": "VPSNMLPJPHJGFDH07CG"
+          }
+        }
+      },
+      {
+        "id": "linkou-d630cfbde3",
+        "name": "山侘一生",
+        "region": "林口",
+        "changes": {
+          "households": {
+            "before": 67,
+            "after": 68
+          }
+        }
+      },
+      {
+        "id": "taoyuan-35acd4087a",
+        "name": "綠莊子",
+        "region": "桃園其他",
+        "changes": {
+          "registryNumber": {
+            "before": "UPPNMLQLOHJGFDH96DG",
+            "after": "WPPNMLQLOHJGFDH17DG"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-fcbdc0819e",
+        "name": "小蒔光",
+        "region": "桃園其他",
+        "changes": {
+          "registryNumber": {
+            "before": "VPPNMLSKOHJGFDH07CG",
+            "after": "WPPNMLSKOHJGFDH17CG"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-c5a44e682e",
+        "name": "富源豐岫",
+        "region": "新竹縣",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-10"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-c2bec92429",
+        "name": "青庭",
+        "region": "新竹縣",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-03"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-0d3ded4d98",
+        "name": "成裕ONE",
+        "region": "桃園其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-08"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-245406bf6a",
+        "name": "鴻灃悅",
+        "region": "桃園其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-22"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-38023c090e",
+        "name": "大盛麗",
+        "region": "新北其他",
+        "changes": {
+          "permitDate": {
+            "before": "2024-03-08",
+            "after": "2024-08-27"
+          },
+          "permitNo": {
+            "before": "113重建字第0079號",
+            "after": "113重建字第0079-1號"
+          },
+          "registryNumber": {
+            "before": "QPPNMLRKMHJGFGF09DG",
+            "after": "VPPNMLRKMHJGFGF96DG"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-4497f7c082",
+        "name": "璟都中路大苑",
+        "region": "桃園其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-15"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-dce349048f",
+        "name": "宗佳領御",
+        "region": "桃園其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-14"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-74ed22e592",
+        "name": "璟都航空城",
+        "region": "桃園其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-16"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-city-63aeeabf25",
+        "name": "豐羽-如新時光",
+        "region": "新竹市",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-03"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-city-14589c680c",
+        "name": "鷁崎緻鄰",
+        "region": "新竹市",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-07"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-city-58b0e9d009",
+        "name": "朋晨和禮",
+        "region": "新竹市",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-17"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-bb7cefe84b",
+        "name": "頂溪大苑",
+        "region": "新北其他",
+        "changes": {
+          "registryNumber": {
+            "before": "RPPNMLMLJIIGFHF58DG",
+            "after": "YPPNMLMLJIIGFHF66DG"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-a68d7b15b6",
+        "name": "耀時代",
+        "region": "新竹縣",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-03"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-04a8368cdc",
+        "name": "成泰美",
+        "region": "新北其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-28"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-1f54f7cb74",
+        "name": "春園日安",
+        "region": "桃園其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-07"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-d6b53acdbe",
+        "name": "星野之森-沐嵐",
+        "region": "新北其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-15"
+          }
+        }
+      },
+      {
+        "id": "taipei-173c3712b6",
+        "name": "洰賦",
+        "region": "臺北市",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-04"
+          }
+        }
+      },
+      {
+        "id": "taipei-ed098ef729",
+        "name": "士科大院.",
+        "region": "臺北市",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-11"
+          }
+        }
+      },
+      {
+        "id": "linkou-63dce26df2",
+        "name": "長耀 i PARK",
+        "region": "林口",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-18"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-city-d55f1ce140",
+        "name": "富宇-仰睦",
+        "region": "新竹市",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-09"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-779faef95d",
+        "name": "國泰民樂",
+        "region": "新北其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-15"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-5888d1166d",
+        "name": "漫漫美",
+        "region": "新竹縣",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-24"
+          }
+        }
+      },
+      {
+        "id": "taipei-be06cb896f",
+        "name": "碧水岸",
+        "region": "臺北市",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-29"
+          }
+        }
+      },
+      {
+        "id": "hsinchu-county-679828737b",
+        "name": "熙隱＿光明自在",
+        "region": "新竹縣",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-02"
+          }
+        }
+      },
+      {
+        "id": "linkou-89e963f1be",
+        "name": "聿德觀璟",
+        "region": "林口",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-01"
+          }
+        }
+      },
+      {
+        "id": "taipei-dea685b03e",
+        "name": "宏盛淬白",
+        "region": "臺北市",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-23"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-3b7faae590",
+        "name": "鈞貴極美II",
+        "region": "桃園其他",
+        "changes": {
+          "permitDate": {
+            "before": "2023-08-23",
+            "after": "2024-05-03"
+          },
+          "permitNo": {
+            "before": "111桃市都建執照字第會園01099-1",
+            "after": "111桃市都建執照字第會園01099-2"
+          },
+          "registryNumber": {
+            "before": "YPPNMLNLKIHGFDH09CG",
+            "after": "ZPPNMLNLKIHGFDH56CG"
+          }
+        }
+      },
+      {
+        "id": "taipei-9171d6c70b",
+        "name": "樂揚映白",
+        "region": "臺北市",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-18"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-b2953881c7",
+        "name": "石濤園",
+        "region": "桃園其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-23"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-33a70ce6e0",
+        "name": "君邑莫內",
+        "region": "桃園其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-14"
+          }
+        }
+      },
+      {
+        "id": "taipei-7f8e0e5d83",
+        "name": "玖原和美",
+        "region": "臺北市",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": "2026-03-13",
+            "after": null
+          }
+        }
+      },
+      {
+        "id": "taipei-4cd92ae3ff",
+        "name": "綠意久康",
+        "region": "臺北市",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-09"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-8c7ee25bd8",
+        "name": "璞園畾畾青",
+        "region": "桃園其他",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-29"
+          }
+        }
+      },
+      {
+        "id": "linkou-08d916ad90",
+        "name": "亞昕昕銀座",
+        "region": "林口",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-03"
+          }
+        }
+      },
+      {
+        "id": "a7-d8a115c39f",
+        "name": "大亮泊",
+        "region": "A7",
+        "changes": {
+          "firstRegistrationDate": {
+            "before": null,
+            "after": "2026-12-17"
+          }
+        }
+      },
+      {
+        "id": "new-taipei-40f0afc37a",
+        "name": "百欣遠見",
+        "region": "新北其他",
+        "changes": {
+          "zoning": {
+            "before": "住宅區",
+            "after": "第二種住宅區"
+          },
+          "mainUse": {
+            "before": "住家用",
+            "after": "G3一般零售場所、H2集合住宅"
+          }
+        }
+      },
+      {
+        "id": "taoyuan-0af7c0a74f",
+        "name": "承華苑",
+        "region": "桃園其他",
+        "changes": {
+          "builder": {
+            "before": "睿承建設有限公司-",
+            "after": "睿承建設有限公司_"
+          },
+          "mainUse": {
+            "before": "Ｈ２住宅",
+            "after": "H2住宅"
+          },
+          "material": {
+            "before": "鋼筋混凝土造",
+            "after": "RC造"
+          },
+          "address": {
+            "before": "平東路６８巷與平鎮區平東路６８巷１７弄交界旁",
+            "after": "平東路68巷與平鎮區平東路68巷17弄交界旁"
+          },
+          "permitNo": {
+            "before": "桃市都建執造字第會平00165號",
+            "after": "113桃市都建執造字第會平00165號"
+          }
+        }
+      }
+    ],
+    "ambiguous": [
+      {
+        "sourceKey": "新竹市:registry:QPPNMLOKIILGFAO98DG",
+        "city": "新竹市",
+        "district": "新竹市",
+        "name": "微笑大院3-A區",
+        "region": "新竹市",
+        "builder": "偉詮建設有限公司王忠正",
+        "households": 16,
+        "declaredDate": "2026-10-14",
+        "address": "草漯街233巷",
+        "buildingLand": "香村段427-210地號",
+        "permitNo": "(114)府都建字第00075號",
         "sourceIntegrity": null,
         "matchedIds": [
-          "new-taipei-1455b687c1"
+          "hsinchu-city-8a96e2f85b"
         ],
         "reason": "備查編號、建照、名稱或基地變更，需人工核對"
       },
       {
-        "sourceKey": "桃園其他:registry:VPQNMLKKJHKGFDH68DG",
-        "city": "桃園市",
-        "district": "桃園區",
-        "name": "富櫻翫",
-        "region": "桃園其他",
-        "builder": "臺億建築經理股份有限公司",
-        "households": 388,
-        "declaredDate": "2025-01-10",
-        "address": "中央街.青溪二路交叉口",
-        "buildingLand": "三民段114地號",
-        "permitNo": "桃市都建執照字第會桃00438-02",
+        "sourceKey": "新竹市:registry:QPTNMLOKIILGFAO76DG",
+        "city": "新竹市",
+        "district": "新竹市",
+        "name": "微笑大院3-D區",
+        "region": "新竹市",
+        "builder": "偉詮建設有限公司王忠正",
+        "households": 6,
+        "declaredDate": "2026-10-14",
+        "address": "草漯街201巷",
+        "buildingLand": "大湖段69-42地號",
+        "permitNo": "(113)府都建字第00217號",
         "sourceIntegrity": null,
         "matchedIds": [
-          "taoyuan-aebafbd39a"
+          "hsinchu-city-8a96e2f85b"
         ],
         "reason": "備查編號、建照、名稱或基地變更，需人工核對"
       },
@@ -839,448 +2753,7 @@
         "reason": "備查編號、建照、名稱或基地變更，需人工核對"
       },
       {
-        "sourceKey": "桃園其他:permit:桃市都建執照字第會壢00910號",
-        "city": "桃園市",
-        "district": "中壢區",
-        "name": "宜誠泱",
-        "region": "桃園其他",
-        "builder": "華曜建設股份有限公司",
-        "households": 130,
-        "declaredDate": "2024-12-10",
-        "address": "領航南路四段170號旁",
-        "buildingLand": "青昇段390地號",
-        "permitNo": "桃市都建執照字第會壢00910號",
-        "sourceIntegrity": null,
-        "reason": "來源身分重複，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:registry:RPQNMLQJKIJGFDH78CG",
-        "city": "桃園市",
-        "district": "平鎮區",
-        "name": "御景",
-        "region": "桃園其他",
-        "builder": "和峻建設股份有限公司",
-        "households": 303,
-        "declaredDate": "2024-12-06",
-        "address": "陸光路13號旁",
-        "buildingLand": "六和段535地號",
-        "permitNo": "桃市都建執照字第會平01792-01號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-f615805018"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:registry:SPPNMLMLJIJGFHF68CG",
-        "city": "新北市",
-        "district": "永和區",
-        "name": "新碩永傳",
-        "region": "新北其他",
-        "builder": "新碩建設股份有限公司",
-        "households": 322,
-        "declaredDate": "2024-11-22",
-        "address": "中正路388號旁",
-        "buildingLand": "得和段936-1地號",
-        "permitNo": "113永建字第00376號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-b42aeeba48"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:fallback:曄龍聚光:未提供",
-        "city": "桃園市",
-        "district": "觀音區",
-        "name": "曄龍聚光",
-        "region": "桃園其他",
-        "builder": "曄龍建設有限公司:莊哲豪",
-        "households": 28,
-        "declaredDate": "2024-11-01",
-        "address": "保障路與莊敬二街交叉口附近",
-        "buildingLand": "未提供",
-        "permitNo": "未提供",
-        "sourceIntegrity": null,
-        "reason": "缺少備查編號、建照及基地，無法安全辨識"
-      },
-      {
-        "sourceKey": "桃園其他:permit:桃市都建執照字第會壢0042902號",
-        "city": "桃園市",
-        "district": "中壢區",
-        "name": "勤樸大道",
-        "region": "桃園其他",
-        "builder": "勤樸開發有限公司",
-        "households": 297,
-        "declaredDate": "2024-10-22",
-        "address": "大圳路一段231巷附近",
-        "buildingLand": "豐興段53地號",
-        "permitNo": "桃市都建執照字第會壢00429-02號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-75875f8d64"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:registry:YPPNMLLLIIJGFAF38CG",
-        "city": "新北市",
-        "district": "板橋區",
-        "name": "新潤世界城",
-        "region": "新北其他",
-        "builder": "新潤建設股份有限公司",
-        "households": 487,
-        "declaredDate": "2024-10-21",
-        "address": "南雅東路",
-        "buildingLand": "新興段1027地號",
-        "permitNo": "113板建字第00342號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-d6db5c43cf"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:registry:TPQNMLQLRHJGFEF07CG",
-        "city": "新北市",
-        "district": "淡水區",
-        "name": "新海城",
-        "region": "新北其他",
-        "builder": "興富發建設股份有限公司",
-        "households": 2231,
-        "declaredDate": "2024-09-26",
-        "address": "沙崙路二段及新市二路二段交叉口",
-        "buildingLand": "淡海段38地號",
-        "permitNo": "112淡建字第00054-03號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-0b3fd783e5"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新竹縣:registry:ZPPNMLNLRHJGFCJ57DG",
-        "city": "新竹縣",
-        "district": "竹東鎮",
-        "name": "詮世代",
-        "region": "新竹縣",
-        "builder": "僑馥建築經理股份有限公司",
-        "households": 19,
-        "declaredDate": "2024-09-23",
-        "address": "竹中路",
-        "buildingLand": "竹中段871地號",
-        "permitNo": "(113)府建字第00218號(01)",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "hsinchu-county-7572a58e9c"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:registry:WPQNMLKLRHJGFHF17DG",
-        "city": "新北市",
-        "district": "中和區",
-        "name": "和雅琚",
-        "region": "新北其他",
-        "builder": "欣詮建設股份有限公司",
-        "households": 115,
-        "declaredDate": "2024-09-20",
-        "address": "福祥路91號旁",
-        "buildingLand": "福祥段131地號",
-        "permitNo": "111中建字第00486號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-c47808a209"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:registry:XPQNMLPJRHJGFGF47DG",
-        "city": "新北市",
-        "district": "三重區",
-        "name": "集緻美",
-        "region": "新北其他",
-        "builder": "瀚鼎國際建設股份有限公司",
-        "households": 69,
-        "declaredDate": "2024-09-05",
-        "address": "重安街中正南路口",
-        "buildingLand": "集美段254地號",
-        "permitNo": "113重建字第00130號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-7e19c6e957"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新竹縣:registry:UPPNMLNLQHJGFBJ86DG",
-        "city": "新竹縣",
-        "district": "竹北市",
-        "name": "鴻湛",
-        "region": "新竹縣",
-        "builder": "鴻柏建設股份有限公司",
-        "households": 78,
-        "declaredDate": "2024-08-23",
-        "address": "復興二路",
-        "buildingLand": "永興段212地號",
-        "permitNo": "(113)府建字第00319號(02)",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "hsinchu-county-9b91174a82"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "臺北市:registry:QPPNMLQKQHJGFDA58DG",
-        "city": "臺北市",
-        "district": "松山區",
-        "name": "松玥學",
-        "region": "臺北市",
-        "builder": "安信建築經理股份有限公司",
-        "households": 41,
-        "declaredDate": "2024-08-16",
-        "address": "八德路三段201號二樓 共五筆",
-        "buildingLand": "美仁段二小段301地號",
-        "permitNo": "110建字第0256號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taipei-f862b6747b"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:permit:112中建字第00073號",
-        "city": "新北市",
-        "district": "中和區",
-        "name": "秀山晴",
-        "region": "新北其他",
-        "builder": "誠毅建設股份有限公司",
-        "households": 141,
-        "declaredDate": "2024-08-09",
-        "address": "立人街14巷",
-        "buildingLand": "秀山段256地號",
-        "permitNo": "112中建字第00073號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-c181596639"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:registry:WPPNMLQLOHJGFDH17DG",
-        "city": "桃園市",
-        "district": "龍潭區",
-        "name": "綠莊子",
-        "region": "桃園其他",
-        "builder": "天下景觀工程有限公司",
-        "households": 51,
-        "declaredDate": "2024-06-26",
-        "address": "文化路1095號旁",
-        "buildingLand": "文化段79地號",
-        "permitNo": "桃市都建執照字第會龍01205-01號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-35acd4087a"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:registry:WPPNMLSKOHJGFDH17CG",
-        "city": "桃園市",
-        "district": "八德區",
-        "name": "小蒔光",
-        "region": "桃園其他",
-        "builder": "春田建設股份有限公司",
-        "households": 29,
-        "declaredDate": "2024-06-18",
-        "address": "新興路1484號旁",
-        "buildingLand": "竹園段729地號",
-        "permitNo": "112桃市都建執照字第會德409-1",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-fcbdc0819e"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "臺北市:fallback:大將天母:未提供",
-        "city": "臺北市",
-        "district": "士林區",
-        "name": "大將天母",
-        "region": "臺北市",
-        "builder": "大將開發股份有限公司",
-        "households": 56,
-        "declaredDate": "2024-05-10",
-        "address": "中山北路七段81巷39之1號2樓共29筆",
-        "buildingLand": "未提供",
-        "permitNo": "未提供",
-        "sourceIntegrity": null,
-        "reason": "缺少備查編號、建照及基地，無法安全辨識"
-      },
-      {
-        "sourceKey": "新北其他:registry:VPPNMLRKMHJGFGF96DG",
-        "city": "新北市",
-        "district": "三重區",
-        "name": "大盛麗",
-        "region": "新北其他",
-        "builder": "冠弈建設股份有限公司",
-        "households": 63,
-        "declaredDate": "2024-04-17",
-        "address": "頂崁街",
-        "buildingLand": "三重段117地號",
-        "permitNo": "113重建字第0079-1號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-38023c090e"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:permit:桃市都建執照字第會龜0150201號",
-        "city": "桃園市",
-        "district": "龜山區",
-        "name": "大坪林嵩賦",
-        "region": "桃園其他",
-        "builder": "臺億建築經理股份有限公司",
-        "households": 97,
-        "declaredDate": "2024-03-07",
-        "address": "桃園市龜山區東萬壽路西側",
-        "buildingLand": "塔寮坑段837地號",
-        "permitNo": "桃市都建執照字第會龜01502-01號",
-        "sourceIntegrity": null,
-        "reason": "來源身分重複，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:fallback:蒔光:未提供",
-        "city": "新北市",
-        "district": "五股區",
-        "name": "蒔光",
-        "region": "新北其他",
-        "builder": "三多立建設開發股份有限公司",
-        "households": 47,
-        "declaredDate": "2024-01-26",
-        "address": "新城八路",
-        "buildingLand": "未提供",
-        "permitNo": "未提供",
-        "sourceIntegrity": null,
-        "reason": "缺少備查編號、建照及基地，無法安全辨識"
-      },
-      {
-        "sourceKey": "新北其他:fallback:香寓:未提供",
-        "city": "新北市",
-        "district": "五股區",
-        "name": "香寓",
-        "region": "新北其他",
-        "builder": "仙都建設有限公司",
-        "households": 70,
-        "declaredDate": "2024-01-26",
-        "address": "新城八路",
-        "buildingLand": "未提供",
-        "permitNo": "未提供",
-        "sourceIntegrity": null,
-        "reason": "缺少備查編號、建照及基地，無法安全辨識"
-      },
-      {
-        "sourceKey": "桃園其他:permit:桃市都建執照字第會觀00420號",
-        "city": "桃園市",
-        "district": "觀音區",
-        "name": "米蘭晶鑽NO.5",
-        "region": "桃園其他",
-        "builder": "合旺建設有限公司",
-        "households": 21,
-        "declaredDate": "2024-01-24",
-        "address": "新村路二段28號旁",
-        "buildingLand": "忠孝段958地號",
-        "permitNo": "桃市都建執照字第會觀00420號",
-        "sourceIntegrity": null,
-        "reason": "來源身分重複，需人工核對"
-      },
-      {
-        "sourceKey": "林口:registry:QPPNMLPJJHJGFBF97DG",
-        "city": "新北市",
-        "district": "林口區",
-        "name": "亞昕森匯·天匯(森匯)",
-        "region": "林口",
-        "builder": "亞昕國際開發股份有限公司及益昕投資股份有限公司",
-        "households": 364,
-        "declaredDate": "2024-01-05",
-        "address": "信義路與吉祥路交叉口",
-        "buildingLand": "力行段174地號",
-        "permitNo": "112林建字第00453號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "linkou-aa5babc575"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:registry:YPPNMLMLJIIGFHF66DG",
-        "city": "新北市",
-        "district": "永和區",
-        "name": "頂溪大苑",
-        "region": "新北其他",
-        "builder": "永邑豐建設股份有限公司",
-        "households": 268,
-        "declaredDate": "2023-11-22",
-        "address": "中山路一段",
-        "buildingLand": "信義段422地號",
-        "permitNo": "112永建字第00386號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-bb7cefe84b"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:fallback:喜福匯六:未提供",
-        "city": "新北市",
-        "district": "蘆洲區",
-        "name": "喜福匯六期",
-        "region": "新北其他",
-        "builder": "祥旭龍實業有限公司",
-        "households": 58,
-        "declaredDate": "2023-11-09",
-        "address": "三民路483~493號",
-        "buildingLand": "未提供",
-        "permitNo": "未提供",
-        "sourceIntegrity": null,
-        "reason": "缺少備查編號、建照及基地，無法安全辨識"
-      },
-      {
-        "sourceKey": "新北其他:permit:110泰建字第004803號",
-        "city": "新北市",
-        "district": "泰山區",
-        "name": "新潤 THE RICH",
-        "region": "新北其他",
-        "builder": "新潤建設股份有限公司",
-        "households": 199,
-        "declaredDate": "2023-02-03",
-        "address": "新北大道五段與幸福路口",
-        "buildingLand": "新泰段18地號",
-        "permitNo": "110泰建字第00480-3號",
-        "sourceIntegrity": null,
-        "reason": "來源身分重複，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:registry:ZPPNMLNLKIHGFDH56CG",
-        "city": "桃園市",
-        "district": "大園區",
-        "name": "鈞貴極美II",
-        "region": "桃園其他",
-        "builder": "鈞貴建設開發股份有限公司",
-        "households": 85,
-        "declaredDate": "2022-12-23",
-        "address": "學二街與學六街交叉口附近",
-        "buildingLand": "客運二段154地號",
-        "permitNo": "111桃市都建執照字第會園01099-2",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-3b7faae590"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:permit:桃市都建執照字第會壢00910號",
+        "sourceKey": "桃園其他:permit:桃市都建執照字第會壢00910號:青城之愛3",
         "city": "桃園市",
         "district": "中壢區",
         "name": "青城之愛3",
@@ -1292,56 +2765,8 @@
         "buildingLand": "山上段96-1地號",
         "permitNo": "桃市都建執照字第會壢00910號",
         "sourceIntegrity": null,
-        "reason": "來源身分重複，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:registry:RPPNMLSKQHHGFAF78CG",
-        "city": "新北市",
-        "district": "土城區",
-        "name": "馥華之丘-光茵",
-        "region": "新北其他",
-        "builder": "欣羽股份有限公司",
-        "households": 362,
-        "declaredDate": "2022-08-18",
-        "address": "青福街青隆街口",
-        "buildingLand": "明德段240地號",
-        "permitNo": "111土建字第00335號",
-        "sourceIntegrity": null,
         "matchedIds": [
-          "new-taipei-4e05c9a737"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "新北其他:fallback:華鋐晴光:未提供",
-        "city": "新北市",
-        "district": "汐止區",
-        "name": "華鋐晴光",
-        "region": "新北其他",
-        "builder": "華鋐企業股份有限公司",
-        "households": 38,
-        "declaredDate": "2022-07-14",
-        "address": "樟樹一路266號",
-        "buildingLand": "未提供",
-        "permitNo": "未提供",
-        "sourceIntegrity": null,
-        "reason": "缺少備查編號、建照及基地，無法安全辨識"
-      },
-      {
-        "sourceKey": "新北其他:registry:TPRNMLPKKHHGFBF48DG",
-        "city": "新北市",
-        "district": "新莊區",
-        "name": "亞昕森中央",
-        "region": "新北其他",
-        "builder": "亞昕國際開發股份有限公司",
-        "households": 339,
-        "declaredDate": "2022-02-15",
-        "address": "富貴路與昌仁路交接口",
-        "buildingLand": "副都心段一小段59地號",
-        "permitNo": "111莊建字第00057號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "new-taipei-426a882fc5"
+          "taoyuan-56a828ba2d"
         ],
         "reason": "備查編號、建照、名稱或基地變更，需人工核對"
       },
@@ -1364,24 +2789,6 @@
         "reason": "備查編號、建照、名稱或基地變更，需人工核對"
       },
       {
-        "sourceKey": "臺北市:registry:VPPNMLRLIIGGFDA18CG",
-        "city": "臺北市",
-        "district": "中山區",
-        "name": "中山□吉美",
-        "region": "臺北市",
-        "builder": "吉美建設事業股份有限公司",
-        "households": 197,
-        "declaredDate": "2021-10-27",
-        "address": "聚盛里錦州街30巷",
-        "buildingLand": "中山段三小段57地號",
-        "permitNo": "110建字第0096號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taipei-faf657481a"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
         "sourceKey": "臺北市:registry:QPPNMLPLIIGGFDA47CG",
         "city": "臺北市",
         "district": "信義區",
@@ -1398,102 +2805,21 @@
           "taipei-0981b44d8d"
         ],
         "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:fallback:心世界2:未提供",
-        "city": "桃園市",
-        "district": "觀音區",
-        "name": "心世界2",
-        "region": "桃園其他",
-        "builder": "樸美建設股份有限公司",
-        "households": 18,
-        "declaredDate": "2021-10-14",
-        "address": "福祥街125號旁",
-        "buildingLand": "未提供",
-        "permitNo": "未提供",
-        "sourceIntegrity": null,
-        "reason": "缺少備查編號、建照及基地，無法安全辨識"
-      },
-      {
-        "sourceKey": "新北其他:permit:110泰建字第004803號",
-        "city": "新北市",
-        "district": "泰山區",
-        "name": "新潤A5Ⅱ大道鎏域",
-        "region": "新北其他",
-        "builder": "新潤建設股份有限公司",
-        "households": 199,
-        "declaredDate": "2021-10-06",
-        "address": "新北大道五段與幸福路旁",
-        "buildingLand": "新泰段18地號",
-        "permitNo": "110泰建字第00480-3號",
-        "sourceIntegrity": null,
-        "reason": "來源身分重複，需人工核對"
-      },
-      {
-        "sourceKey": "新竹市:fallback:九如行館:未提供",
-        "city": "新竹市",
-        "district": "新竹市",
-        "name": "九如行館",
-        "region": "新竹市",
-        "builder": "凱歌堂開發建設有限公司",
-        "households": 9,
-        "declaredDate": "2021-09-02",
-        "address": "東區經國路一段315巷6弄旁",
-        "buildingLand": "未提供",
-        "permitNo": "未提供",
-        "sourceIntegrity": null,
-        "reason": "缺少備查編號、建照及基地，無法安全辨識"
-      },
-      {
-        "sourceKey": "桃園其他:permit:113桃市都建執造字第會平00165號",
-        "city": "桃園市",
-        "district": "平鎮區",
-        "name": "承華苑",
-        "region": "桃園其他",
-        "builder": "睿承建設有限公司_",
-        "households": 1,
-        "declaredDate": null,
-        "address": "平東路68巷與平鎮區平東路68巷17弄交界旁",
-        "buildingLand": "平東段639-4地號",
-        "permitNo": "113桃市都建執造字第會平00165號",
-        "sourceIntegrity": null,
-        "matchedIds": [
-          "taoyuan-0af7c0a74f"
-        ],
-        "reason": "備查編號、建照、名稱或基地變更，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:permit:桃市都建執照字第會觀00420號",
-        "city": "桃園市",
-        "district": "觀音區",
-        "name": "米蘭之星 NO. 5",
-        "region": "桃園其他",
-        "builder": "合旺建設有限公司",
-        "households": 21,
-        "declaredDate": null,
-        "address": "新村路二段28號旁",
-        "buildingLand": "忠孝段958地號",
-        "permitNo": "桃市都建執照字第會觀00420號",
-        "sourceIntegrity": null,
-        "reason": "來源身分重複，需人工核對"
-      },
-      {
-        "sourceKey": "桃園其他:permit:桃市都建執照字第會龜0150201號",
-        "city": "桃園市",
-        "district": "龜山區",
-        "name": "幸福城市",
-        "region": "桃園其他",
-        "builder": "?鎧國際開發有限公司",
-        "households": 97,
-        "declaredDate": null,
-        "address": "東萬壽路西側",
-        "buildingLand": "塔寮坑段837地號",
-        "permitNo": "桃市都建執照字第會龜01502-01號",
-        "sourceIntegrity": null,
-        "reason": "來源身分重複，需人工核對"
       }
     ],
     "missing": [
+      {
+        "id": "new-taipei-e0c8580e10",
+        "name": "江陵賀",
+        "region": "新北其他",
+        "sourceKey": "新北其他:permit:110店建字第0012502號"
+      },
+      {
+        "id": "new-taipei-d0a55f5fba",
+        "name": "都匯大極-誠驛",
+        "region": "新北其他",
+        "sourceKey": "新北其他:registry:QPPNMLLKJIJGFGF28DG"
+      },
       {
         "id": "taoyuan-fff75d574b",
         "name": "蒔美",
@@ -1535,6 +2861,18 @@
         "name": "金矽谷全球經貿中心",
         "region": "臺北市",
         "sourceKey": "臺北市:registry:1140612"
+      },
+      {
+        "id": "hsinchu-city-f4de539ce3",
+        "name": "靜水玥",
+        "region": "新竹市",
+        "sourceKey": "新竹市:registry:QPPNMLNJPHLGFAO76DG"
+      },
+      {
+        "id": "hsinchu-county-cddfb0abe1",
+        "name": "雄鉅樂禾",
+        "region": "新竹縣",
+        "sourceKey": "新竹縣:registry:QPPNMLKKQHLGFDJ09DG"
       }
     ]
   },
@@ -1544,7 +2882,7 @@
       "region": "林口",
       "city": "新北市",
       "file": "f_lvr_buildcase.csv",
-      "sha256": "3bbac00d142fc0a11e8447178aa07f90ac0ee89767ddf46bccbc828ce64482fb",
+      "sha256": "408a10858ad92534e218af4979ad564ffd9c3ce5847a4759f8ff49aa631344eb",
       "publishedAt": null,
       "sourceUrl": "https://plvr.land.moi.gov.tw/Download?PayType=saleremark&fileName=f_lvr_buildcase.csv"
     },
@@ -1552,7 +2890,7 @@
       "region": "A7",
       "city": "桃園市",
       "file": "h_lvr_buildcase.csv",
-      "sha256": "e0b1fe78da31711c0c9f638b35b0bb925f331f6e4c86b425120525a5b226d17e",
+      "sha256": "fc63815d559056b59ed32a59efe42c9de73cc2f1602f245dbfd24312c0811f2d",
       "publishedAt": null,
       "sourceUrl": "https://plvr.land.moi.gov.tw/Download?PayType=saleremark&fileName=h_lvr_buildcase.csv"
     },
@@ -1560,7 +2898,7 @@
       "region": "桃園其他",
       "city": "桃園市",
       "file": "h_lvr_buildcase.csv",
-      "sha256": "e0b1fe78da31711c0c9f638b35b0bb925f331f6e4c86b425120525a5b226d17e",
+      "sha256": "fc63815d559056b59ed32a59efe42c9de73cc2f1602f245dbfd24312c0811f2d",
       "publishedAt": null,
       "sourceUrl": "https://plvr.land.moi.gov.tw/Download?PayType=saleremark&fileName=h_lvr_buildcase.csv"
     },
@@ -1568,7 +2906,7 @@
       "region": "新竹縣",
       "city": "新竹縣",
       "file": "j_lvr_buildcase.csv",
-      "sha256": "6b26e8f28abff86b984f78e33516b1a32ecdc52e03013e2766e1eaff6182d779",
+      "sha256": "f102dd7361f583f5c6a9fbb861ed74788e4c3d26bb4ed74a6056fca77c2f3e1d",
       "publishedAt": null,
       "sourceUrl": "https://plvr.land.moi.gov.tw/Download?PayType=saleremark&fileName=j_lvr_buildcase.csv"
     },
@@ -1576,7 +2914,7 @@
       "region": "新竹市",
       "city": "新竹市",
       "file": "o_lvr_buildcase.csv",
-      "sha256": "f833473285bc88b26cb7a032c5b93e0ccee0c97872b0a898534da24a65682712",
+      "sha256": "5e37ed08e1e7f63fa090a5b3da8edf19eb55518d9cb78a293e207f915e69adfe",
       "publishedAt": null,
       "sourceUrl": "https://plvr.land.moi.gov.tw/Download?PayType=saleremark&fileName=o_lvr_buildcase.csv"
     },
@@ -1584,7 +2922,7 @@
       "region": "臺北市",
       "city": "臺北市",
       "file": "a_lvr_buildcase.csv",
-      "sha256": "cd54b10b95529d7a38160b9f02be9fb56aece0647cac6aa988ca09d607c3e153",
+      "sha256": "e5586aa6fdb2aa7013901e9b007fc13d58135b4dd4211723bae37aedd6e4b07e",
       "publishedAt": null,
       "sourceUrl": "https://plvr.land.moi.gov.tw/Download?PayType=saleremark&fileName=a_lvr_buildcase.csv"
     },
@@ -1592,7 +2930,7 @@
       "region": "新北其他",
       "city": "新北市",
       "file": "f_lvr_buildcase.csv",
-      "sha256": "3bbac00d142fc0a11e8447178aa07f90ac0ee89767ddf46bccbc828ce64482fb",
+      "sha256": "408a10858ad92534e218af4979ad564ffd9c3ce5847a4759f8ff49aa631344eb",
       "publishedAt": null,
       "sourceUrl": "https://plvr.land.moi.gov.tw/Download?PayType=saleremark&fileName=f_lvr_buildcase.csv"
     }
@@ -1601,7 +2939,7 @@
     {
       "region": "林口",
       "mode": "downloaded-cache",
-      "importedAt": "2026-12-25",
+      "importedAt": "2027-01-02",
       "name": "內政部預售屋建案備查資料",
       "url": "https://plvr.land.moi.gov.tw/DownloadOpenData",
       "file": "f_lvr_buildcase.csv"
@@ -1609,7 +2947,7 @@
     {
       "region": "A7",
       "mode": "downloaded-cache",
-      "importedAt": "2026-12-25",
+      "importedAt": "2027-01-02",
       "name": "內政部預售屋建案備查資料",
       "url": "https://plvr.land.moi.gov.tw/DownloadOpenData",
       "file": "h_lvr_buildcase.csv"
@@ -1617,7 +2955,7 @@
     {
       "region": "桃園其他",
       "mode": "downloaded-cache",
-      "importedAt": "2026-12-25",
+      "importedAt": "2027-01-02",
       "name": "內政部預售屋建案備查資料",
       "url": "https://plvr.land.moi.gov.tw/DownloadOpenData",
       "file": "h_lvr_buildcase.csv"
@@ -1625,7 +2963,7 @@
     {
       "region": "新竹縣",
       "mode": "downloaded-cache",
-      "importedAt": "2026-12-25",
+      "importedAt": "2027-01-02",
       "name": "內政部預售屋建案備查資料",
       "url": "https://plvr.land.moi.gov.tw/DownloadOpenData",
       "file": "j_lvr_buildcase.csv"
@@ -1633,7 +2971,7 @@
     {
       "region": "新竹市",
       "mode": "downloaded-cache",
-      "importedAt": "2026-12-25",
+      "importedAt": "2027-01-02",
       "name": "內政部預售屋建案備查資料",
       "url": "https://plvr.land.moi.gov.tw/DownloadOpenData",
       "file": "o_lvr_buildcase.csv"
@@ -1641,7 +2979,7 @@
     {
       "region": "臺北市",
       "mode": "downloaded-cache",
-      "importedAt": "2026-12-25",
+      "importedAt": "2027-01-02",
       "name": "內政部預售屋建案備查資料",
       "url": "https://plvr.land.moi.gov.tw/DownloadOpenData",
       "file": "a_lvr_buildcase.csv"
@@ -1649,7 +2987,7 @@
     {
       "region": "新北其他",
       "mode": "downloaded-cache",
-      "importedAt": "2026-12-25",
+      "importedAt": "2027-01-02",
       "name": "內政部預售屋建案備查資料",
       "url": "https://plvr.land.moi.gov.tw/DownloadOpenData",
       "file": "f_lvr_buildcase.csv"
@@ -1659,15 +2997,15 @@
     "status": "complete",
     "sourceMode": "download",
     "amenityMode": "new-projects-only",
-    "pricedProjects": 2847,
-    "totalProjects": 3412,
-    "individualLocationProjects": 3028,
-    "verifiedLocationProjects": 457,
-    "approximateLocationProjects": 2571,
-    "districtOnlyLocationProjects": 384,
-    "amenityScoredProjects": 3028,
-    "locationUpdatedAt": "2027-01-01",
-    "qualityQueuedCount": 3370,
+    "pricedProjects": 2946,
+    "totalProjects": 3478,
+    "individualLocationProjects": 3082,
+    "verifiedLocationProjects": 471,
+    "approximateLocationProjects": 2611,
+    "districtOnlyLocationProjects": 396,
+    "amenityScoredProjects": 3082,
+    "locationUpdatedAt": "2027-01-02",
+    "qualityQueuedCount": 3436,
     "qualityReviewedCount": 42,
     "regionalSupplyPeriod": "114Q4"
   }

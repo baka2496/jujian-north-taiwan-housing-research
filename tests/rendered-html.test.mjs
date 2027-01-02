@@ -402,8 +402,8 @@ test("map zoom keeps old tiles on screen instead of flashing blank", async () =>
 test("each screen keeps to few buttons, and the words that prevent misreading stay", async () => {
   const html = await (await render()).text();
   const [home, workspace] = await Promise.all(["Home.tsx", "DecisionWorkspace.tsx"].map((name) => readFile(new URL(`../app/${name}`, import.meta.url), "utf8")));
-  // 扣掉清單每一列，第一個畫面的按鈕：四個分頁、深色模式兩處（電腦在上方、手機在清單最下面）、條件、拉開清單、資料說明、各區房價、租金行情、比以前便宜、再看 30 個、顯示不符條件的
-  assert.ok(html.match(/<button/g).length - html.match(/class="decision-row"/g).length <= 14);
+  // 扣掉清單每一列，第一個畫面的按鈕：四個分頁、深色模式兩處（電腦在上方、手機在清單最下面）、條件、拉開清單、資料說明、各區房價、租金行情、比以前便宜、可能還有（2027-01-02 使用者嫌在售的太少）、再看 30 個、顯示不符條件的
+  assert.ok(html.match(/<button/g).length - html.match(/class="decision-row"/g).length <= 15);
   // 清單一列就是一個按鈕
   const row = workspace.slice(workspace.indexOf('<ol className="decision-list">'), workspace.indexOf("</ol>"));
   assert.equal(row.match(/<button/g).length, 1);
