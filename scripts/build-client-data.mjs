@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { blockRings, borderDistance } from "../app/map-blocks.ts";
 import { stableHash } from "./data-utils.mjs";
+import { sellingStatus } from "../app/selling.ts";
 import { priceChange } from "../app/price-change.ts";
 import { sizePrices } from "./size-prices.mjs";
 
@@ -44,6 +45,12 @@ const changeOf = (id) => {
   return change ? { priceChange: change } : {};
 };
 
+// 不在賣或看不出來的不帶這個欄位
+const sellingOf = (project) => {
+  const selling = sellingStatus(project, dataset.generatedAt.slice(0, 10));
+  return selling ? { selling } : {};
+};
+
 const shards = Array.from({ length: SHARD_COUNT }, () => ({}));
 const list = [];
 for (const project of dataset.projects) {
@@ -59,7 +66,7 @@ for (const project of dataset.projects) {
     priceEvidence: { status: project.priceEvidence.status, statusLabel: project.priceEvidence.statusLabel, sourceUrl: project.priceEvidence.sourceUrl },
     parking: project.parking ?? null, building: project.building ?? null, housePrice: project.housePrice ?? null,
     sizePrices: sizePrices(sales.projects[project.id] ?? [], dataset.generatedAt.slice(0, 10)),
-    ...changeOf(project.id), commute: commute.minutes[project.id] ?? null, block: blockOf(project, location),
+    ...changeOf(project.id), ...sellingOf(project), commute: commute.minutes[project.id] ?? null, block: blockOf(project, location),
     amenity: {
       score: amenity.score, scoreReliability: amenity.scoreReliability,
       location: {

@@ -1,6 +1,7 @@
 import { onlySpecialSales } from './catalogue.ts';
+import type { Selling } from './selling.ts';
 
-export type Needs = { budget: number; indoor: number; maxAge: number; elevator: boolean; parking?: boolean; destinationA: string; destinationB: string; commute: number };
+export type Needs = { budget: number; indoor: number; maxAge: number; /** 只看還在賣的預售屋；開著的時候不看屋齡 */ selling?: boolean; elevator: boolean; parking?: boolean; destinationA: string; destinationB: string; commute: number };
 export type Visit = { unit?: string; asking?: string; area?: string; parkingPrice?: string; floor?: string; indoor?: string; completed?: string; elevator?: string; minutesA?: string; minutesB?: string; destinationA?: string; destinationB?: string; availability?: string; source?: string; date?: string; notes?: string; checked?: string[]; decision?: string };
 export type Check = { key: string; label: string; state: 'pass' | 'fail' | 'unknown'; detail: string };
 type Amount = { median: number; low: number; count: number };
@@ -17,6 +18,7 @@ export type ProjectFacts = {
   sizePrices?: SizePrice[] | null;
   price?: { median: number; low: number; count: number } | null;
   firstRegistrationDate?: string | null;
+  selling?: Selling;
   parking?: (Amount & { basis: 'project' | 'district' | 'city' }) | null;
   building?: { kind: 'apartment' | 'townhouse' | 'mixed'; elevator: 'yes' | 'no' | null } | null;
   housePrice?: Amount | null;
@@ -24,7 +26,7 @@ export type ProjectFacts = {
   commute?: (number | null)[] | null;
 };
 export type EstimateLevel = 'within' | 'tight' | 'over' | 'unknown';
-export type OverReason = 'age' | 'budget' | 'elevator' | 'commute';
+export type OverReason = 'selling' | 'age' | 'budget' | 'elevator' | 'commute';
 export type Prescreen = {
   level: EstimateLevel; rank: number;
   /** source：單價從哪些成交來；size：總價是用幾坪算的（透天沒有） */
@@ -131,7 +133,9 @@ export function prescreenCandidate(needs: Needs, project: ProjectFacts, today: s
 
   let age: Prescreen['age'] = null;
   const registered = project.firstRegistrationDate;
-  if (needs.maxAge > 0) {
+  if (needs.selling) {
+    if (!project.selling) over.push({ reason: 'selling', badge: '沒有在賣的跡象', detail: registered ? '已經完工登記，看不出建商手上還有沒有房子' : '近半年沒有人簽約，或已經賣到九成以上', short: registered ? '已完工 看不出還有沒有在賣' : '近半年沒有人簽約或快賣完' });
+  } else if (needs.maxAge > 0) {
     if (!registered) {
       // 2026-12：原本沒有登記日期就直接放行，選「5 年內成屋」前 20 名全是還沒登記的建案。
       age = { level: 'over', detail: '官方還沒有首次登記紀錄，不能算成屋；可能還在蓋，也可能是資料尚未更新', short: '尚無完工登記，不算成屋' };
@@ -188,7 +192,7 @@ export function assessCandidate(needs: Needs, visit: Visit, today: string, proje
     { key: 'budget', label: '總價', state: 'unknown', detail: '缺少含車位開價；歷史單價不能當成物件總價' },
     { key: 'indoor', label: '室內空間', state: 'unknown', detail: '需核對室內淨坪，不能用權狀坪數代替' },
   ];
-  if (needs.maxAge) checks.push({ key: 'age', label: '屋齡', state: 'unknown', detail: '需建築完成日期；首次登記日期不能替代' });
+  if (needs.maxAge && !needs.selling) checks.push({ key: 'age', label: '屋齡', state: 'unknown', detail: '需建築完成日期；首次登記日期不能替代' });
   if (needs.elevator) checks.push({ key: 'elevator', label: '電梯', state: 'unknown', detail: '需確認這一戶可使用的電梯' });
   for (const [key, destination] of [['commuteA', needs.destinationA], ['commuteB', needs.destinationB]]) {
     if (destination.trim()) checks.push({ key, label: `通勤・${destination}`, state: 'unknown', detail: '需記錄尖峰時段、交通方式與門到門時間' });

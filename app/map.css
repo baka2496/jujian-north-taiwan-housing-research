@@ -143,6 +143,7 @@ html,body,.app-shell { color:var(--m-ink); font-family:var(--ui-font); }
 .detail-top { padding:0 20px 8px; }
 .app-shell .detail-top h2 { margin:0; color:var(--m-ink); font-size:26px; font-weight:800; line-height:1.3; }
 .app-shell .detail-top > p { margin:4px 0 0; color:var(--m-sub); font-size:15px; }
+.app-shell .detail-top > p > a { display:inline-block; padding:10px 0; color:var(--m-accent); font-weight:700; text-decoration:none; }
 .price-check { margin-top:20px; }
 .app-shell .price-check h3 { margin:0; font-size:20px; font-weight:800; }
 .app-shell .price-check p { margin:0; color:var(--m-sub); font-size:14px; }
