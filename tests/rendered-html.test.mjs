@@ -31,7 +31,9 @@ test("opens with buyer requirements, evidence gaps, and historical research", as
   // 2027-01-01 使用者：「為甚麼社宅和包租代管不見了」——改版時入口藏在「租」裡面
   for (const name of ["買", "社會住宅", "包租代管", "記住的"]) assert.ok(html.includes(`>${name}</button>`), name);
   assert.doesNotMatch(html, /外部房源|查建案履歷|選屋工作台/);
-  assert.match(html, /不是在售房源/);
+  // 2027-01-02 使用者：標題下那一行「很佔空間」——提醒留在清單最下面
+  assert.match(html, /<footer class="decision-footer"><button[^>]*>成交估算 不是在售房源/);
+  assert.match(html, /class="sheet-head">(?:(?!<\/div>)[\s\S])*個建案<\/h1><\/div>/);
   // 預設底線（2,000 萬、室內 20 坪、5 年內、含車位）要真的影響首屏的數量：和用同一套計算自己數一次的結果相同
   const [{ default: site }, { estimateMedian, prescreenCandidate }, { isMinorListing }] = await Promise.all(["../app/generated/index.js", "../app/decision.ts", "../app/catalogue.ts"].map((path) => import(path)));
   const needs = { budget: 2000, indoor: 20, elevator: true, parking: true, maxAge: 5, destinationA: "", destinationB: "", commute: 40 }, today = "";
@@ -199,8 +201,11 @@ test("map uses stable project coordinates and progressive zoom layers", async ()
   assert.match(source, /groupMapLabels/);
   assert.match(source, /engine\.setPins\(pins\)/);
   assert.match(source, /levelAt\(zoom, \{ oneCity, oneDistrict \}\)/);
-  assert.match(await readFile(new URL("../app/map-engine-leaflet.ts", import.meta.url), "utf8"), /leaflet\.control\.zoom/);
-  assert.match(await readFile(new URL("../app/map-engine-google.ts", import.meta.url), "utf8"), /map-zoom-control/);
+  // 2027-01-02 使用者：縮放按鈕「很佔空間」——不放按鈕，滾輪、雙擊、兩指和鍵盤都要能縮放
+  const [leafletEngine, googleEngine] = await Promise.all(["leaflet", "google"].map((name) => readFile(new URL(`../app/map-engine-${name}.ts`, import.meta.url), "utf8")));
+  assert.doesNotMatch(leafletEngine, /control\.zoom|(?:scrollWheelZoom|doubleClickZoom|touchZoom): false/);
+  assert.doesNotMatch(googleEngine, /map-zoom-control/);
+  assert.match(googleEngine, /gestureHandling: "greedy"[^\n]*keyboardShortcuts: true/);
   assert.match(source, /method !== "catalogue-fallback"/);
   assert.match(source, /onClusterSelect\?\.\(group.ids\)/);
   assert.match(source, /onViewportChange\?\./);

@@ -184,8 +184,6 @@
 @media (max-width:350px) { .rent-pick b { font-size:16px; } .rent-quiz .rent-picks-many b { font-size:14px; white-space:nowrap; } .rent-pick small { font-size:12px; } .rent-ranks button { grid-template-columns:56px minmax(0,1fr) 102px; gap:8px; padding:0 4px; font-size:15px; } }
 @media (max-width:760px) { .rent-photos-strip { height:190px; } }
 @media (max-height:500px) { .rent-photos-strip { height:130px; } }
-/* 手機第一步只要選縣市，不需要放大縮小；按鈕會蓋住縣市名稱 */
-@media (max-width:760px) { .rent-map[data-scene="cities"] .leaflet-control-zoom,.rent-map[data-scene="cities"] .map-zoom-control { display:none; } }
 /* 手機橫放：高度很小，面板放左邊、整片一起捲 */
 @media (max-height:500px) {
   .rent-map .map-area-info { left:calc(min(320px,50%) + 24px); }

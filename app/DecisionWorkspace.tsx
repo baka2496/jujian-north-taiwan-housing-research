@@ -225,7 +225,7 @@ export default function DecisionWorkspace({ hidden: away, saved: showSaved, open
       <button type="button" className="map-pill" onClick={() => setEditing(true)}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg><span><b>{query.trim() || `${place} ${needs.budget.toLocaleString('en-US')} 萬以內`}</b><small>{needs.indoor} 坪　{needs.maxAge ? `${needs.maxAge} 年內` : '新舊都可'}　{needs.parking === false ? '不含車位' : '含車位'}</small></span></button>
       <Sheet panel={panel} body={body} label={editing ? '找房條件' : '符合的建案'} size={size} onSize={setSize} full={editing}
         head={editing ? <><button type="button" className="round" aria-label="回到地圖" onClick={() => setEditing(false)}><BackArrow /></button><h2>想找怎樣的房子</h2></>
-          : <div><h1>{here?.length ? `這裡 ${here.length} 個建案` : `${matching.length.toLocaleString('en-US')} 個建案`}</h1><button type="button" className="quiet" onClick={onMethod}>成交估算 不是在售房源</button></div>}
+          : <h1>{here?.length ? `這裡 ${here.length} 個建案` : `${matching.length.toLocaleString('en-US')} 個建案`}</h1>}
         foot={editing && <button type="button" className="main-button" onClick={() => setEditing(false)}>看 {matching.length.toLocaleString('en-US')} 個建案</button>}>
         {editing ? <div className="needs">
           <label className="needs-search"><input aria-label="搜尋建案 路段或建商" placeholder="案名 路段 建商" value={query} onChange={e => { setGroup(null); setQuery(e.target.value); setLimit(30); }} /></label>
@@ -252,7 +252,7 @@ export default function DecisionWorkspace({ hidden: away, saved: showSaved, open
             <p><span>{hidden.length.toLocaleString('en-US')} 個不符條件</span><button type="button" className="map-chip" aria-pressed={showHidden} onClick={() => setShowHidden(v => !v)}>{showHidden ? '收起' : '顯示'}</button></p>
             {showHidden && <ul>{hiddenReasons.map(item => <li key={item.label}><span>{item.label}</span><b>{item.count}</b></li>)}</ul>}
           </div>}
-          <footer className="decision-footer"><span>成交資料更新至 {site.generatedAt.slice(0, 10)}</span><a href={`https://www.sinyi.com.tw/buy/list/${sinyiCity[plan.city] || 'NewTaipei-city'}/presale/default-desc/1`} target="_blank" rel="noopener noreferrer">看信義房屋在售物件 ↗</a><ThemeToggle /></footer>
+          <footer className="decision-footer"><button type="button" className="quiet" onClick={onMethod}>成交估算 不是在售房源</button><span>成交資料更新至 {site.generatedAt.slice(0, 10)}</span><a href={`https://www.sinyi.com.tw/buy/list/${sinyiCity[plan.city] || 'NewTaipei-city'}/presale/default-desc/1`} target="_blank" rel="noopener noreferrer">看信義房屋在售物件 ↗</a><ThemeToggle /></footer>
         </>}
       </Sheet>
     </section>
