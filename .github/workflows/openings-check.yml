@@ -1,0 +1,38 @@
+# 臺北市的招租只收兩週，每月三次的資料更新可能太晚才發現，所以每天查一次有沒有新的招租。
+# 只開 issue 提醒，不改資料：截止日和租金寫在公告 PDF 裡，要讀過才填。
+name: 檢查新招租
+
+on:
+  schedule:
+    - cron: "23 1 * * *" # 台灣時間每天 09:23
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 讀官網最新的清單
+        # 只在這次執行用，不存回 main；讀不到會沿用上次的並寫警告
+        run: node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/refresh-rent-listings.mjs
+      - name: 有還沒核對的招租就開 issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          list=$(node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-openings.mjs)
+          if [ -z "$list" ]; then echo "沒有新的招租"; exit 0; fi
+          echo "$list"
+          title="有社會住宅招租公告還沒核對"
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+          if [ -z "$number" ]; then gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$list"; exit 0; fi
+          # 已經有一則沒處理的：只有出現還沒寫過的內容才留言，不每天重複通知
+          gh issue view "$number" --repo "$GITHUB_REPOSITORY" --json body,comments --jq '.body, .comments[].body' | tr -d '\r' > seen.txt
+          if echo "$list" | grep -v '^$' | grep -qvxF -f seen.txt; then gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$list"; fi

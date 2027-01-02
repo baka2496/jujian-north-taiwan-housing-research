@@ -9,6 +9,7 @@ import { buildingPage, currentOpenings, deadlineLabel, deadlineText, HOUSING_CEN
 import { insideDistrict } from "../scripts/district-shapes.mjs";
 import { classifyRent, isCounted, rentRecords, rentRoad } from "../scripts/rent-records.mjs";
 import { FEATURES } from "../scripts/home-features.mjs";
+import { newTaipeiRounds, taipeiRounds } from "../scripts/check-openings.mjs";
 import { homeDetail, openBuildings, roomPictures, taipeiHomes, withDetails, withPictures } from "../scripts/refresh-rent-listings.mjs";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
@@ -234,11 +235,11 @@ test("the rent page states money, sources and limits, and keeps income on the de
   assert.deepEqual([LAYOUTS.length, BUILDINGS.length], [7, 3]);
   const [update, css] = await Promise.all([read("scripts/update-all.mjs"), read("app/globals.css")]);
   for (const name of ["build-rent-market.mjs", "refresh-rent-listings.mjs", "\"rents.json\"", "\"rent-listings.json\""]) assert.ok(update.includes(name), name);
-  // 提醒核對截止日只是通知，開 issue 失敗不能擋下網站發布
-  const workflow = await read(".github/workflows/data-update.yml");
-  const reminder = workflow.split("- name: ").find((step) => step.startsWith("有新的社會住宅招租時"));
-  assert.match(reminder, /check-openings\.mjs\) \|\| \{ .+ exit 0; \}/);
-  assert.match(reminder, /gh issue create .+ \|\| echo "::warning::/);
+  // 臺北市一次招租只收兩週，每月三次的更新可能太晚才發現，所以每天查
+  const daily = await read(".github/workflows/openings-check.yml");
+  assert.match(daily, /cron: "\d+ \d+ \* \* \*"/);
+  assert.match(daily, /refresh-rent-listings\.mjs[\s\S]+check-openings\.mjs/, "先讀最新清單再比對");
+  assert.doesNotMatch(daily, /git push|git commit/, "只提醒，不改資料");
   // 2026-12：加了第三個分頁後，360px 寬的手機上方超出畫面；分頁名稱都只留兩個字
   assert.match(css, /@media\(max-width:400px\) \{ \.site-header \.home-navigation button/);
 });
@@ -519,8 +520,28 @@ test("the household question says who counts, including grandparents", async () 
     assert.match(rule("兄弟姊妹"), /^不算。例外/);
   }
   assert.match(familyRules("新北市").find((row) => row.who === "兄弟姊妹").counts, /新北市自辦社宅沒有這個例外/);
-  assert.match(familyRules("桃園市").find((row) => row.who === "兄弟姊妹").counts, /未確認/);
+  assert.match(familyRules("桃園市").find((row) => row.who.startsWith("公婆")).counts, /桃園市自辦社宅、中央社宅和包租代管，跟配偶同戶號也算/);
   for (const { source } of Object.values(CITY_FAMILY)) assert.match(source.url, /^https:\/\//);
+});
+
+// 2027-01-02 使用者問「那夠完善嗎」：臺北市自辦社宅沒有人在看，招租只收兩週，很容易漏掉
+test("a new Taipei City round is noticed until someone fills it in", () => {
+  const block = (name, from, to) => `<h2 class="x">${name}</h2><div><h4>\n 時間 <span>${from}</span> 起至 <span>${to}</span> 止\n</h4></div>`;
+  const rounds = taipeiRounds(`<h2>最新消息</h2>${block("臺北市興隆I區、福國、錦州社會住宅招租案", "115年10月30日9時", "115年11月13日17時")}${block("小彎招租案", "115年7月27日9時", "115年8月10日17時30分")}`);
+  assert.deepEqual(rounds[0], { name: "臺北市興隆I區、福國、錦州社會住宅招租案", opensAt: "2026-10-30T09:00:00+08:00", closesAt: "2026-11-13T17:00:00+08:00" });
+  assert.equal(rounds[1].closesAt, "2026-08-10T17:30:00+08:00");
+  assert.equal(newTaipeiRounds(rounds, [], new Date("2026-10-20T09:00:00+08:00")).length, 1, "還沒開始收件也要先提醒");
+  assert.equal(newTaipeiRounds(rounds, [{ city: "臺北市", office: {}, closesAt: "2026-11-13T17:00:00+08:00" }], new Date("2026-11-01T09:00:00+08:00")).length, 0);
+  assert.equal(newTaipeiRounds(rounds, [], new Date("2027-01-02T09:00:00+08:00")).length, 0);
+  assert.throws(() => taipeiRounds("<h2>改版了</h2>"), /格式變了/);
+});
+
+test("a city with nothing open says so, with the day it was checked", async () => {
+  const { idle } = await json("data/manual/social-housing-openings.json"), page = await read("app/RentWorkspace.tsx");
+  assert.deepEqual(Object.keys(idle).sort(), Object.keys(CITY_COLORS).sort());
+  assert.match(idle.桃園市.text, /未確認/, "上一期結束後還收不收沒有查到，不能寫成沒有");
+  for (const city of ["新竹市", "新竹縣"]) assert.match(idle[city].text, /沒有查到/);
+  assert.match(page, /data\.idle\[name\]\.text\} \{slash\(data\.idle\[name\]\.checkedAt\)\} 查過/);
 });
 
 // 2026-12-31：網站只收住都中心的社會住宅，新北市自己的 9 處正在受理，頁面卻沒有列
@@ -580,8 +601,9 @@ test("every city says who to call for managed rentals, and what to bring", async
     assert.ok(agencies.some(({ note }) => note === "政府單位"), `${city}要有政府單位的電話`);
     assert.equal(new Set(agencies.map(({ phone }) => phone)).size, agencies.length);
   }
-  // 名單沒有核對到就要說，不能拿廣告或舊名單來補
-  for (const city of ["新竹市", "新竹縣"]) assert.match(cities[city].note, /業者名單未確認/);
+  // 2027-01-02 讀到住都中心的名單：新竹直接列出來，北北桃的收在下面
+  for (const city of ["新竹市", "新竹縣"]) assert.equal(cities[city].agencies.filter(({ note }) => !note).length, 3);
+  assert.deepEqual(["臺北市", "新北市", "桃園市"].map((city) => new Set(cities[city].central.map(({ phone }) => phone)).size), [12, 20, 20]);
   // 免付費電話加上國碼會打不通
   assert.deepEqual([telLink("0800-666-444"), telLink("0809-091-169"), telLink("0900-799-500")], ["tel:0800666444", "tel:0809091169", "tel:+886900799500"]);
   for (const phrase of ["戶籍謄本", "財產和所得清單", "存摺封面", "押金最多 2 個月房租", "政府的系統查得到就不用交"]) assert.ok(page.includes(phrase), phrase);

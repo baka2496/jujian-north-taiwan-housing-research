@@ -11,9 +11,9 @@ import { useMapShapes } from './use-map-shapes';
 import { BackArrow, CoinsPicture, HousePicture, NextArrow, NoPicture, PaperPicture, PeoplePicture, PhoneMark, PhonePicture, TowerPicture, UnsurePicture, YesPicture } from './rent-icons';
 import { BUILDINGS, districtRents, FEW_RENTS, groupKey, LAYOUTS, MIN_RENTS, money, rentAnswer, rentGap, rentSteps, SAME_BUILDING_LIMIT, stepColor, WHOLE_CITY, type RentRecord } from './rent-market';
 import { buildingPage, currentOpenings, daysSince, deadlineLabel, deadlineText, highestRent, HOUSING_CENTRE, isStale, openingState, spokenPhone, telLink, type HomeDetail, type OpenBuilding, type Opening, type RentRange } from './rent-openings';
-import { MANAGED_FORM, type ManagedCity } from './rent-managed';
+import { CENTRAL_AGENCIES, MANAGED_FORM, type ManagedAgency, type ManagedCity } from './rent-managed';
 import { commonCondition, districtRanking, homePlace, openingPlace, placePhotos, placesFor, roomName, roomText, shownRoom, usualRent, withRoomPictures, type Place } from './rent-places';
-import { checkEligibility, CITY_FAMILY, CITY_RULES, familyRules, incomeBands, LIMITS, LIMITS_SOURCES, LIMITS_YEAR, type Answers, type Verdict, type YesNo } from './rent-eligibility';
+import { checkEligibility, CITY_FAMILY, CITY_RULES, familyRules, incomeBands, LIMITS, LIMITS_CHECKED, LIMITS_SOURCES, LIMITS_YEAR, type Answers, type Verdict, type YesNo } from './rent-eligibility';
 import './rent.css';
 
 const cities = ['臺北市', '新北市', '桃園市', '新竹市', '新竹縣'];
@@ -35,7 +35,7 @@ const cityLinks: Record<string, Link[]> = {
     { name: '桃園市包租代管業者', note: '業者電話；或打 (03) 332-4700 轉 1125、1126', url: 'https://ohd.tycg.gov.tw/cp.aspx?n=8624' },
     { name: '桃園市社會住宅招租', note: '桃園市自己的社會住宅', url: 'https://www.tyhurc.org.tw/TaoyuanColiving/portal/Index' },
   ],
-  新竹市: [{ name: '新竹市社會住宅與包租代管', note: '沒有查到房源網站，打都市發展處 (03) 528-5160', url: 'https://pip.moi.gov.tw/Publicize/Info/B5020' }],
+  新竹市: [{ name: '新竹市社會住宅與包租代管', note: '沒有查到房源網站 打都市發展處 (03) 528-5160', url: 'https://pip.moi.gov.tw/Publicize/Info/B5020' }],
   新竹縣: [{ name: '新竹縣社會住宅與包租代管', note: '沒有查到房源網站，打產業發展處 (03) 551-8101 轉 6180', url: 'https://pip.moi.gov.tw/Publicize/Info/B5020' }],
 };
 const commonLinks: Link[] = [
@@ -159,6 +159,7 @@ function RentPage({ data, page, startCity, onPage }: { data: Rentals; page: numb
   const openPlace = (item: Place) => go({ step: 'see', show: 'homes', city: item.city, district: WHOLE_CITY, layout: shownRoom(item, layout).layouts[0] ?? layout, place: item.id, only: null });
   const check = <button type="button" className="main-button" onClick={() => go({ step: 'check', place: null, only: null })}>我能申請嗎</button>;
   const homes = step === 'managed' && !place ? (view.only?.length ? places.filter(({ id }) => view.only!.includes(id)) : places.filter((item) => item.home && item.city === city)).sort((a, b) => a.rooms[0].rent - b.rooms[0].rent) : [];
+  const idle = cities.filter((name) => !places.some((item) => item.opening && item.city === name) && !byCity.get(name)!.unconfirmed.length); // 縣市自己的社宅沒有在收件
   const whole = step === 'apply' || step === 'check' || step === 'managed' && Boolean(place);
   const root = !whole && !place; // 分頁的第一個畫面，沒有上一步
   const grouped = (found: Place[]) => view.only?.length ? found.filter(({ id }) => view.only!.includes(id)) : found;
@@ -190,7 +191,8 @@ function RentPage({ data, page, startCity, onPage }: { data: Rentals; page: numb
                 {!view.only?.length && here.ended.length > 0 && <p className="rent-note">公告已經截止 能不能申請<Out href={data.buildings.source.url}>請看官網</Out><br />{names(here.ended)}</p>}
               </div>;
             })}
-            <details className="rent-details"><summary>其他縣市的招租公告</summary><ul className="rent-links">{[...cities.flatMap((name) => cityLinks[name]), ...commonLinks].filter(({ name }) => /社會住宅|社宅|安心樂租|都市更新中心/.test(name)).filter((link, index, all) => all.findIndex(({ url }) => url === link.url) === index).map((link) => <li key={link.url}><Out href={link.url}>{link.name}</Out><span>{link.note}</span></li>)}</ul></details>
+            {!view.only?.length && idle.length > 0 && <><h3>沒有在收件的</h3><ul className="rent-links">{idle.map((name) => <li key={name}><Out href={data.idle[name].url}>{name}</Out><span>{data.idle[name].text} {slash(data.idle[name].checkedAt)} 查過</span></li>)}</ul></>}
+            <details className="rent-details"><summary>更多招租公告</summary><ul className="rent-links">{[...cities.flatMap((name) => cityLinks[name]), ...commonLinks].filter(({ name }) => /社會住宅|社宅|安心樂租|都市更新中心/.test(name)).filter((link, index, all) => all.findIndex(({ url }) => url === link.url) === index && !idle.some((name) => data.idle[name].url === link.url)).map((link) => <li key={link.url}><Out href={link.url}>{link.name}</Out><span>{link.note}</span></li>)}</ul></details>
           </>}
           {step === 'see' && place && <PlaceDetail key={place.id} place={place} layout={layout} now={now} usual={usualRent(market, place, shownRoom(place, layout).layouts[0])} homes={data.homes} onApply={() => go({ step: 'apply' })} onCheck={() => go({ step: 'check' })} onManaged={() => go({ step: 'managed' })} />}
           {step === 'apply' && place?.opening && <ApplyGuide opening={place.opening} now={now} />}
@@ -333,6 +335,8 @@ function PlaceRows({ places, now, onOpen }: { places: Place[]; now: Date; onOpen
 }
 
 /** 包租代管沒有統一的線上申請，要找業者：打給誰、怎麼講、準備什麼，都在這裡寫完 */
+const Agencies = ({ agencies }: { agencies: ManagedAgency[] }) => <ul className="rent-agencies">{agencies.map(({ name, phone, note }) => <li key={name}><a href={telLink(phone)}><PhoneMark /><span><b>{name}</b><span>{spokenPhone(phone)}</span>{note && <small>{note}</small>}</span></a></li>)}</ul>;
+
 function ManagedGuide({ city, layout, managed, home }: { city: string; layout: number; managed: ManagedCity; home?: Place['home'] }) {
   const papers = [
     { icon: <PeoplePicture count={1} />, name: '身分證', note: '正反面影本 ', where: '小孩用戶口名簿 ' },
@@ -345,7 +349,8 @@ function ManagedGuide({ city, layout, managed, home }: { city: string; layout: n
       {home && <p><b>不用抽籤 有空房就能租</b></p>}
       {!home && <>
         <h3>1. 打電話問</h3>
-        <ul className="rent-agencies">{managed.agencies.map(({ name, phone, note }) => <li key={name}><a href={telLink(phone)}><PhoneMark /><span><b>{name}</b><span>{spokenPhone(phone)}</span>{note && <small>{note}</small>}</span></a></li>)}</ul>
+        <Agencies agencies={managed.agencies} />
+        {managed.central && <details className="rent-details"><summary>住都中心委託的 {managed.central.length} 家</summary><Agencies agencies={managed.central} /><p className="rent-note">出處 <Out href={CENTRAL_AGENCIES.url}>{CENTRAL_AGENCIES.name}</Out></p></details>}
         <details className="rent-details"><summary>電話怎麼說 名單出處</summary>
           <p className="rent-say"><b>電話裡這樣說</b>「我想在{city}租包租代管的{/^\d/.test(roomName(layout)) && ' '}{roomName(layout)} 現在有嗎？一個月多少錢？」</p>
           <p className="rent-note">{managed.note}名單 {slash(managed.checkedAt)} 核對 出處 <Out href={managed.source.url}>{managed.source.name}</Out></p></details>
@@ -531,7 +536,7 @@ function Eligibility({ city, level2Below, listed, thisYear, onHomes }: { city: s
       <p className="rent-note">粗估 最後以官方審查為準</p>
       <p className="rent-actions">{!bad && <button type="button" className="main" onClick={onHomes}>看房子</button>}<button type="button" onClick={() => { setAnswers(emptyAnswers); setAt(0); }}>重新回答</button></p>
       <details className="rent-details"><summary>這是怎麼算的</summary>
-        <p className="rent-source">用{city}的標準 每人每月平均所得不能超過 {money(limit.monthly)} 社會住宅還要全家一年低於 {wan(limit.household)}元。社會住宅的設籍、就學、就業條件，以及哪些縣市不能有房子，也以那一次的招租公告為準；包租代管不用設籍在當地。兩種都不能同時領其他住宅補貼（包租代管可以請業者協助申請 300 億租金補貼）；警察、消防等身分有例外。{city === '新北市' && '新北市政府有沒有另外加條件未確認 請問業者 '}{thisYear > LIMITS_YEAR && <b>這是 {LIMITS_YEAR} 年的標準 今年的可能已經調整</b>}依據 {sources.map((source, index) => <span key={source.url}>{index > 0 && ' '}<Out href={source.url}>{source.name}</Out></span>)}</p>
+        <p className="rent-source">用{city}的標準 每人每月平均所得不能超過 {money(limit.monthly)} 社會住宅還要全家一年低於 {wan(limit.household)}元。社會住宅的設籍、就學、就業條件，以及哪些縣市不能有房子，也以那一次的招租公告為準；包租代管不用設籍在當地。兩種都不能同時領其他住宅補貼（包租代管可以請業者協助申請 300 億租金補貼）；警察、消防等身分有例外。{city === '新北市' && '新北市政府有沒有另外加條件未確認 請問業者 '}{thisYear > LIMITS_YEAR && <b>這是 {LIMITS_YEAR} 年的標準 {slash(LIMITS_CHECKED)} 查過還沒有新版 {thisYear} 年最低生活費已調高 新的招租可能放寬 </b>}依據 {sources.map((source, index) => <span key={source.url}>{index > 0 && ' '}<Out href={source.url}>{source.name}</Out></span>)}</p>
       </details>
     </section>
   );
