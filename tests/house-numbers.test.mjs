@@ -261,7 +261,7 @@ test("cases fixed by name or number matching stay located", () => {
     "taoyuan-d78fc39541": "official-road-crossing", // 富觀路 → 富觀街，附近還有富觀一街，只標概略位置
     "taoyuan-70df1b2643": "official-road-crossing", // 廣興三街 → 廣興三路，附近還有廣興五街
   };
-  for (const [id, method] of Object.entries(expected)) assert.equal(amenities.projects[id].location.method, method, id);
+  for (const [id, method] of Object.entries(expected)) assert.ok([method, "cadastral-parcel"].includes(amenities.projects[id].location.method), id); // 後來用地號補準的也算
   // 地段對不上的維持未確認
   for (const id of ["taoyuan-4495adbf0f", "new-taipei-d3c9cbaad8"]) assert.equal(amenities.projects[id].location.confidence, "estimated", id);
 });

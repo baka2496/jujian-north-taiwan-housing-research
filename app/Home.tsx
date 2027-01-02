@@ -771,7 +771,7 @@ export default function Home() {
           tools={<details className="map-tools-control">
               <summary>圖層與說明</summary>
               <div className="map-tools-panel">
-                <section><p>顏色越深越貴。房價是區塊內歷史成交單價的中位數，不是開價；灰色是沒有符合條件的建案</p><p>{mapReferenceCount.toLocaleString("zh-TW")} 案有門牌 道路或路口參考點 不是確認的入口</p><p>界線 內政部國土測繪中心 門牌 五縣市政府開放資料</p></section>
+                <section><p>顏色越深越貴。房價是區塊內歷史成交單價的中位數，不是開價；灰色是沒有符合條件的建案</p><p>{mapReferenceCount.toLocaleString("zh-TW")} 案有地號 門牌 道路或路口參考點 不是確認的入口</p><p>界線 內政部國土測繪中心 門牌 五縣市政府開放資料</p></section>
                 {amenityLayerCoverageCount > 0 && <section><strong>顯示設施</strong><div className="map-tools-layers">{amenityEntries.map(([category, meta]) => <button type="button" key={category} className={amenityLayers.includes(category) ? "active" : ""} onClick={(event) => { event.preventDefault(); toggleAmenityLayer(category); }}><i className={`poi-${category}`}>{meta.symbol}</i>{meta.label}</button>)}</div><p>設施資料 © OpenStreetMap</p></section>}
                 <button type="button" className="map-tools-method" onClick={() => setMethodOpen(true)}>資料說明</button>
               </div>
