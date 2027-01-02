@@ -84,10 +84,11 @@ test("processed amenity data is scored and source-labelled", async () => {
   assert.ok(Object.values(dataset.projects).every((project) => Object.keys(project.nearbyCounts).length === 10));
   // 2026-11 設施範圍擴大到全北台灣後，家睦中山 323 公尺外的醒吾高中、54 公尺外的自強公園才被納入（舊資料學校、公園都是 0）。
   // 2026-11 好市多改成實測車程挑分店：新莊店 27 分 → 南崁店 24 分，總分 65 → 67。
-  assert.equal(dataset.projects["林口-11-c4a9a4"].score, 67);
+  // 2027-01 改用地號定位：原本只取中山路中心，落在林口段；申報基地是佳林段，在 1 公里外的林口國小旁，總分 67 → 78。
+  assert.equal(dataset.projects["林口-11-c4a9a4"].score, 78);
   assert.equal(dataset.projects["林口-11-c4a9a4"].nearest.costco.name, "好市多 桃園南崁店");
-  assert.equal(dataset.projects["林口-11-c4a9a4"].nearbyCounts.convenience, 11);
-  assert.equal(dataset.projects["林口-11-c4a9a4"].nearest.school.name, "醒吾高中");
+  assert.equal(dataset.projects["林口-11-c4a9a4"].nearbyCounts.convenience, 17);
+  assert.equal(dataset.projects["林口-11-c4a9a4"].nearest.school.name, "林口國小");
   assert.equal(dataset.pois.find((poi) => poi.id === "node-4653352241")?.name, "A8 長庚醫院站");
   assert.ok(Object.values(dataset.projects).filter((project) => project.score !== null).length > 1000);
   assert.ok(Object.values(dataset.projects).filter((project) => project.score !== null).every((project) => Object.values(project.nearest).every((nearest) => !nearest || nearest.routes.walking)));

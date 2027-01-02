@@ -21,7 +21,14 @@ const landSections = {
   善捷段: { county: "H", code: "1442" },
 };
 
-function parcelReference(buildingLand) {
+function parcelReference(buildingLand, reference) {
+  // 已用地號定位的建案，地段代碼就在定位結果裡（「HB0344」：H 是縣市，0344 是地段）
+  if (reference?.parcelNumber) {
+    const [main, sub = "0"] = reference.parcelNumber.split("-");
+    const code = reference.sectionCode.slice(-4);
+    const parcelCode = `${code}${main.padStart(4, "0")}${sub.padStart(4, "0")}`;
+    return { sectionName: reference.section, sectionCode: code, parcelNumber: reference.parcelNumber, parcelCode, officialMapUrl: `https://maps.nlsc.gov.tw/goland/${reference.sectionCode[0]}/${parcelCode}` };
+  }
   const match = buildingLand.match(/^(.+段)(\d+)(?:-(\d+))?地號$/u);
   if (!match || !landSections[match[1]]) return null;
   const section = landSections[match[1]];
@@ -47,7 +54,7 @@ function locationReview(amenity, buildingLand) {
     status,
     label: status === "verified" ? "已有可信定位" : status === "approximate" ? "門牌或道路概略位置" : "等待地號核對",
     method: amenity.location.method,
-    parcel: amenity.location.method === "region-center" ? null : parcelReference(buildingLand),
+    parcel: amenity.location.method === "region-center" ? null : parcelReference(buildingLand, amenity.location.officialReference),
   };
 }
 

@@ -10,7 +10,9 @@ const acceptArgs = process.argv.filter((arg) => arg.startsWith("--accept="));
 // --relocate：定位規則改進時用，不下載新資料，只重新定位並補算位置有變的建案
 // --retry-unlocated：同上，但只重查「位置未確認」的建案，已有位置的不動
 const retryUnlocated = process.argv.includes("--retry-unlocated");
-const relocate = retryUnlocated || process.argv.includes("--relocate");
+// --parcels：只用基地地號補準還在賣的建案（--parcels=all 為全部建案），其他位置不動
+const parcels = process.argv.find((arg) => arg.startsWith("--parcels"));
+const relocate = retryUnlocated || Boolean(parcels) || process.argv.includes("--relocate");
 const amenityMode = relocate ? "new" : process.argv.includes("--amenities") ? "all" : process.argv.includes("--amenities-new") ? "new" : null;
 const scripts = [
   ...(relocate ? [] : [
@@ -21,7 +23,7 @@ const scripts = [
     ["sync-regional-amenities.mjs"],
   ]),
   // --amenities 全部重查；--amenities-new 只處理新建案與地址有改的建案（自動更新用）
-  ...(amenityMode ? [["enrich-amenities.mjs", ...(amenityMode === "new" ? ["--new-only"] : []), ...(retryUnlocated ? ["--retry-unlocated"] : relocate ? ["--relocate"] : [])], ["enrich-route-times.mjs"], ["enrich-commute.mjs"]] : []),
+  ...(amenityMode ? [["enrich-amenities.mjs", ...(amenityMode === "new" ? ["--new-only"] : []), ...(parcels ? [parcels] : retryUnlocated ? ["--retry-unlocated"] : relocate ? ["--relocate"] : [])], ["enrich-route-times.mjs"], ["enrich-commute.mjs"]] : []),
   ["build-quality-evidence.mjs"],
   ["build-regional-supply.mjs"],
 ];
@@ -33,7 +35,7 @@ const backups = new Map(await Promise.all(backupNames.map(async (name) => [name,
 
 for (const [script, ...arguments_] of scripts) {
   console.log(`\n▶ ${script}`);
-  const result = spawnSync(process.execPath, [path.join(root, "scripts", script), ...arguments_], {
+  const result = spawnSync(process.execPath, ["--experimental-strip-types", "--disable-warning=ExperimentalWarning", path.join(root, "scripts", script), ...arguments_], {
     cwd: root,
     stdio: "inherit",
   });

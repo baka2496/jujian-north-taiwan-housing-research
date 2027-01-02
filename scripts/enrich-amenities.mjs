@@ -17,6 +17,7 @@ import {
 import { declaredSection, parseDeclaredHouse, parseDeclaredPlace, twd97ToWgs84, wgs84ToTwd97 } from "./house-numbers.mjs";
 import { addressDatasets } from "./house-number-source.mjs";
 import { agreesWithSection, houseLocation, houseMethodNames, refineByHouseNumbers } from "./locate-by-houses.mjs";
+import { hasCurrentParcel, PARCEL_METHOD, parcelSource, refineByParcels } from "./locate-by-parcel.mjs";
 import { isApproximateRoad, officialSectionName } from "./road-aliases.mjs";
 import { regionFor } from "./regions.mjs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -518,6 +519,42 @@ async function refineOfficialIntersections(locations, allProjects, newOnly, retr
   return locations;
 }
 
+/** 基地地號換了，舊地號的位置就不能再用。 */
+function dropOutdatedParcels(locations, projects) {
+  return Object.fromEntries(projects.map((project) => {
+    const location = locations[project.id];
+    const outdated = location.method === PARCEL_METHOD && !hasCurrentParcel(project, location);
+    return [project.id, outdated ? fallbackLocation(project, location.queryAddress) : location];
+  }));
+}
+
+async function applyParcels(locations, projects) {
+  const sections = await sectionLookup();
+  const fetchJson = async (url) => {
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        const response = await fetch(url, { headers: { "User-Agent": "parcel-lookup-script/1.0" }, signal: AbortSignal.timeout(60_000) });
+        if (!response.ok) throw new Error(`${response.status}`);
+        return await response.json();
+      } catch (error) {
+        if (attempt === 3) throw error;
+        await sleep(attempt * 1500);
+      }
+    }
+  };
+  const available = await refineByParcels({ projects, locations, sectionName: sections.lookup, fetchJson }).finally(sections.save);
+  // 地號服務連不上時不算查過，下次再試
+  if (!available) for (const { id } of projects) delete locations[id].officialLookup;
+  return locations;
+}
+
+/** --parcels：只用地號補準還在賣的建案，其他定位不重查；--parcels=all 全部建案。 */
+async function parcelTargets(dataset, projects) {
+  if (process.argv.includes("--parcels=all")) return projects;
+  const { sellingStatus } = await import("../app/selling.ts");
+  return projects.filter((project) => ["active", "new"].includes(sellingStatus(project, dataset.generatedAt.slice(0, 10))?.level));
+}
+
 async function applyManualOverrides(locations) {
   const overrides = await readJson(locationOverridesPath, { projects: {} });
   for (const [projectId, override] of Object.entries(overrides.projects || {})) {
@@ -767,8 +804,14 @@ async function main() {
   const projectDataset = await readJson(projectsPath, null);
   const previousDataset = await readJson(outputPath, { projects: {} });
   const { locationProjects, scoredProjects } = splitAmenityWork(projectDataset.projects);
-  const geocoded = await geocodeProjects(locationProjects, previousDataset.projects || {});
-  const locations = await applyManualOverrides(await refineOfficialIntersections(geocoded, locationProjects, newOnly && !relocate, retryUnlocated));
+  const parcelsOnly = process.argv.some((arg) => arg.startsWith("--parcels"));
+  const lookupNew = newOnly && !relocate;
+  const geocoded = dropOutdatedParcels(await geocodeProjects(locationProjects, previousDataset.projects || {}), locationProjects);
+  const targets = parcelsOnly
+    ? await parcelTargets(projectDataset, locationProjects)
+    : locationProjects.filter((project) => (retryUnlocated ? needsRetry(project, geocoded[project.id]) : needsOfficialLookup(geocoded[project.id], lookupNew)));
+  const refined = parcelsOnly ? geocoded : await refineOfficialIntersections(geocoded, locationProjects, lookupNew, retryUnlocated);
+  const locations = await applyManualOverrides(await applyParcels(refined, targets));
   const outside = locationProjects.filter((project) => locations[project.id].confidence !== "estimated" && !insideAmenityBounds(locations[project.id]));
   if (outside.length) throw new Error(`建案位置超出設施查詢範圍：${outside.map((project) => project.name).join("、")}`);
   const reused = new Map(newOnly ? scoredProjects.flatMap((project) => {
@@ -832,13 +875,14 @@ async function main() {
       distance: "兩點間直線距離",
       walkingMetersPerMinute: 80,
       disclaimer: "距離與步行時間為直線距離換算，未考慮實際道路、坡度、圍牆、紅綠燈與出入口，不可當作導航時間。",
-      locationDisclaimer: "建案位置先讀官方申報街道；兩條道路可由國土測繪中心資料完全匹配時，顯示官方路口參考點。寫了門牌時，用縣市政府的門牌座標，並核對申報地段；只有路名時，用整條短路，或長路落在申報地段的那一截，並標明誤差範圍（最多 500 公尺）。都對不到就維持未確認。這些點都不代表精確基地界址。",
+      locationDisclaimer: "建案位置先讀官方申報街道；兩條道路可由國土測繪中心資料完全匹配時，顯示官方路口參考點。寫了門牌時，用縣市政府的門牌座標，並核對申報地段；只有路名時，用整條短路，或長路落在申報地段的那一截，並標明誤差範圍（最多 500 公尺）。基地地號查得到時優先用地號：取自 2015 年前的內政部地籍圖，並核對該點現在仍屬於申報地段、和路口或門牌位置相符才採用。都對不到就維持未確認。這些點都不代表精確基地界址。",
       locationSources: [
         { name: "內政部預售屋建案備查資料", url: "https://data.gov.tw/dataset/176351", role: "申報街道與基地" },
         { name: "國土測繪中心路口 API", url: "https://data.gov.tw/dataset/167920", role: "路口坐標與道路範圍" },
+        parcelSource,
         ...Object.entries(addressDatasets).map(([city, { id }]) => ({ name: `${city}政府門牌位置資料`, url: `https://data.gov.tw/dataset/${id}`, role: "門牌座標" })),
       ],
-      scoreDisclaimer: "官方路口位置的分數標為可信；門牌與道路概略位置的分數標為估算；位置未確認的建案不顯示分數。",
+      scoreDisclaimer: "基地地號與官方路口位置的分數標為可信；門牌與道路概略位置的分數標為估算；位置未確認的建案不顯示分數。",
       poiBounds: overpassBounds,
       scoreRules,
       ...(previousDataset.methodology?.routing ? { routing: previousDataset.methodology.routing } : {}),
