@@ -4,12 +4,13 @@ import { fileURLToPath } from "node:url";
 import { fetchBytes, todayTaipei } from "./data-utils.mjs";
 import { rentRoad } from "./rent-records.mjs";
 import { insideDistrict } from "./district-shapes.mjs";
-import { FEATURES } from "./home-features.mjs";
+import { FEATURES, TAOYUAN_FEATURES } from "./home-features.mjs";
 
-// 正在招租的官方房源：臺北市包租代管（逐戶）＋住都中心社會住宅（逐處）。
-// 兩個來源各自獨立：其中一個連不上就保留上次的內容和日期，不影響另一個，也不擋下整批更新。
+// 正在招租的官方房源：臺北市、桃園市包租代管（逐戶）＋住都中心社會住宅（逐處）。
+// 每個來源各自獨立：其中一個連不上就保留上次的內容和日期，不影響別的，也不擋下整批更新。
 const output = new URL("../data/processed/rent-listings.json", import.meta.url);
 const taipei = "https://leasing-and-management.udd.gov.taipei";
+const taoyuan = "https://housing.tycg.gov.tw/TYRentAgent";
 const portal = "https://www.socialhousing.tw";
 const cityNames = new Map([["台北市", "臺北市"], ["臺北市", "臺北市"], ["新北市", "新北市"], ["桃園市", "桃園市"], ["新竹市", "新竹市"], ["新竹縣", "新竹縣"]]);
 
@@ -55,7 +56,7 @@ export function homeDetail(html) {
 }
 
 /** 逐戶補上細節；某一戶讀不到就沿用上次的，沒有上次的就留空，畫面會改放官網連結 */
-export async function withDetails(homes, before = [], read = readText) {
+export async function withDetails(homes, before = [], read = readText, parse = homeDetail) {
   const known = new Map(before.map((home) => [home.id, home.detail]));
   const waiting = homes.map((home, index) => ({ home, index })), result = [], failures = [];
   await Promise.all(Array.from({ length: 4 }, async () => {
@@ -63,8 +64,8 @@ export async function withDetails(homes, before = [], read = readText) {
       const { home, index } = next;
       let detail = known.get(home.id) ?? null;
       try {
-        const { area, ...found } = homeDetail(await read(home.url));
-        if (home.area !== null && area !== home.area) throw new Error("坪數和清單不同");
+        const { area, ...found } = parse(await read(home.url));
+        if (home.area && area !== home.area) throw new Error("坪數和清單不同");
         detail = found;
       } catch (error) { failures.push(`${home.id}（${error.cause?.code ?? error.message}）`); }
       result[index] = { ...home, detail };
@@ -78,9 +79,9 @@ export async function withDetails(homes, before = [], read = readText) {
  * 地圖上的概略位置：取到小數第三位（約 100 公尺），不標出是哪一戶。
  * 官網座標偶爾是錯的（2026-12：文山區興隆路的房子標在 1.8 公里外的大安區），不在該行政區內就不用。
  */
-function roughLocation(row) {
-  const [latitude, longitude] = [row.lat, row.lng].map(Number);
-  return insideDistrict("臺北市", row.districtName, latitude, longitude)
+function roughLocation(city, district, lat, lng) {
+  const [latitude, longitude] = [lat, lng].map(Number);
+  return insideDistrict(city, district, latitude, longitude)
     ? { latitude: Number(latitude.toFixed(3)), longitude: Number(longitude.toFixed(3)) }
     : { latitude: null, longitude: null };
 }
@@ -96,8 +97,58 @@ export function taipeiHomes(rows) {
   return rows.filter((row) => row.houseStatus === 0 && !row.dateOfDeleted).map((row) => ({
     id: row.id, city: "臺北市", district: row.districtName, road: rentRoad(row.address, row.districtName),
     layout: row.houseStyle, building: row.houseType, area: Number(row.numberOfPlain) || null, rent: Number(row.rent),
-    postedAt: String(row.dateOfCreated).slice(0, 10), url: `${taipei}/house/${row.id}`, photos: photoIds(row.photos), ...roughLocation(row),
+    postedAt: String(row.dateOfCreated).slice(0, 10), url: `${taipei}/house/${row.id}`, photos: photoIds(row.photos), ...roughLocation("臺北市", row.districtName, row.lat, row.lng),
   })).sort((a, b) => b.postedAt.localeCompare(a.postedAt) || b.id - a.id);
+}
+
+/**
+ * 桃園市包租代管服務網（2027-01-02 起）：查詢頁用的同一個清單，官網放什麼就列什麼，沒有刊登日期。
+ * 租金還在「評定中」的沒有確定金額，只記幾間。官網沒有開放授權的聲明，所以只引用事實，照片比照住都中心直接讀官網、不另存。
+ */
+const taoyuanQuery = "draw=1&start=0&length=500&columns%5B0%5D%5Bdata%5D=SN&order%5B0%5D%5Bcolumn%5D=0&order%5B0%5D%5Bdir%5D=asc&UserSN=&Vendor=A&Floor1=A&BuildYear=A&tbSerch=&tbPriceS=&tbPriceE=&tbSchool=&ShowSerch=&cb_Town=&cb_HousType=&cb_Type=&cb_Pattern=&cb_Rent=&HousingConditions=";
+export function taoyuanHomes(payload) {
+  const rows = payload?.data;
+  if (!Array.isArray(rows) || !rows.length || rows.length !== payload.recordsTotal || !rows.every((row) => Number.isInteger(row.SN) && row.encSN && row.Addr_Town_Name && /^([\d,]+|評定中)$/.test(row.Over_Price))) throw new Error("桃園市包租代管的資料格式變了");
+  const priced = rows.filter((row) => row.Over_Price !== "評定中");
+  return {
+    pending: rows.length - priced.length,
+    items: priced.map((row) => ({
+      id: row.SN, city: "桃園市", district: row.Addr_Town_Name, road: rentRoad(row.Addr_Full, row.Addr_Town_Name),
+      // 行情只分三種，有電梯的華廈和大樓算同一種，和實價登錄的分法一樣
+      layout: row.PatternTxt, building: row.BuildTxt === "華廈" ? "電梯大樓" : row.BuildTxt, area: null, rent: Number(row.Over_Price.replaceAll(",", "")),
+      postedAt: null, url: `${taoyuan}/HomeInfo?SN=${encodeURIComponent(row.encSN)}`, ...roughLocation("桃園市", row.Addr_Town_Name, row.Y, row.X),
+    })).sort((a, b) => b.id - a.id),
+  };
+}
+
+/** 桃園市每一戶的頁面：業者電話、坪數、管理費、設備。包租和代管的評定租金不一樣，兩個都記 */
+export function taoyuanDetail(html) {
+  const decode = (text) => text.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code))).replaceAll("&amp;", "&").trim();
+  const facts = new Map([...html.matchAll(/<label for="tb_\w+"[^>]*>([^<]*)<\/label>\s*<(?:input|textarea)([^>]*)/g)].map(([, name, field]) => [name.trim(), decode(/value="([^"]*)"/.exec(field)?.[1] ?? "")]));
+  const text = decode(html.replace(/<(script|style)[\s\S]*?<\/\1>|<[^>]+>/g, " ").replace(/\s+/g, " "));
+  const number = (pattern) => { const found = pattern.exec(text)?.[1]; return found ? Number(found.replaceAll(",", "")) : null; };
+  const [, bedrooms, halls, baths] = /^(\d+)房\/(\d+)廳\/(\d+)衛/.exec(facts.get("隔間") ?? "") ?? [];
+  const agency = facts.get("廠商名稱"), phone = facts.get("聯絡電話"), area = number(/室內坪數 ([\d.]+) ?坪/);
+  if (!agency || !/^0\d{1,3}-(\d{5,8}|\d{3}-\d{3})(#\d+)?$/.test(phone) || !Number(bedrooms) || !area || !facts.has("提供設備")) throw new Error("桃園市包租代管每一戶的頁面格式變了");
+  const rents = [number(/包租一般戶 ([\d,]+) ?元/), number(/代管一般戶 ([\d,]+) ?元/)], fee = /^(\d+)元$/.exec(facts.get("管理費") ?? "")?.[1];
+  const equipment = facts.get("提供設備").split("/").map((name) => name.replace("床組(頭)", "床組"));
+  const has = { 可開伙: facts.get("炊煮") === "可", 可養寵物: facts.get("寵物") === "可", 無障礙: facts.get("公設無障礙") === "是", 警衛: (facts.get("門禁管理") ?? "").includes("管理員") };
+  const photos = [...html.matchAll(/ImageHandler_RentObj_Photo\.ashx\?ObjID=([\w%]+)&(?:amp;)?mod=SN/g)].map(([, id]) => decodeURIComponent(id)).filter((id) => /^[A-Za-z0-9+/]{22}==$/.test(id));
+  return {
+    agency: agency.replace(/(租賃住宅服務|不動產開發|物業)?(股份)?有限公司$/, "$1"), phone, caseNo: null, bedrooms: Number(bedrooms), halls: Number(halls), baths: Number(baths),
+    floor: number(/樓層 (\d+)樓\/共/), floors: number(/樓\/共 ?(\d+)樓/), age: number(/屋齡 (\d+)年/), area, features: TAOYUAN_FEATURES.filter((name) => has[name] ?? equipment.includes(name)),
+    ...(fee !== undefined && { fee: Number(fee) }), ...(rents.every(Boolean) && rents[0] !== rents[1] && { rents }), photos: [...new Set(photos)],
+  };
+}
+
+/** 清單沒有坪數和照片，都在每一戶的頁面；這次讀不到就沿用上次的 */
+export async function withTaoyuanDetails({ pending, items }, before = [], read = readText) {
+  const packed = before.map(({ id, area, photos, detail }) => ({ id, detail: detail && { ...detail, size: area, photos } }));
+  const found = await withDetails(items, packed, read, (html) => { const { area, ...detail } = taoyuanDetail(html); return { ...detail, size: area }; });
+  return { pending, items: found.map(({ detail, ...home }) => {
+    const { size = null, photos = [], ...rest } = detail ?? {};
+    return { ...home, area: size, photos, detail: detail && rest };
+  }) };
 }
 
 export function openBuildings(payload) {
@@ -145,20 +196,26 @@ const photoBuildings = async () => new Set(JSON.parse(await readFile(new URL("..
 
 const sources = {
   homes: { name: "臺北市社會住宅包租代管服務網", url: `${taipei}/`, license: "政府網站資料開放宣告", load: async (before) => withDetails(taipeiHomes(await readApi(`${taipei}/api/house`)), before) },
+  taoyuan: { name: "桃園市社會住宅包租代管服務網", url: `${taoyuan}/Default`, license: "沒有查到開放授權的聲明；只引用房源事實，照片直接讀官網的檔案、不另存", load: async (before) => withTaoyuanDetails(taoyuanHomes(JSON.parse((await retry(() => fetchBytes(`${taoyuan}/Handler/RentObj.ashx?p1=&p2=&p3=&p4=`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "X-Requested-With": "XMLHttpRequest" }, body: taoyuanQuery }))).toString("utf8"))), before) },
   buildings: { name: "住都中心安居好室入口網", url: `${portal}/portal/FindGoodHouseBuilding`, license: "版權所有；只引用公告事實，照片直接讀官網的檔案、不另存", load: async (before) => withPictures(openBuildings(await readApi(`${portal}/Portalsvc/api/Building/Normal/List`)), before, await photoBuildings()) },
 };
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const previous = JSON.parse(await readFile(output, "utf8").catch(() => "{}"));
   const result = {};
-  await Promise.all(Object.entries(sources).map(async ([key, { load, ...source }]) => {
-    try { result[key] = { fetchedAt: todayTaipei(), source, items: await load(previous[key]?.items) }; }
+  // 每天的更新只抓包租代管（--homes）：住都中心的主機 GitHub 連不上，不用每天等它逾時
+  const wanted = Object.entries(sources).filter(([key]) => key !== "buildings" || !process.argv.includes("--homes"));
+  await Promise.all(wanted.map(async ([key, { load, ...source }]) => {
+    try {
+      const loaded = await load(previous[key]?.items);
+      result[key] = { fetchedAt: todayTaipei(), source, ...(Array.isArray(loaded) ? { items: loaded } : loaded) };
+    }
     catch (error) {
       if (!previous[key]) throw error;
       console.warn(`⚠ ${source.name} 這次沒有抓到（${error.cause?.code ?? error.message}），沿用 ${previous[key].fetchedAt} 的內容`);
       result[key] = previous[key];
     }
   }));
-  await writeFile(output, `${JSON.stringify({ homes: result.homes, buildings: result.buildings }, null, 1)}\n`);
-  console.log(`官方房源：臺北市包租代管招租中 ${result.homes.items.length} 戶（${result.homes.fetchedAt}）、招租中的社會住宅 ${result.buildings.items.length} 處（${result.buildings.fetchedAt}）`);
+  await writeFile(output, `${JSON.stringify({ ...previous, ...result }, null, 1)}\n`);
+  console.log(`官方房源：${Object.values(result).map(({ source, items, fetchedAt }) => `${source.name} ${items.length} 筆（${fetchedAt}）`).join("、")}`);
 }

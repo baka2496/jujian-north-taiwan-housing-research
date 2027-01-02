@@ -44,17 +44,19 @@ export const buildingPage = (no: string) => `https://www.socialhousing.tw/portal
 /** 官網的檔名（不存照片）和大小；plan 是格局圖 */
 export type RoomPicture = { room: string; file: string; kb: number; plan?: true };
 export type OpenBuilding = { no: string; city: string; district: string; name: string; rooms: { name: string; units: number | null }[]; pictures?: RoomPicture[] };
-export type RentHome = { id: number; city: string; district: string; road: string | null; layout: string; building: string; area: number | null; rent: number; postedAt: string; url: string;
+export type RentHome = { id: number; city: string; district: string; road: string | null; layout: string; building: string; area: number | null; rent: number; /** 桃園市官網沒有寫刊登日期 */ postedAt: string | null; url: string;
   /** 概略位置（取到小數第三位，約 100 公尺內）；官網座標不在該行政區內時是 null，只列在清單 */
   latitude: number | null; longitude: number | null;
   /** 官網照片的編號；沿用舊資料時可能沒有 */
   photos?: string[];
   /** 官網每一戶頁面上的內容；讀不到時是 null，畫面改放官網連結 */
   detail?: HomeDetail | null };
-export type HomeDetail = { agency: string; phone: string; caseNo: string | null; bedrooms: number; halls: number | null; baths: number | null; floor: number | null; floors: number | null; age: number | null; features: string[] };
-/** 直接讀官網的照片。臺北市已經縮好：480 給縮圖，960 給大圖；住都中心（有資料夾的）只有一種尺寸 */
-export const photoUrl = (id: string, width: 480 | 960) => id.includes('/') ? `https://www.socialhousing.tw/portal/Room/${id}` : `https://leasing-and-management.udd.gov.taipei/housephotos/${id}_${width}.webp`;
-export type Listing<T> = { fetchedAt: string; source: { name: string; url: string; license: string }; items: T[] };
+export type HomeDetail = { agency: string; phone: string; caseNo: string | null; bedrooms: number; halls: number | null; baths: number | null; floor: number | null; floors: number | null; age: number | null; features: string[];
+  /** 桃園市才有：管理費（官網沒寫有沒有含在月租裡），和 [包租, 代管] 兩種評定租金 */
+  fee?: number; rents?: [number, number] };
+/** 直接讀官網的照片。桃園市的編號是 22 個字加 ==，只有一種尺寸；臺北市已經縮好：480 給縮圖，960 給大圖；住都中心（有資料夾的）只有一種尺寸 */
+export const photoUrl = (id: string, width: 480 | 960) => id.endsWith('==') ? `https://housing.tycg.gov.tw/TYRentAgent/ImageHandler_RentObj_Photo.ashx?ObjID=${encodeURIComponent(id)}&mod=SN` : id.includes('/') ? `https://www.socialhousing.tw/portal/Room/${id}` : `https://leasing-and-management.udd.gov.taipei/housephotos/${id}_${width}.webp`;
+export type Listing<T> = { fetchedAt: string; source: { name: string; url: string; license: string }; items: T[]; /** 桃園市：租金還在評定、先不列出來的有幾間 */ pending?: number };
 
 const DAY = 86_400_000;
 /** 房源幾乎每天在變，超過這個天數就不再列出單一房子，只留官方連結 */
@@ -67,6 +69,19 @@ export const isStale = (listing: Pick<Listing<unknown>, 'fetchedAt'>, now: Date)
 export function openingState(opening: Pick<Opening, 'opensAt' | 'closesAt'>, now: Date): 'before' | 'open' | 'closed' {
   if (now < new Date(opening.opensAt)) return 'before';
   return now <= new Date(opening.closesAt) ? 'open' : 'closed';
+}
+
+/**
+ * 每天自動抓到、還沒有人讀過公告的新招租。臺北市讀得到受理期間；其他是政府新聞的標題，只知道哪一天發的。
+ * 照公告填進 openings，或看過那天之後（checkedAt）的新聞，就不再列出來。
+ */
+export type OpeningAlert = { city: string; title: string; url: string; opensAt: string | null; closesAt: string | null; /** 新聞日期 */ day: string | null };
+export const NEWS_DAYS = 30;
+export function currentAlerts(alerts: OpeningAlert[], data: { openings: Pick<Opening, 'office' | 'city' | 'closesAt'>[]; idle: Record<string, Pick<IdleCity, 'checkedAt'>>; centralCheckedAt: string }, now: Date) {
+  return alerts.filter(({ city, closesAt, day }) => {
+    if (closesAt) return now <= new Date(closesAt) && !data.openings.some((opening) => opening.office && opening.city === city && opening.closesAt.slice(0, 10) === closesAt.slice(0, 10));
+    return Boolean(day) && day! > (data.idle[city]?.checkedAt ?? data.centralCheckedAt) && daysSince(day!, now) <= NEWS_DAYS;
+  }).sort((a, b) => (a.closesAt ?? '9999').localeCompare(b.closesAt ?? '9999') || (b.day ?? '').localeCompare(a.day ?? ''));
 }
 
 /** 一般家庭最高的那一級月租 */

@@ -10,7 +10,7 @@ import Sheet, { type SheetSize } from './Sheet';
 import { useMapShapes } from './use-map-shapes';
 import { BackArrow, CoinsPicture, HousePicture, NextArrow, NoPicture, PaperPicture, PeoplePicture, PhoneMark, PhonePicture, TowerPicture, UnsurePicture, YesPicture } from './rent-icons';
 import { BUILDINGS, districtRents, FEW_RENTS, groupKey, LAYOUTS, MIN_RENTS, money, rentAnswer, rentGap, rentSteps, SAME_BUILDING_LIMIT, stepColor, WHOLE_CITY, type RentRecord } from './rent-market';
-import { buildingPage, currentOpenings, daysSince, deadlineLabel, deadlineText, highestRent, HOUSING_CENTRE, isStale, openingState, spokenPhone, telLink, type HomeDetail, type OpenBuilding, type Opening, type RentRange } from './rent-openings';
+import { buildingPage, currentAlerts, currentOpenings, daysSince, deadlineLabel, deadlineText, highestRent, HOUSING_CENTRE, isStale, openingState, spokenPhone, telLink, type HomeDetail, type OpenBuilding, type Opening, type RentRange } from './rent-openings';
 import { CENTRAL_AGENCIES, MANAGED_FORM, type ManagedAgency, type ManagedCity } from './rent-managed';
 import { commonCondition, districtRanking, homePlace, openingPlace, placePhotos, placesFor, roomName, roomText, shownRoom, usualRent, withRoomPictures, type Place } from './rent-places';
 import { checkEligibility, CITY_FAMILY, CITY_RULES, familyRules, incomeBands, LIMITS, LIMITS_CHECKED, LIMITS_SOURCES, LIMITS_YEAR, type Answers, type Verdict, type YesNo } from './rent-eligibility';
@@ -23,20 +23,25 @@ const slash = (day: string) => day.replaceAll('-', '/');
 const Out = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>;
 
 type Link = { name: string; note: string; url: string };
+/** 住都中心委託的業者自己的網站；條款不准程式擷取，所以只放連結 */
+const operatorHomes: Link = { name: '大管家租屋', note: '住都中心委託的業者 找標題有「社會住宅」的', url: 'https://chrb.com.tw/rental_properties' };
 const cityLinks: Record<string, Link[]> = {
   臺北市: [
     { name: '臺北市社宅統一登記平台', note: '先登記 有招租會通知', url: 'https://uni-one.thurc.org.taipei/' },
     { name: '臺北市安心樂租網', note: '臺北市自己蓋的社會住宅招租公告', url: 'https://rent.thurc.org.taipei/' },
     { name: '臺北市包租代管服務網', note: '約看房 業者電話', url: 'https://leasing-and-management.udd.gov.taipei/' },
   ],
-  新北市: [{ name: '新北市住宅及都市更新中心', note: '新北市自己的社會住宅招租公告', url: 'https://www.nthurc.org.tw/' }],
+  新北市: [
+    { name: '新北市住宅及都市更新中心', note: '新北市自己的社會住宅招租公告', url: 'https://www.nthurc.org.tw/' },
+    { name: '新北市包租代管房源', note: '市政府請大家到 591 搜尋「社會住宅」', url: 'https://nths.ntpc.gov.tw/FD/FD300' },
+  ],
   桃園市: [
-    { name: '桃園市包租代管服務網', note: '線上看房源', url: 'https://housing.tycg.gov.tw/TYRentAgent/Default' },
+    { name: '桃園市包租代管服務網', note: '所有房源', url: 'https://housing.tycg.gov.tw/TYRentAgent/Default' },
     { name: '桃園市包租代管業者', note: '業者電話；或打 (03) 332-4700 轉 1125、1126', url: 'https://ohd.tycg.gov.tw/cp.aspx?n=8624' },
     { name: '桃園市社會住宅招租', note: '桃園市自己的社會住宅', url: 'https://www.tyhurc.org.tw/TaoyuanColiving/portal/Index' },
   ],
-  新竹市: [{ name: '新竹市社會住宅與包租代管', note: '沒有查到房源網站 打都市發展處 (03) 528-5160', url: 'https://pip.moi.gov.tw/Publicize/Info/B5020' }],
-  新竹縣: [{ name: '新竹縣社會住宅與包租代管', note: '沒有查到房源網站，打產業發展處 (03) 551-8101 轉 6180', url: 'https://pip.moi.gov.tw/Publicize/Info/B5020' }],
+  新竹市: [{ name: '新竹市社會住宅與包租代管', note: '沒有查到房源網站 打都市發展處 (03) 528-5160', url: 'https://pip.moi.gov.tw/Publicize/Info/B5020' }, operatorHomes],
+  新竹縣: [{ name: '新竹縣社會住宅與包租代管', note: '沒有查到房源網站，打產業發展處 (03) 551-8101 轉 6180', url: 'https://pip.moi.gov.tw/Publicize/Info/B5020' }, operatorHomes],
 };
 const commonLinks: Link[] = [
   { name: '住都中心第 5 期包租代管業者', note: '五個縣市的業者電話和地址', url: 'https://www.hurc.org.tw/hurc/docDetail?uid=296&pid=257&doc_id=1779' },
@@ -119,8 +124,10 @@ function RentPage({ data, page, startCity, onPage }: { data: Rentals; page: numb
   }, [stepKey]);
 
   const byCity = useMemo(() => new Map(cities.map((name) => [name, currentOpenings(data.openings, data.buildings, name, now)])), [data, now]);
-  const stale = isStale(data.homes, now);
-  const places = useMemo(() => [...[...byCity.values()].flatMap(({ listed }) => listed).map((opening) => withRoomPictures(openingPlace(opening), data.buildings.items)), ...(stale ? [] : data.homes.items).map(homePlace)], [byCity, data, stale]);
+  const homesOf = (name: string) => name === '桃園市' ? data.taoyuan : data.homes, cityHomes = homesOf(city);
+  const stale = (city === '臺北市' || city === '桃園市') && isStale(cityHomes, now);
+  const alerts = useMemo(() => currentAlerts(data.alerts, data, now), [data, now]);
+  const places = useMemo(() => [...[...byCity.values()].flatMap(({ listed }) => listed).map((opening) => withRoomPictures(openingPlace(opening), data.buildings.items)), ...[data.homes, data.taoyuan].flatMap((listing) => isStale(listing, now) ? [] : listing.items).map(homePlace)], [byCity, data, now]);
   const { shown, matched } = useMemo(() => placesFor(places, city, layout), [places, city, layout]);
   const place = shown.find(({ id }) => id === view.place) ?? null;
   // 停在申請準備頁時招租剛好截止：回到清單
@@ -159,7 +166,7 @@ function RentPage({ data, page, startCity, onPage }: { data: Rentals; page: numb
   const openPlace = (item: Place) => go({ step: 'see', show: 'homes', city: item.city, district: WHOLE_CITY, layout: shownRoom(item, layout).layouts[0] ?? layout, place: item.id, only: null });
   const check = <button type="button" className="main-button" onClick={() => go({ step: 'check', place: null, only: null })}>我能申請嗎</button>;
   const homes = step === 'managed' && !place ? (view.only?.length ? places.filter(({ id }) => view.only!.includes(id)) : places.filter((item) => item.home && item.city === city)).sort((a, b) => a.rooms[0].rent - b.rooms[0].rent) : [];
-  const idle = cities.filter((name) => !places.some((item) => item.opening && item.city === name) && !byCity.get(name)!.unconfirmed.length); // 縣市自己的社宅沒有在收件
+  const idle = cities.filter((name) => !places.some((item) => item.opening && item.city === name) && !byCity.get(name)!.unconfirmed.length && !alerts.some((alert) => alert.city === name)); // 縣市自己的社宅沒有在收件
   const whole = step === 'apply' || step === 'check' || step === 'managed' && Boolean(place);
   const root = !whole && !place; // 分頁的第一個畫面，沒有上一步
   const grouped = (found: Place[]) => view.only?.length ? found.filter(({ id }) => view.only!.includes(id)) : found;
@@ -180,7 +187,8 @@ function RentPage({ data, page, startCity, onPage }: { data: Rentals; page: numb
           {step === 'social' && <>
             <p className="map-note">政府的房子 抽籤或排候補</p>
             {check}{everything}
-            {!places.some((item) => item.opening) && <p>現在沒有查到收件中的</p>}
+            {!places.some((item) => item.opening) && !alerts.length && <p>現在沒有查到收件中的</p>}
+            {!view.only?.length && alerts.length > 0 && <><h3>新公告 租金還沒整理</h3><ul className="rent-links">{alerts.map(({ city: name, title: notice, url, opensAt, closesAt, day }) => <li key={`${name}${notice}`}><Out href={url}>{notice}</Out><span>{name} {closesAt ? `${now < new Date(opensAt!) ? `${slash(opensAt!.slice(0, 10))} 開始 ` : ''}${deadlineLabel(closesAt)} 截止` : `${slash(day!)} 新聞 截止日看公告`}</span></li>)}</ul></>}
             {cities.map((name) => {
               const here = byCity.get(name)!, found = grouped(places.filter((item) => item.opening && item.city === name)).sort((a, b) => a.opening!.closesAt.localeCompare(b.opening!.closesAt) || shownRoom(a, layout).rent - shownRoom(b, layout).rent);
               if (!found.length && (view.only?.length || !here.unconfirmed.length && !here.ended.length)) return null;
@@ -194,12 +202,13 @@ function RentPage({ data, page, startCity, onPage }: { data: Rentals; page: numb
             {!view.only?.length && idle.length > 0 && <><h3>沒有在收件的</h3><ul className="rent-links">{idle.map((name) => <li key={name}><Out href={data.idle[name].url}>{name}</Out><span>{data.idle[name].text} {slash(data.idle[name].checkedAt)} 查過</span></li>)}</ul></>}
             <details className="rent-details"><summary>更多招租公告</summary><ul className="rent-links">{[...cities.flatMap((name) => cityLinks[name]), ...commonLinks].filter(({ name }) => /社會住宅|社宅|安心樂租|都市更新中心/.test(name)).filter((link, index, all) => all.findIndex(({ url }) => url === link.url) === index && !idle.some((name) => data.idle[name].url === link.url)).map((link) => <li key={link.url}><Out href={link.url}>{link.name}</Out><span>{link.note}</span></li>)}</ul></details>
           </>}
-          {step === 'see' && place && <PlaceDetail key={place.id} place={place} layout={layout} now={now} usual={usualRent(market, place, shownRoom(place, layout).layouts[0])} homes={data.homes} onApply={() => go({ step: 'apply' })} onCheck={() => go({ step: 'check' })} onManaged={() => go({ step: 'managed' })} />}
+          {step === 'see' && place && <PlaceDetail key={place.id} place={place} layout={layout} now={now} usual={usualRent(market, place, shownRoom(place, layout).layouts[0])} homes={homesOf(place.city)} onApply={() => go({ step: 'apply' })} onCheck={() => go({ step: 'check' })} onManaged={() => go({ step: 'managed' })} />}
           {step === 'apply' && place?.opening && <ApplyGuide opening={place.opening} now={now} />}
           {step === 'managed' && <>
             {!place && <><p className="map-note">房東的房子 不用抽籤 有空房就能租</p>{check}{everything}
               {homes.length > 0 && <><h3>{homes.length} 間可以看</h3><PlaceRows places={homes} now={now} onOpen={openPlace} /></>}
-              {stale && city === '臺北市' && <p className="rent-note">房源上次更新是 {slash(data.homes.fetchedAt)} 很可能已經租出 所以不列出來 <Out href={data.homes.source.url}>到官網看現在的房源</Out></p>}</>}
+              {stale && <p className="rent-note">房源上次更新是 {slash(cityHomes.fetchedAt)} 很可能已經租出 所以不列出來 <Out href={cityHomes.source.url}>到官網看現在的房源</Out></p>}
+              {homes.length > 0 && !stale && <p className="rent-note">{slash(cityHomes.fetchedAt)} 更新{cityHomes.pending ? ` 還有 ${cityHomes.pending} 間租金評定中 ` : ' '}<Out href={cityHomes.source.url}>看官網</Out></p>}</>}
             <ManagedGuide city={city} layout={layout} managed={data.managed[city]} home={place?.home} />
           </>}
           {step === 'see' && !place && <>
@@ -236,7 +245,7 @@ function RentPage({ data, page, startCity, onPage }: { data: Rentals; page: numb
             </>}
             {here && here.unconfirmed.length > 0 && <p className="rent-note">官網標示招租中 但<b>截止日未確認</b> {names(here.unconfirmed)}。<Out href={data.buildings.source.url}>到官網看公告</Out></p>}
             {here && here.ended.length > 0 && <p className="rent-note">{names(here.ended)}的公告已經截止 但官網還標示招租中 能不能申請<Out href={data.buildings.source.url}>請看官網</Out></p>}
-            {stale && city === '臺北市' && <p className="rent-note">包租代管的房子上次更新是 {slash(data.homes.fetchedAt)} 很可能已經租出 所以不列出來 <Out href={data.homes.source.url}>到官網看現在的房源</Out></p>}
+            {stale && <p className="rent-note">包租代管的房子上次更新是 {slash(cityHomes.fetchedAt)} 很可能已經租出 所以不列出來 <Out href={cityHomes.source.url}>到官網看現在的房源</Out></p>}
             {!shown.length && <button type="button" className="rent-big" onClick={() => go({ step: 'check' })}><UnsurePicture /><b>我能申請嗎</b><NextArrow /></button>}
             <button type="button" className="rent-big" onClick={() => go({ step: 'managed' })}><PhonePicture /><b>包租代管怎麼租</b><NextArrow /></button>
             <details className="rent-details"><summary>還有哪裡可以找</summary><ul className="rent-links">{[...cityLinks[city], ...commonLinks].map((link) => <li key={link.url}><Out href={link.url}>{link.name}</Out><span>{link.note}</span></li>)}</ul></details>
@@ -398,9 +407,11 @@ function PlaceDetail({ place, layout, now, usual, homes, onApply, onCheck, onMan
         <button type="button" onClick={onCheck}>我能申請嗎</button>
       </div>
       {detail && <ul className="rent-features" aria-label="官網寫有附的東西">{detail.features.map((name) => <li key={name}>{FEATURE_NAMES[name] ?? name}</li>)}</ul>}
+      {detail?.rents && <p className="rent-note">包租 {money(detail.rents[0])} 代管 {money(detail.rents[1])} 先問是哪一種</p>}
+      {Boolean(detail?.fee) && <p className="rent-note">管理費 {money(detail!.fee!)} 先問有沒有含在月租裡</p>}
       {home && <p className="rent-note">可能已經租出 以{detail ? '業者說的' : '官網'}為準 {home.latitude === null && '位置未確認 '}</p>}
       <details className="rent-details"><summary>更多資料</summary>
-      {home && <p className="rent-note">{home.building}{detail && sizeText(detail, home.layout)}{home.area && ` ${home.area} 坪`}{detail?.age && ` 屋齡 ${Math.round(detail.age)} 年`} {slash(home.postedAt)} 刊登 {home.latitude !== null && '地圖是概略位置 '}{detail && (detail.features.length ? '沒寫到的 打電話時問一下 ' : '官網沒有寫附哪些東西 打電話時問一下 ')}</p>}
+      {home && <p className="rent-note">{home.building}{detail && sizeText(detail, home.layout)}{home.area && ` ${home.area} 坪`}{detail?.age && ` 屋齡 ${Math.round(detail.age)} 年`} {home.postedAt && `${slash(home.postedAt)} 刊登 `}{home.latitude !== null && '地圖是概略位置 '}{detail && (detail.features.length ? '沒寫到的 打電話時問一下 ' : '官網沒有寫附哪些東西 打電話時問一下 ')}</p>}
       {room.highest && room.certificate && <p className="rent-note">月租看收入 一般家庭收入較高的最多 {money(room.highest)} 有低收或中低收證明的 {money(room.certificate)} 起 {opening?.showroom && '官網照片是示範屋 出租不含家具 '}</p>}
       {opening && <>
         <table className="rent-table">

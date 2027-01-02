@@ -1,35 +1,73 @@
-# 臺北市的招租只收兩週，每月三次的資料更新可能太晚才發現，所以每天查一次有沒有新的招租。
-# 只開 issue 提醒，不改資料：截止日和租金寫在公告 PDF 裡，要讀過才填。
-name: 檢查新招租
+# 每天更新包租代管的空房（臺北市、桃園市）和社會住宅的新招租，檢查通過就寫進 main，接著由 deploy.yml 自動上線。
+# 新招租先列名稱、收件期間和公告連結；分級租金寫在公告 PDF 裡，要讀過才補，所以另外開 issue 提醒。
+name: 每天更新租屋
 
 on:
   schedule:
     - cron: "23 1 * * *" # 台灣時間每天 09:23
   workflow_dispatch:
 
+concurrency:
+  group: rentals-daily
+  cancel-in-progress: false
+
 permissions:
-  contents: read
+  contents: write
   issues: write
 
 jobs:
-  check:
+  update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
+      - name: 安裝套件
+        run: npm ci
+      - name: 更新空房
+        # 連不上的縣市沿用上次的內容和日期，超過 14 天網站會自動不列
+        run: node scripts/refresh-rent-listings.mjs --homes
+      - name: 查新招租
+        run: |
+          node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-openings.mjs --write > "$RUNNER_TEMP/list.txt"
+          cat "$RUNNER_TEMP/list.txt"
+      - name: 資料檢查
+        run: npm run data:check
+      - name: 租屋的測試
+        run: npm run data:client && node --experimental-strip-types --test tests/rent.test.mjs
+      - name: 更新 main
+        # 在別的分支試跑時只檢查，不寫入
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/processed/rent-listings.json data/processed/opening-alerts.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update rental listings ($(TZ=Asia/Taipei date +%F))"
+          git push origin HEAD:main || { git pull --rebase --autostash origin main && git push origin HEAD:main; }
       - name: 有還沒核對的招租就開 issue
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          list=$(node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/check-openings.mjs)
+          list=$(cat "$RUNNER_TEMP/list.txt")
           if [ -z "$list" ]; then echo "沒有新的招租"; exit 0; fi
-          echo "$list"
           title="有社會住宅招租公告還沒核對"
           number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
           if [ -z "$number" ]; then gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$list"; exit 0; fi
           # 已經有一則沒處理的：只有出現還沒寫過的內容才留言，不每天重複通知
           gh issue view "$number" --repo "$GITHUB_REPOSITORY" --json body,comments --jq '.body, .comments[].body' | tr -d '\r' > seen.txt
           if echo "$list" | grep -v '^$' | grep -qvxF -f seen.txt; then gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$list"; fi
+      - name: 失敗時開 issue 通知
+        if: failure() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="每天更新租屋失敗"
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json number,title --jq "[.[] | select(.title == \"$title\")][0].number // empty")
+          if [ -z "$number" ]; then gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "網站維持原本的資料。紀錄：$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; fi

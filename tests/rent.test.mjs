@@ -9,8 +9,8 @@ import { buildingPage, currentOpenings, deadlineLabel, deadlineText, HOUSING_CEN
 import { insideDistrict } from "../scripts/district-shapes.mjs";
 import { classifyRent, isCounted, rentRecords, rentRoad } from "../scripts/rent-records.mjs";
 import { FEATURES } from "../scripts/home-features.mjs";
-import { newTaipeiRounds, openingNews, taipeiRounds } from "../scripts/check-openings.mjs";
-import { homeDetail, openBuildings, roomPictures, taipeiHomes, withDetails, withPictures } from "../scripts/refresh-rent-listings.mjs";
+import { mergeAlerts, newTaipeiRounds, openingNews, taipeiRounds } from "../scripts/check-openings.mjs";
+import { homeDetail, openBuildings, roomPictures, taipeiHomes, taoyuanDetail, taoyuanHomes, withDetails, withPictures, withTaoyuanDetails } from "../scripts/refresh-rent-listings.mjs";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 const json = async (path) => JSON.parse(await read(path));
@@ -239,7 +239,11 @@ test("the rent page states money, sources and limits, and keeps income on the de
   const daily = await read(".github/workflows/openings-check.yml");
   assert.match(daily, /cron: "\d+ \d+ \* \* \*"/);
   assert.match(daily, /check-openings\.mjs/);
-  assert.doesNotMatch(daily, /git push|git commit/, "只提醒，不改資料");
+  // 2027-01-02 使用者：「我需要它會自動更新上線」。用 GITHUB_TOKEN 推的更新不會觸發 CI，要直接列在發布的清單裡
+  assert.match(daily, /refresh-rent-listings\.mjs --homes/);
+  assert.match(daily, /npm run data:check[\s\S]+git push origin HEAD:main/, "先檢查再寫入");
+  const [, name] = /^name: (.+)$/m.exec(daily);
+  assert.match(await read(".github/workflows/deploy.yml"), new RegExp(`workflows: \\[.*${name}.*\\]`));
   // 2026-12：加了第三個分頁後，360px 寬的手機上方超出畫面；分頁名稱都只留兩個字
   assert.match(css, /@media\(max-width:400px\) \{ \.site-header \.home-navigation button/);
 });
@@ -622,4 +626,37 @@ test("the phone's back gesture closes the top layer, and reading steps get the w
   for (const key of ["needs", "group", "visit"]) assert.ok(buy.includes(`useBack('${key}'`), key);
   assert.match(page, /whole = step === 'apply' \|\| step === 'check'/);
   assert.match(css, /\.sheet\[data-size="full"\] \{ z-index:22; height:calc\(100dvh/);
+});
+
+test("Taoyuan homes come from the city's own list, priced and without full addresses", async () => {
+  const row = { SN: 39109, encSN: "OdUyibA8J8d8S2jyRDUvIQ==", Addr_Town_Name: "中壢區", Addr_Full: "後興路一段90巷22號9F之1", PatternTxt: "二房", BuildTxt: "華廈", Over_Price: "14,700", X: 121.2385, Y: 24.9419 };
+  const payload = { recordsTotal: 2, data: [row, { ...row, SN: 2, Over_Price: "評定中" }] }, listed = taoyuanHomes(payload), [home] = listed.items;
+  assert.deepEqual([listed.pending, listed.items.length, home.rent, home.road, home.building, home.postedAt], [1, 1, 14700, "後興路一段", "電梯大樓", null], "租金還在評定的不列出來");
+  assert.equal(home.url, "https://housing.tycg.gov.tw/TYRentAgent/HomeInfo?SN=OdUyibA8J8d8S2jyRDUvIQ%3D%3D");
+  assert.doesNotMatch(JSON.stringify(home), /巷|號/);
+  for (const wrong of [{ data: [] }, { recordsTotal: 9, data: [row] }, { recordsTotal: 1, data: [{ ...row, Over_Price: "面議" }] }]) assert.throws(() => taoyuanHomes(wrong), /格式變了/);
+
+  const field = (name, value) => `<label for="tb_1">${name}</label>\n<input type="text" value="${value}" readonly="readonly" id="tb_1" />`;
+  const page = `<p>各方案評定租金</p><p>包租一般戶</p><b>14,700元</b><p>代管一般戶</p><b>16,500元</b><p>屋齡</p><b>27年</b><p>樓層</p><b>9樓/共 9樓</b><p>室內坪數</p><b>20.78坪</b><img src='./ImageHandler_RentObj_Photo.ashx?ObjID=TdbxvxaIh36LYw9qp%2bXBJA%3d%3d&mod=SN'/>`
+    + [["隔間", "2房/1廳/1衛/"], ["管理費", "2400元"], ["提供設備", "沙發/窗簾/床組(頭)"], ["公設無障礙", "否"], ["炊煮", "可"], ["寵物", "不可"], ["門禁管理", "管理員/刷卡門禁"], ["聯絡電話", "0800-345-888"], ["廠商名稱", "顧家租賃住宅服務股份有限公司"]].map(([name, value]) => field(name, value)).join("");
+  const detail = taoyuanDetail(page);
+  assert.deepEqual(detail, { agency: "顧家租賃住宅服務", phone: "0800-345-888", caseNo: null, bedrooms: 2, halls: 1, baths: 1, floor: 9, floors: 9, age: 27, area: 20.78, features: ["可開伙", "警衛", "沙發", "床組"], fee: 2400, rents: [14700, 16500], photos: ["TdbxvxaIh36LYw9qp+XBJA=="] });
+  assert.throws(() => taoyuanDetail("<p>改版了</p>"), /格式變了/);
+  assert.equal(photoUrl(detail.photos[0], 960), "https://housing.tycg.gov.tw/TYRentAgent/ImageHandler_RentObj_Photo.ashx?ObjID=TdbxvxaIh36LYw9qp%2BXBJA%3D%3D&mod=SN");
+  // 這次讀不到那一戶的頁面：沿用上次的電話、坪數和照片
+  const first = (await withTaoyuanDetails(listed, [], async () => page)).items;
+  const again = (await withTaoyuanDetails(listed, first, async () => { throw new Error("斷線"); })).items;
+  assert.equal(first[0].area, 20.78);
+  assert.deepEqual(again, first);
+  assert.ok(listings.taoyuan.items.every((item) => item.city === "桃園市"));
+});
+
+test("a round found automatically goes on the site until its notice is filled in", () => {
+  const round = { city: "臺北市", title: "小彎招租案", url: "https://rent.thurc.org.taipei/", opensAt: "2027-02-01T09:00:00+08:00", closesAt: "2027-02-15T17:00:00+08:00", day: null };
+  const news = { city: "中央", title: "中央社宅招租", url: "https://www.socialhousing.tw/", opensAt: null, closesAt: null, day: "2027-02-03" };
+  const data = { openings: [], idle: { 臺北市: { checkedAt: "2027-01-02" } }, centralCheckedAt: "2027-01-02" }, now = new Date("2027-02-05T12:00:00+08:00");
+  assert.deepEqual(mergeAlerts([round], [round, news], data, now), [round, news], "新聞被擠出列表後還要留著");
+  assert.deepEqual(mergeAlerts([], [round, news], { ...data, centralCheckedAt: "2027-02-04" }, now), [round]);
+  assert.deepEqual(mergeAlerts([round], [], { ...data, openings: [{ office: {}, city: "臺北市", closesAt: round.closesAt }] }, now), []);
+  assert.deepEqual(mergeAlerts([round, news], [], data, new Date("2027-03-20T12:00:00+08:00")), []);
 });

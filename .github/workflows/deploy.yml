@@ -1,11 +1,11 @@
-# main 的檢查通過，或每月資料更新完成後，自動把最新的 main 發布到正式網站。
+# main 的檢查通過，或自動更新（每月三次的資料、每天的租屋）完成後，自動把最新的 main 發布到正式網站。
 # 所有發布都走這一份並排隊進行，而且一律發布當下最新的 main，
 # 所以程式合併和資料更新撞在一起時，舊版不會蓋掉新版。
 name: 發布網站
 
 on:
   workflow_run:
-    workflows: [CI, 自動更新資料]
+    workflows: [CI, 自動更新資料, 每天更新租屋]
     types: [completed]
     branches: [main]
   workflow_dispatch:

@@ -1,7 +1,7 @@
 import { regionFor } from "./regions.mjs";
 import { houseMethodNames } from "./locate-by-houses.mjs";
 import { insideDistrict } from "./district-shapes.mjs";
-import { FEATURES } from "./home-features.mjs";
+import { FEATURES, TAOYUAN_FEATURES } from "./home-features.mjs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,6 +18,7 @@ const commute = await readJson("commute.json");
 const sales = await readJson("sales.json");
 const rents = await readJson("rents.json");
 const rentListings = await readJson("rent-listings.json");
+const openingAlerts = await readJson("opening-alerts.json");
 const { openings, idle, centralCheckedAt } = await readManualJson("social-housing-openings.json");
 const { cities: managedCities } = await readManualJson("managed-agencies.json");
 const qualityAudits = await readManualJson("quality-audits.json");
@@ -160,11 +161,15 @@ for (const [key, list] of rentRows) {
   // 別人現在住的地方：只能到路段，不能出現巷弄號樓
   fail(list.every((record) => !record[7] || !/[巷弄號樓]/u.test(record[7])), `${key} 的租約位置寫得太細`);
 }
+const phoneOk = (phone) => /^0\d{1,3}-(\d{5,8}|\d{3}-\d{3})(#\d+)?$/u.test(phone);
 fail(rentListings.homes.items.every((home) => home.rent > 0 && /^https:\/\/leasing-and-management\.udd\.gov\.taipei\/house\/\d+$/u.test(home.url)), "臺北市包租代管房源缺少租金或官方連結");
+fail(rentListings.taoyuan.items.every((home) => home.city === "桃園市" && home.rent > 0 && /^https:\/\/housing\.tycg\.gov\.tw\/TYRentAgent\/HomeInfo\?SN=[\w%]+$/u.test(home.url)), "桃園市包租代管房源缺少租金或官方連結");
+fail(rentListings.taoyuan.items.every((home) => home.photos.every((id) => /^[\w+/]{22}==$/u.test(id))), "桃園市包租代管房源的照片編號無效");
+fail(rentListings.taoyuan.items.every(({ road, detail }) => !/[巷弄號樓]/u.test(road ?? "") && (!detail || (detail.agency && phoneOk(detail.phone) && detail.bedrooms > 0 && detail.features.every((name) => TAOYUAN_FEATURES.includes(name))))), "桃園市包租代管房源的位置寫得太細，或電話、房間數、設備無效");
+fail(/^\d{4}-\d{2}-\d{2}$/u.test(openingAlerts.checkedAt) && openingAlerts.items.every(({ city, title, url, closesAt, day }) => (city === "中央" || cities.includes(city)) && title && url.startsWith("https://") && (closesAt ? Number.isFinite(Date.parse(closesAt)) : /^\d{4}-\d{2}-\d{2}$/u.test(day))), "自動抓到的新招租缺少名稱、連結或日期");
 fail(rentListings.homes.items.every((home) => (home.photos ?? []).every((id) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(id))), "包租代管房源的照片編號無效");
 fail(rentListings.homes.items.every(({ detail }) => !detail || (detail.agency && /^0\d{1,3}-\d{5,8}(#\d+)?$/u.test(detail.phone) && detail.bedrooms > 0 && detail.features.every((name) => FEATURES.includes(name)))), "包租代管房源的電話、房間數或設備無效");
 fail(openings.every((opening) => opening.workProofArea && opening.incomeYear && typeof opening.showroom === "boolean"), "社宅招租缺少公告第 9 點的文件說明（workProofArea、incomeYear），或沒寫照片是不是示範屋（showroom）");
-const phoneOk = (phone) => /^0\d{1,3}-(\d{5,8}|\d{3}-\d{3})(#\d+)?$/u.test(phone);
 for (const city of cities) {
   const managed = managedCities[city];
   fail(managed?.agencies.length && [...managed.agencies, ...(managed.central ?? [])].every(({ name, phone }) => name && phoneOk(phone)), `${city}缺少包租代管業者或電話格式不對`);
@@ -174,7 +179,7 @@ for (const city of cities) {
 // 住都中心只寫「版權所有」，只能記官網的檔名和大小，不能存照片
 fail(rentListings.buildings.items.every((building) => (building.pictures ?? []).every(({ room, file, kb }) => room && /^\d+\/[\w.-]+\.(jpe?g|png)$/iu.test(file) && kb > 0)), "社會住宅照片的檔名或大小無效");
 fail(openings.every((opening) => opening.office ? opening.photoBuilding === null && phoneOk(opening.office.phone) && opening.office.places.every((place) => place.address && phoneOk(place.phone)) : opening.buildings.includes(opening.photoBuilding)), "社宅招租缺少有房間照片的那一棟（photoBuilding），或縣市自己的社宅缺少電話、收件處");
-for (const home of rentListings.homes.items) {
+for (const home of [...rentListings.homes.items, ...rentListings.taoyuan.items]) {
   if (home.latitude === null) continue;
   fail(insideDistrict(home.city, home.district, home.latitude, home.longitude), `包租代管房源 ${home.id} 的位置不在${home.district}`);
   fail([home.latitude, home.longitude].every((value) => Number(value.toFixed(3)) === value), `包租代管房源 ${home.id} 的位置寫得太細`);
